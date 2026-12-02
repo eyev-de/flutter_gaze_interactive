@@ -40,7 +40,23 @@ extension GazePointerValidationExtension on BuildContext {
     final clampedY = offset.dy.clamp(0.0, media.size.height - size);
     return Offset(clampedX, clampedY);
   }
+
+  /// Clamps the gaze [point] to the screen bounds (not to the drawn pointer's bounds, see [validateGazePointer]), so that a gaze at or
+  /// beyond an edge or corner still hit-tests the elements that touch it.
+  ///
+  /// The max is slightly inside the screen: `Rect.contains` is exclusive on the right/bottom edge, so a point at exactly the screen
+  /// width/height would miss an element that ends flush with the screen.
+  Offset clampGazePointToScreen(Offset point) {
+    final media = MediaQuery.maybeOf(this);
+    if (media == null) return point;
+    final maxX = max<double>(0, media.size.width - _screenEdgeInset);
+    final maxY = max<double>(0, media.size.height - _screenEdgeInset);
+    return Offset(point.dx.clamp(0.0, maxX), point.dy.clamp(0.0, maxY));
+  }
 }
+
+/// Logical pixels the screen-clamped gaze point stays inside the right/bottom screen edge.
+const double _screenEdgeInset = 0.5;
 
 extension TextEditingControllerExtension on TextEditingController {
   /// The offset of the grapheme boundary before [offset] (0 at the start). Cursor moves and deletions step by grapheme
