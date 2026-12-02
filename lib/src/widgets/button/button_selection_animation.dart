@@ -22,6 +22,8 @@ class GazeSelectionAnimationProperties {
   GazeSelectionAnimationProperties({
     required this.route,
     this.borderRadius = const BorderRadius.all(Radius.circular(20)),
+    this.gazeHitInsets = EdgeInsets.zero,
+    this.gazeHitBorderRadius,
     this.borderWidth = 3,
     this.backgroundColor,
     this.animationColor,
@@ -38,6 +40,12 @@ class GazeSelectionAnimationProperties {
 
   final String route;
   final BorderRadius borderRadius;
+
+  /// Extra gaze hit area outside the element's box, per side (see `GazeButtonProperties.gazeHitInsets`). The visual is unchanged.
+  final EdgeInsets gazeHitInsets;
+
+  /// Corner radius of the gaze hit shape; `null` uses [borderRadius] (see `GazeButtonProperties.gazeHitBorderRadius`).
+  final BorderRadius? gazeHitBorderRadius;
   final double borderWidth;
   final Color? backgroundColor;
   final Color? animationColor;

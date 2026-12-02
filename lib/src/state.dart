@@ -644,11 +644,24 @@ class GazeInteractiveState {
   /// pointer rect. Used to pick which of several overlapping interactive
   /// selectables wins the dwell, so only one gaze button activates at a time.
   static double _gazePointerOverlapArea(GazeElementData element, Rect gazePointerRect) {
-    final elementRect = element.cachedBounds ?? element.key.globalPaintBounds;
+    final elementRect = _gazeHitShape(element)?.rect;
     if (elementRect == null) return 0;
     final intersection = elementRect.intersect(gazePointerRect);
     if (intersection.width <= 0 || intersection.height <= 0) return 0;
     return intersection.width * intersection.height;
+  }
+
+  /// The shape that counts as [element]'s gaze hit area, or null when its bounds are not known yet. Single source of truth for all gaze
+  /// decisions (default check, custom predicate, snap check, winner selection). For a [GazeSelectionAnimation] it is the element's bounds
+  /// grown by `gazeHitInsets` with `gazeHitBorderRadius ?? borderRadius`; any other element uses its plain bounds without rounding.
+  /// Bounds are the cached ones kept fresh by GazeBoundsReporter, falling back to recomputing them if not yet measured.
+  static GazeShape? _gazeHitShape(GazeElementData element) {
+    final bounds = element.cachedBounds ?? element.key.globalPaintBounds;
+    if (bounds == null) return null;
+    final widget = element.key.currentContext?.widget;
+    if (widget is! GazeSelectionAnimation) return GazeShape(rect: bounds);
+    final properties = widget.properties;
+    return GazeShape(rect: properties.gazeHitInsets.inflateRect(bounds), borderRadius: properties.gazeHitBorderRadius ?? properties.borderRadius);
   }
 
   bool _determineIfGazeElementIsLookedAt({
@@ -666,22 +679,19 @@ class GazeInteractiveState {
       _sweepFiltered++;
       return false;
     }
-    // Get bounding rect of the element. Prefer the cached bounds kept fresh by
-    // GazeBoundsReporter; fall back to recomputing if not yet measured.
-    final elementRect = element.cachedBounds ?? element.key.globalPaintBounds;
-    // Get border radius of the element if available from Gaze Button => GazeSelectionAnimation
-    final widget = element.key.currentContext?.widget;
-    final borderRadius = widget is GazeSelectionAnimation ? widget.properties.borderRadius : BorderRadius.zero;
+    // Hit rect and border radius of the element (grown by the gaze hit insets for a Gaze Button => GazeSelectionAnimation).
+    final hitShape = _gazeHitShape(element);
     PredicateReturnState predicateState = PredicateReturnState.none;
     // Check if bounds and context exist
-    if (elementRect == null) {
+    if (hitShape == null) {
       _sweepNullBounds++;
       return false;
     }
+    final elementRect = hitShape.rect;
     _elementMeasured = true;
     // Check in case of supplied custom predicate
     if (predicate != null) {
-      predicateState = predicate(GazeShape(rect: elementRect, borderRadius: borderRadius), gazePointer, gazeSnapPointer, element.route!, currentRoute);
+      predicateState = predicate(hitShape, gazePointer, gazeSnapPointer, element.route!, currentRoute);
       switch (predicateState) {
         case PredicateReturnState.gaze:
           return true;
