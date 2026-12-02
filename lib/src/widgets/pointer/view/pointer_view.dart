@@ -47,6 +47,10 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
 
   final _wrappedKey = GlobalKey();
   bool _isDragging = false;
+
+  /// Last point used for hit-testing (gaze clamped to the screen). The fixation action fires here, so a click lands where the element
+  /// was found, even at the screen edge where the drawn pointer is clamped further inside.
+  Offset? _lastHitPoint;
   late final GazeInteractiveState _gazeState;
 
   /// GazePointerData
@@ -67,7 +71,11 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
     final pos = gaze - Offset(size / 2, size / 2);
     final clamped = widget.state.canLeaveBounds ? pos : context.validateGazePointer(offset: pos, size: size);
     ref.read(pointerOffsetProvider.notifier).update(offset: clamped);
-    gazePointerData.onPointerMove?.call(clamped + Offset(size / 2, size / 2), Size(size, size));
+    // The drawn pointer is clamped so that it stays fully on screen, but the hit-test point only to the screen itself: otherwise it
+    // could never get closer than size / 2 to an edge and targets in the corners (e.g. an exit button) were unreachable.
+    final hitPoint = widget.state.canLeaveBounds ? gaze : context.clampGazePointToScreen(gaze);
+    _lastHitPoint = hitPoint;
+    gazePointerData.onPointerMove?.call(hitPoint, Size(size, size));
     if (widget.state.type == GazePointerType.active && _leftFixationRadius(gaze)) {
       ref.read(pointerAnimationControllerProvider(vsync: this)).reset();
     }
@@ -116,7 +124,7 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
         if (mounted) ref.read(pointerAnimationControllerProvider(vsync: this)).reset();
         final _pointerOffset = ref.read(pointerOffsetProvider);
         final _size = ref.read(pointerSizeProvider(type: widget.state.type));
-        widget.state.onAction?.call(_pointerOffset + Offset(_size / 2, _size / 2));
+        widget.state.onAction?.call(_lastHitPoint ?? _pointerOffset + Offset(_size / 2, _size / 2));
       }
     });
     gazePointerData.onIdle = () {
@@ -239,7 +247,10 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
     final topLeft = center - Offset(size / 2, size / 2);
     final clampedTopLeft = context.validateGazePointer(offset: topLeft, size: size);
     ref.read(pointerOffsetProvider.notifier).update(offset: clampedTopLeft);
-    ref.read(gazeInteractiveProvider).onDragMove(clampedTopLeft + Offset(size / 2, size / 2), origin: _wrappedKey, size);
+    // Same split as in _onGazeData: draw the pointer inside the screen, hit-test the point clamped to the screen only.
+    final hitPoint = widget.state.canLeaveBounds ? center : context.clampGazePointToScreen(center);
+    _lastHitPoint = hitPoint;
+    ref.read(gazeInteractiveProvider).onDragMove(hitPoint, origin: _wrappedKey, size);
   }
 
   bool _leftFixationRadius(Offset gaze) {
