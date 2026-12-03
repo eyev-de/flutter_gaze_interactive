@@ -5,6 +5,24 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this package adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Per-element dwell time: `GazeElementData.dwellMs` (override, `null` = none) and `GazeElementData.dwellGroup`; the selection animation registers
+  both. Widget-level `dwellMs` overrides on `GazeTextField`, `GazeSwitchButton`, `GazeToggleButton(s)`, `GazeRadioButton`, `GazeDatePicker`, `GazeKey`
+  and `GazeKeyboardUtilityBaseButton`; `GazeButtonProperties.dwellGroup` and `GazeSelectionAnimationProperties.dwellGroup`.
+- `GazeDwellGroup` (`standard`, `keyboard`). The keyboard keys and utility buttons use the keyboard group.
+- Persisted keyboard dwell setting `GazeInteractiveState.keyboardDuration` (key `gazeInteractiveKeyboardDuration`). When it was never stored it starts
+  with the stored default dwell (`gazeInteractiveDuration`), so existing users keep their timing.
+- `GazeInteractiveState.dwellForGroup` / `dwellFor`: resolve the dwell time (element override, then keyboard dwell for the keyboard group, then default dwell).
+- `GazeInteractiveState(persistSettings: false)` for read-only settings (secondary overlay engines): no setting ever writes `SharedPreferences`.
+
+### Changed
+
+- `LocalStoreNotifier` no longer rewrites an existing preference on build; a value is written back only when its key is absent (defaults and migrated
+  values are stored once).
+
 ## [0.1.0] - 2026-12-03
 
 First tagged version. The package already contains:

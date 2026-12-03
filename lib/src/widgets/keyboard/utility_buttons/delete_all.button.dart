@@ -66,13 +66,21 @@ class DeleteAllButton extends GazeKeyboardUtilityButton {
           AlertDialog(
             backgroundColor: surfaceColor,
             shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
-            title: Text(dialogTitle, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold)),
+            title: Text(
+              dialogTitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold),
+            ),
             content: SizedBox(
               width: MediaQuery.of(dialogContext).size.width / 2,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(dialogText, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 20)),
+                  Text(
+                    dialogText,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white, fontSize: 20),
+                  ),
                   const SizedBox(height: 30),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -133,10 +141,15 @@ class _DeleteAllDialogButton extends StatelessWidget {
       onTap: onTap,
       properties: GazeButtonProperties(
         route: route,
+        dwellGroup: GazeDwellGroup.keyboard,
         withSound: true,
         direction: Axis.horizontal,
         innerPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
-        text: Text(text, textAlign: TextAlign.center, style: TextStyle(color: textColor, fontSize: 20, fontWeight: FontWeight.bold)),
+        text: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: textColor, fontSize: 20, fontWeight: FontWeight.bold),
+        ),
       ),
     );
   }

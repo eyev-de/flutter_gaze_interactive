@@ -6,6 +6,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'dwell_group.dart';
 import 'element_type.dart';
 
 final class GazeElementData {
@@ -19,11 +20,19 @@ final class GazeElementData {
     this.onScroll,
     this.onFixation,
     this.snappable = true,
+    this.dwellMs,
+    this.dwellGroup = GazeDwellGroup.standard,
   });
   final GlobalKey key;
   final String? route;
   final GazeElementType type;
   final bool snappable;
+
+  /// Dwell time override of this element in ms. `null` = none: the dwell time of [dwellGroup] applies (see `GazeInteractiveState.dwellFor`).
+  final int? dwellMs;
+
+  /// Which persisted dwell time applies when [dwellMs] is null.
+  final GazeDwellGroup dwellGroup;
 
   final void Function()? onGazeEnter;
   final void Function()? onGazeLeave;
@@ -52,25 +61,18 @@ final class GazeSelectableData extends GazeElementData {
     required super.onGazeEnter,
     required super.onGazeLeave,
     required super.snappable,
+    super.dwellMs,
+    super.dwellGroup,
   }) : super(type: GazeElementType.selectable);
 }
 
 final class GazeScrollableData extends GazeElementData {
-  GazeScrollableData({
-    required super.key,
-    required super.route,
-    required super.onGazeEnter,
-    required super.onGazeLeave,
-    super.snappable = false,
-  }) : super(type: GazeElementType.scrollable);
+  GazeScrollableData({required super.key, required super.route, required super.onGazeEnter, required super.onGazeLeave, super.snappable = false})
+    : super(type: GazeElementType.scrollable);
 }
 
 final class GazePointerData extends GazeElementData {
-  GazePointerData({
-    required super.key,
-    required super.onGaze,
-    super.onFixation,
-  }) : super(type: GazeElementType.pointer);
+  GazePointerData({required super.key, required super.onGaze, super.onFixation}) : super(type: GazeElementType.pointer);
   Function(Offset, Size)? onPointerMove;
   void Function()? onIdle;
 

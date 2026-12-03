@@ -27,7 +27,7 @@ part 'state.g.dart';
 final gazeInteractiveProvider = Provider<GazeInteractiveState>((ref) => throw UnimplementedError());
 
 class GazeInteractiveState {
-  GazeInteractiveState({required this.sharedPreferences, this.logger}) {
+  GazeInteractiveState({required this.sharedPreferences, this.logger, this.persistSettings = true}) {
     AudioCache.instance.prefix = '';
   }
 
@@ -51,6 +51,10 @@ class GazeInteractiveState {
 
   final Logger? logger;
   final SharedPreferences sharedPreferences;
+
+  /// When false, no persisted setting of this state ever writes [sharedPreferences]: updating a setting only changes its in-memory value.
+  /// For secondary engines (e.g. an overlay) that read the settings owned by the main engine.
+  final bool persistSettings;
 
   PredicateReturnState Function(GazeShape element, GazeShape gazePointer, String itemRoute, String currentRoute)? predicate;
 
@@ -187,44 +191,59 @@ class GazeInteractiveState {
 
   List<GazeElementData> get currentGazeViews => _currentGazeViews;
 
-  late final duration = NotifierProvider<GazeInteractiveDurationLocalNotifier, int>(() => GazeInteractiveDurationLocalNotifier(sharedPreferences));
+  late final duration = NotifierProvider<GazeInteractiveDurationLocalNotifier, int>(
+    () => GazeInteractiveDurationLocalNotifier(sharedPreferences, persist: persistSettings),
+  );
 
-  late final recoverTime = NotifierProvider<GazeInteractiveRecoverTimeLocalNotifier, int>(() => GazeInteractiveRecoverTimeLocalNotifier(sharedPreferences));
+  /// Dwell time of the keyboard group ([GazeDwellGroup.keyboard]) in ms. Initialised from [duration]'s stored value when it was never stored.
+  late final keyboardDuration = NotifierProvider<GazeInteractiveKeyboardDurationLocalNotifier, int>(
+    () => GazeInteractiveKeyboardDurationLocalNotifier(sharedPreferences, persist: persistSettings),
+  );
+
+  /// Resolved dwell time in ms: [overrideMs] if set, else the group's setting ([keyboardDuration] or [duration]).
+  int dwellForGroup(GazeDwellGroup group, {int? overrideMs}) => overrideMs ?? ref.read(group == GazeDwellGroup.keyboard ? keyboardDuration : duration);
+
+  /// Resolved dwell time in ms of [element]: its own override, else its group's setting.
+  int dwellFor(GazeElementData element) => dwellForGroup(element.dwellGroup, overrideMs: element.dwellMs);
+
+  late final recoverTime = NotifierProvider<GazeInteractiveRecoverTimeLocalNotifier, int>(
+    () => GazeInteractiveRecoverTimeLocalNotifier(sharedPreferences, persist: persistSettings),
+  );
 
   late final clickSoundVolume = NotifierProvider<GazeInteractiveClickSoundVolumeLocalNotifier, int>(
-    () => GazeInteractiveClickSoundVolumeLocalNotifier(sharedPreferences),
+    () => GazeInteractiveClickSoundVolumeLocalNotifier(sharedPreferences, persist: persistSettings),
   );
 
   late final clickSoundType = NotifierProvider<GazeInteractiveClickSoundTypeLocalNotifier, String>(
-    () => GazeInteractiveClickSoundTypeLocalNotifier(sharedPreferences),
+    () => GazeInteractiveClickSoundTypeLocalNotifier(sharedPreferences, persist: persistSettings),
   );
 
   late final reselectionAcceleration = NotifierProvider<GazeInteractiveReselectionAccelerationNotifier, double>(
-    () => GazeInteractiveReselectionAccelerationNotifier(sharedPreferences),
+    () => GazeInteractiveReselectionAccelerationNotifier(sharedPreferences, persist: persistSettings),
   );
 
   late final reselectionNumberOfLetterKeys = NotifierProvider<GazeInteractiveReselectionNumberOfLetterKeysNotifier, int>(
-    () => GazeInteractiveReselectionNumberOfLetterKeysNotifier(sharedPreferences),
+    () => GazeInteractiveReselectionNumberOfLetterKeysNotifier(sharedPreferences, persist: persistSettings),
   );
 
   // font size of the characters displayed on the keyboard keys
   late final keyboardFontSize = NotifierProvider<GazeInteractiveKeyboardFontSizeLocalNotifier, double>(
-    () => GazeInteractiveKeyboardFontSizeLocalNotifier(sharedPreferences),
+    () => GazeInteractiveKeyboardFontSizeLocalNotifier(sharedPreferences, persist: persistSettings),
   );
 
   // size of the icons displayed on the keyboard keys (shift, backspace, ...)
   late final keyboardIconSize = NotifierProvider<GazeInteractiveKeyboardIconSizeLocalNotifier, double>(
-    () => GazeInteractiveKeyboardIconSizeLocalNotifier(sharedPreferences),
+    () => GazeInteractiveKeyboardIconSizeLocalNotifier(sharedPreferences, persist: persistSettings),
   );
 
   // font size of the labels displayed on the keyboard utility buttons (copy, paste, ...)
   late final keyboardUtilityFontSize = NotifierProvider<GazeInteractiveKeyboardUtilityFontSizeLocalNotifier, double>(
-    () => GazeInteractiveKeyboardUtilityFontSizeLocalNotifier(sharedPreferences),
+    () => GazeInteractiveKeyboardUtilityFontSizeLocalNotifier(sharedPreferences, persist: persistSettings),
   );
 
   // size of the icons displayed on the keyboard utility buttons (copy, paste, ...)
   late final keyboardUtilityIconSize = NotifierProvider<GazeInteractiveKeyboardUtilityIconSizeLocalNotifier, double>(
-    () => GazeInteractiveKeyboardUtilityIconSizeLocalNotifier(sharedPreferences),
+    () => GazeInteractiveKeyboardUtilityIconSizeLocalNotifier(sharedPreferences, persist: persistSettings),
   );
 
   // Computed (runtime, NOT persisted) keyboard sizes: the size actually used to render the keys / utility buttons.
@@ -241,31 +260,33 @@ class GazeInteractiveState {
   );
 
   late final scrollFactor = NotifierProvider<GazeInteractiveScrollFactorLocalNotifier, double>(
-    () => GazeInteractiveScrollFactorLocalNotifier(sharedPreferences),
+    () => GazeInteractiveScrollFactorLocalNotifier(sharedPreferences, persist: persistSettings),
   );
 
   /// Pointer Settings
 
   // GazePointerType: passive (static circle)
   late final pointerColorPassive = NotifierProvider<GazeInteractivePointerColorPassiveLocalNotifier, String>(
-    () => GazeInteractivePointerColorPassiveLocalNotifier(sharedPreferences),
+    () => GazeInteractivePointerColorPassiveLocalNotifier(sharedPreferences, persist: persistSettings),
   );
 
   // GazePointerType: active (static circle)
   late final pointerColorActive = NotifierProvider<GazeInteractivePointerColorActiveLocalNotifier, String>(
-    () => GazeInteractivePointerColorActiveLocalNotifier(sharedPreferences),
+    () => GazeInteractivePointerColorActiveLocalNotifier(sharedPreferences, persist: persistSettings),
   );
 
   // applied opacity of the circle in specified color
   late final pointerOpacity = NotifierProvider<GazeInteractivePointerOpacityLocalNotifier, double>(
-    () => GazeInteractivePointerOpacityLocalNotifier(sharedPreferences),
+    () => GazeInteractivePointerOpacityLocalNotifier(sharedPreferences, persist: persistSettings),
   );
 
   // size of gaze pointer circle (default: 50)
-  late final pointerSize = NotifierProvider<GazeInteractivePointerSizeLocalNotifier, double>(() => GazeInteractivePointerSizeLocalNotifier(sharedPreferences));
+  late final pointerSize = NotifierProvider<GazeInteractivePointerSizeLocalNotifier, double>(
+    () => GazeInteractivePointerSizeLocalNotifier(sharedPreferences, persist: persistSettings),
+  );
 
   late final fixationRadius = NotifierProvider<GazeInteractiveFixationRadiusLocalNotifier, double>(
-    () => GazeInteractiveFixationRadiusLocalNotifier(sharedPreferences),
+    () => GazeInteractiveFixationRadiusLocalNotifier(sharedPreferences, persist: persistSettings),
   );
 
   void register(GazeElementData data) {

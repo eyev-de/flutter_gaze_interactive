@@ -148,7 +148,7 @@ class _MicrophoneButton extends StatelessWidget {
     return SizedBox(
       width: 80,
       child: GazeButton(
-        properties: GazeButtonProperties(route: route, direction: Axis.horizontal, borderRadius: borderRadius),
+        properties: GazeButtonProperties(route: route, direction: Axis.horizontal, borderRadius: borderRadius, dwellGroup: GazeDwellGroup.keyboard),
         onTap: disabled ? null : onTap,
         child: Align(
           alignment: Alignment.bottomRight,

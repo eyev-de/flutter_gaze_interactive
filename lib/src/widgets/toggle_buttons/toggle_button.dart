@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../api.dart';
 
 class GazeToggleButton {
-  GazeToggleButton({required this.label, this.icon, this.onTap, this.active = false, this.onButtonColor});
+  GazeToggleButton({required this.label, this.icon, this.onTap, this.active = false, this.onButtonColor, this.dwellMs});
 
   final Text label;
   final IconData? icon;
@@ -13,14 +13,19 @@ class GazeToggleButton {
 
   /// Ignored: the content color is adaptive (readable on the segment's current, fading background) and picked by the button itself.
   final Color? onButtonColor;
+
+  /// Dwell time override of this segment in ms; `null` = the group's [GazeToggleButtons.dwellMs], else the default dwell time.
+  final int? dwellMs;
 }
 
 class GazeToggleButtons extends StatefulWidget {
-  const GazeToggleButtons({super.key, required this.route, required this.buttons, this.axis = Axis.horizontal, this.borderWidth = 4, this.color});
+  const GazeToggleButtons({super.key, required this.route, required this.buttons, this.axis = Axis.horizontal, this.borderWidth = 4, this.color, this.dwellMs});
 
-  const GazeToggleButtons.horizontal({super.key, required this.route, required this.buttons, this.borderWidth = 4, this.color}) : axis = Axis.horizontal;
+  const GazeToggleButtons.horizontal({super.key, required this.route, required this.buttons, this.borderWidth = 4, this.color, this.dwellMs})
+    : axis = Axis.horizontal;
 
-  const GazeToggleButtons.vertical({super.key, required this.route, required this.buttons, this.borderWidth = 4, this.color}) : axis = Axis.vertical;
+  const GazeToggleButtons.vertical({super.key, required this.route, required this.buttons, this.borderWidth = 4, this.color, this.dwellMs})
+    : axis = Axis.vertical;
 
   final String route;
   final List<GazeToggleButton> buttons;
@@ -29,6 +34,9 @@ class GazeToggleButtons extends StatefulWidget {
   /// Inset of the track and gap between the segments.
   final double borderWidth;
   final Color? color;
+
+  /// Dwell time override in ms for all segments without their own [GazeToggleButton.dwellMs]; `null` = the default dwell time applies.
+  final int? dwellMs;
 
   /// Corner radius of the selection pill / segments, matched to the app's tiles
   /// (settings tiles use 14). The track around it stays concentric: segment
@@ -174,6 +182,7 @@ class _GazeToggleButtonsState extends State<GazeToggleButtons> with SingleTicker
               button: widget.buttons[i],
               route: widget.route,
               color: color,
+              dwellMs: widget.buttons[i].dwellMs ?? widget.dwellMs,
               onButtonColor: widget.buttons[i].onButtonColor,
               borderRadius: segmentRadius,
               // Before the first measurement the pill does not exist yet: the active segment paints its own fill so the first frame is already right.
@@ -207,7 +216,10 @@ class _GazeToggleButtonsState extends State<GazeToggleButtons> with SingleTicker
     );
     return Container(
       padding: EdgeInsets.all(widget.borderWidth),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.all(Radius.circular(GazeToggleButtons._segmentRadius + widget.borderWidth))),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.all(Radius.circular(GazeToggleButtons._segmentRadius + widget.borderWidth)),
+      ),
       child: NotificationListener<SizeChangedLayoutNotification>(
         onNotification: (_) {
           _scheduleMeasure();
@@ -229,12 +241,14 @@ class _GazeToggleButton extends StatelessWidget {
     this.onButtonColor,
     this.solidFill = false,
     this.foreground,
+    this.dwellMs,
   });
 
   final GazeToggleButton button;
   final String route;
   final Color? color;
   final Color? onButtonColor;
+  final int? dwellMs;
   final BorderRadius borderRadius;
 
   /// The segment paints the active fill itself (only until the selection pill has been measured).
@@ -258,6 +272,7 @@ class _GazeToggleButton extends StatelessWidget {
           gazeSelectionAnimationType: GazeSelectionAnimationType.fade,
           animationColor: color ?? Theme.of(context).primaryColor,
           route: route,
+          animationDuration: dwellMs,
           adaptiveForeground: true,
           gazeInteractive: button.active != true,
           direction: Axis.horizontal,

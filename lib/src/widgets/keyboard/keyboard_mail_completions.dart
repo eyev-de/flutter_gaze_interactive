@@ -24,10 +24,7 @@ class KeyboardMailCompletions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final completions = [
-      if (kDebugMode) '@eyev.de',
-      ...Platform.localeName.endsWith('DE') ? MailCompletions.de.completions : MailCompletions.en.completions,
-    ];
+    final completions = [if (kDebugMode) '@eyev.de', ...Platform.localeName.endsWith('DE') ? MailCompletions.de.completions : MailCompletions.en.completions];
     return Padding(
       padding: const EdgeInsets.only(top: 3),
       child: Row(
@@ -55,7 +52,9 @@ class _KeyboardMailCompletion extends ConsumerWidget {
   final GazeKeyboardState state;
   final FocusNode node;
 
-  late final controllerTextProvider = NotifierProvider<TextEditingControllerTextNotifier, String>(() => TextEditingControllerTextNotifier(controller: state.controller));
+  late final controllerTextProvider = NotifierProvider<TextEditingControllerTextNotifier, String>(
+    () => TextEditingControllerTextNotifier(controller: state.controller),
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -68,6 +67,7 @@ class _KeyboardMailCompletion extends ConsumerWidget {
           color: tealColor,
           properties: GazeButtonProperties(
             route: state.route,
+            dwellGroup: GazeDwellGroup.keyboard,
             gazeInteractive: !usable,
             innerPadding: const EdgeInsets.all(0),
             borderRadius: BorderRadius.circular(15),

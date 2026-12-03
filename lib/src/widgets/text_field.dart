@@ -33,6 +33,7 @@ class GazeTextFieldProperties {
     // Textfields are snappable by default
     this.snappable = true,
     this.inputFormatters = const [],
+    this.dwellMs,
   });
 
   final int? maxLength;
@@ -53,6 +54,9 @@ class GazeTextFieldProperties {
   final bool obscureText;
   final bool snappable;
   final List<TextInputFormatter> inputFormatters;
+
+  /// Dwell time override in ms (text field and obscure button); `null` = the default dwell time applies.
+  final int? dwellMs;
 }
 
 class GazeTextField extends ConsumerWidget {
@@ -92,6 +96,7 @@ class GazeTextField extends ConsumerWidget {
               obscureText: properties.obscureText,
               obscureButton: _TextFieldObscureTextGazeButton(
                 route: route,
+                dwellMs: properties.dwellMs,
                 enabled: properties.enabled,
                 icon: ref.watch(obscureTextProvider) ? Icons.visibility_off : Icons.visibility,
                 onTap: () => ref.read(obscureTextProvider.notifier).toggle(),
@@ -147,7 +152,12 @@ class _TextFieldGazeAnimation extends StatelessWidget {
       child: GazeSelectionAnimation(
         onGazed: onTap,
         wrappedKey: GlobalKey(),
-        properties: GazeSelectionAnimationProperties(route: route, gazeInteractive: properties.enabled, snappable: properties.snappable),
+        properties: GazeSelectionAnimationProperties(
+          route: route,
+          gazeInteractive: properties.enabled,
+          snappable: properties.snappable,
+          durationMs: properties.dwellMs,
+        ),
         wrappedWidget: Positioned.directional(
           textDirection: TextDirection.ltr,
           child: TextField(
@@ -180,9 +190,10 @@ class _TextFieldGazeAnimation extends StatelessWidget {
 }
 
 class _TextFieldObscureTextGazeButton extends StatelessWidget {
-  const _TextFieldObscureTextGazeButton({required this.route, required this.icon, required this.enabled, required this.onTap});
+  const _TextFieldObscureTextGazeButton({required this.route, required this.icon, required this.enabled, required this.onTap, this.dwellMs});
 
   final String route;
+  final int? dwellMs;
   final IconData icon;
   final bool enabled;
   final void Function()? onTap;
@@ -196,6 +207,7 @@ class _TextFieldObscureTextGazeButton extends StatelessWidget {
         onTap: onTap,
         properties: GazeButtonProperties(
           route: route,
+          animationDuration: dwellMs,
           innerPadding: const EdgeInsets.symmetric(vertical: 24),
           gazeInteractive: enabled,
           icon: Icon(icon, color: enabled ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.onPrimaryContainer),

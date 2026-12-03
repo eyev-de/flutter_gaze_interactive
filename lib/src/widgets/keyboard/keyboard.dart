@@ -168,6 +168,7 @@ class GazeKeyboard {
                 properties: GazeButtonProperties(
                   direction: Axis.horizontal,
                   route: state.route,
+                  dwellGroup: GazeDwellGroup.keyboard,
                   borderRadius: BorderRadius.zero,
                   icon: const Icon(Icons.keyboard_hide_rounded, color: Colors.white),
                 ),
@@ -236,6 +237,7 @@ class _GazeKeyboardCheckButton extends ConsumerWidget {
             icon: Icon(state.submitIcon, color: surfaceColor),
             direction: Axis.horizontal,
             route: state.route,
+            dwellGroup: GazeDwellGroup.keyboard,
           ),
         ),
       );
@@ -267,6 +269,7 @@ class _GazeKeyboardCheckButton extends ConsumerWidget {
               // Icon over text (the default direction), the way every labelled utility button on this keyboard is built
               // (user decision 2026-09-14 - side by side, the label was cut off next to the icon).
               route: state.route,
+              dwellGroup: GazeDwellGroup.keyboard,
             ),
           );
         },

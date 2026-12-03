@@ -10,6 +10,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/dwell_group.dart';
 import '../../state.dart';
 import 'button_selection_animation.dart';
 
@@ -24,6 +25,7 @@ class GazeButtonProperties {
     this.borderColor,
     this.borderWidth = 3,
     this.animationDuration,
+    this.dwellGroup = GazeDwellGroup.standard,
     this.recoverDuration,
     this.maxTextLines = 1,
     this.borderRadius = const BorderRadius.all(Radius.circular(20)),
@@ -52,7 +54,12 @@ class GazeButtonProperties {
   final EdgeInsets? iconPadding;
   final Color? borderColor;
   final double borderWidth;
+
+  /// Dwell time override of this button in ms; `null` = the dwell time of [dwellGroup] applies.
   final int? animationDuration;
+
+  /// Which persisted dwell time applies when [animationDuration] is null.
+  final GazeDwellGroup dwellGroup;
   final int? recoverDuration;
   final int maxTextLines;
   final BorderRadius borderRadius;
@@ -90,17 +97,11 @@ class GazeButtonProperties {
 }
 
 class GazeButton extends ConsumerStatefulWidget {
-  GazeButton({
-    super.key,
-    required this.properties,
-    this.child,
-    this.color = Colors.transparent,
-    this.onTap,
-  }) : assert(
-         (child == null || properties.text == null) &&
-             (child == null || properties.icon == null),
-         'You cannot specify a child widget as well as a text or icon. The child widget replaces all previously specified properties',
-       );
+  GazeButton({super.key, required this.properties, this.child, this.color = Colors.transparent, this.onTap})
+    : assert(
+        (child == null || properties.text == null) && (child == null || properties.icon == null),
+        'You cannot specify a child widget as well as a text or icon. The child widget replaces all previously specified properties',
+      );
 
   final GazeButtonProperties properties;
   final Widget? child;
@@ -131,17 +132,11 @@ class _GazeButtonState extends ConsumerState<GazeButton> {
     final properties = widget.properties;
     final color = widget.color;
     final onTap = widget.onTap;
-    final disabledColor = color == Colors.transparent
-        ? color
-        : color.withValues(alpha: 0.3);
+    final disabledColor = color == Colors.transparent ? color : color.withValues(alpha: 0.3);
     return GazeSelectionAnimation(
       onGazed: onTap != null ? _handleTap : null,
       wrappedKey: _wrappedKey,
-      wrappedWidget: _Button(
-        properties: properties,
-        onTap: onTap != null ? _handleTap : null,
-        child: widget.child,
-      ),
+      wrappedWidget: _Button(properties: properties, onTap: onTap != null ? _handleTap : null, child: widget.child),
       properties: GazeSelectionAnimationProperties(
         backgroundColor: onTap != null ? color : disabledColor,
         route: properties.route,
@@ -153,6 +148,7 @@ class _GazeButtonState extends ConsumerState<GazeButton> {
         type: properties.gazeSelectionAnimationType,
         animationColor: properties.animationColor,
         durationMs: properties.animationDuration,
+        dwellGroup: properties.dwellGroup,
         recoverMs: properties.recoverDuration,
         reselectable: properties.reselectable,
         reselectableCount: properties.reselectableCount,
@@ -164,11 +160,7 @@ class _GazeButtonState extends ConsumerState<GazeButton> {
 }
 
 class _Button extends StatefulWidget {
-  const _Button({
-    required this.properties,
-    required this.onTap,
-    required this.child,
-  });
+  const _Button({required this.properties, required this.onTap, required this.child});
 
   final GazeButtonProperties properties;
   final void Function()? onTap;

@@ -26,6 +26,7 @@ class GazeKey extends ConsumerWidget {
     this.onBack,
     this.colors = const [],
     this.stacked = false,
+    this.dwellMs,
     Color? color,
   }) : _color = color ?? tealColor.disabled;
   final Object content;
@@ -45,6 +46,9 @@ class GazeKey extends ConsumerWidget {
 
   /// Enables the content of the first two characters to be displayed on top of each other on a tile (no signs)
   final bool stacked;
+
+  /// Dwell time override of this key in ms; `null` = the keyboard dwell time ([GazeDwellGroup.keyboard]) applies.
+  final int? dwellMs;
 
   static final validCharacters = RegExp(r'^[a-zA-Zäöü]+$');
 
@@ -83,12 +87,16 @@ class GazeKey extends ConsumerWidget {
             child: DefaultTextStyle.merge(style: textStyle, child: cntnt),
           );
         }
-        return _SpaceOut(child: Icon(cntnt as IconData, color: signColor, size: iconSize));
+        return _SpaceOut(
+          child: Icon(cntnt as IconData, color: signColor, size: iconSize),
+        );
       case final String str:
         final _switchTo = shift && str.length == 1 && validCharacters.hasMatch(content);
         return _SpaceOut(child: Text(_switchTo ? str.toUpperCase() : str, style: textStyle));
       case final IconData icon:
-        return _SpaceOut(child: Icon(icon, color: signColor, size: iconSize));
+        return _SpaceOut(
+          child: Icon(icon, color: signColor, size: iconSize),
+        );
       default:
         // This is just blank space
         return Container();
@@ -147,6 +155,8 @@ class GazeKey extends ConsumerWidget {
           properties: GazeButtonProperties(
             innerPadding: EdgeInsets.zero,
             route: keyboardState.route,
+            animationDuration: dwellMs,
+            dwellGroup: GazeDwellGroup.keyboard,
             animationColor: !changeColor ? animationColor : defaultColor,
             gazeSelectionAnimationType: GazeSelectionAnimationType.fade,
             reselectable: true,
@@ -347,7 +357,8 @@ class _GazeKeyStacked extends StatelessWidget {
     if (characters.first is String) {
       return KeyboardKeyStackedString(characters: characters as List<String>, shift: shift, backgroundColor: backgroundColor, textStyle: textStyle);
     }
-    if (characters.first is Text) return KeyboardKeyStackedText(texts: List<Text>.from(characters), shift: shift, backgroundColor: backgroundColor, textStyle: textStyle);
+    if (characters.first is Text)
+      return KeyboardKeyStackedText(texts: List<Text>.from(characters), shift: shift, backgroundColor: backgroundColor, textStyle: textStyle);
     if (characters.first is IconData) return KeyboardKeyStackedIcon(icons: characters as List<IconData>, shift: shift, size: iconSize);
     return Container();
   }

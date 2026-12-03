@@ -8,6 +8,7 @@ library gaze_interactive;
 
 export 'src/context.dart';
 export 'src/core/constants.dart';
+export 'src/core/dwell_group.dart' show GazeDwellGroup;
 export 'src/core/element_data.dart' show GazeElementData, GazePointerData;
 export 'src/core/element_type.dart' show GazeElementType;
 export 'src/core/extensions.dart' show TextEditingControllerExtension, ListLocaleNameExtension, LocaleNameExtension;

@@ -22,6 +22,7 @@ class GazeDatePicker extends StatefulWidget {
     this.cancelled,
     this.cancelLabel = 'Cancel',
     this.selectLabel = 'Select',
+    this.dwellMs,
   }) : super(key: key);
   final DateTime initialDate;
   final DateTime firstDate;
@@ -33,6 +34,9 @@ class GazeDatePicker extends StatefulWidget {
   final String selectLabel;
 
   final String route;
+
+  /// Dwell time override in ms for every button of the picker; `null` = the default dwell time applies.
+  final int? dwellMs;
 
   @override
   State<StatefulWidget> createState() => _GazeDatePickerState();
@@ -151,7 +155,7 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
                     final thisYear = widget.firstDate.year + index;
                     return GazeButton(
                       color: _current.year == thisYear ? Theme.of(context).primaryColor : Colors.transparent,
-                      properties: GazeButtonProperties(route: widget.route, text: Text('$thisYear')),
+                      properties: GazeButtonProperties(route: widget.route, animationDuration: widget.dwellMs, text: Text('$thisYear')),
                       onTap: () {
                         setState(() {
                           _list = _list.map((e) {
@@ -229,7 +233,7 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
                   Flexible(flex: 2, child: Text(DateFormat('EEE, MMM d').format(_current), style: style)),
                   Flexible(
                     child: GazeButton(
-                      properties: GazeButtonProperties(route: widget.route),
+                      properties: GazeButtonProperties(route: widget.route, animationDuration: widget.dwellMs),
                       onTap: _goToYears,
                       child: Container(
                         padding: const EdgeInsets.all(20),
@@ -255,6 +259,7 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
                     child: GazeButton(
                       properties: GazeButtonProperties(
                         route: widget.route,
+                        animationDuration: widget.dwellMs,
                         icon: Icon(Icons.arrow_back, color: blockPrevious ? Colors.white54 : Colors.white),
                         direction: Axis.horizontal,
                         gazeInteractive: !blockPrevious,
@@ -267,6 +272,7 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
                     child: GazeButton(
                       properties: GazeButtonProperties(
                         route: widget.route,
+                        animationDuration: widget.dwellMs,
                         icon: Icon(Icons.arrow_forward, color: blockNext ? Colors.white54 : Colors.white),
                         direction: Axis.horizontal,
                         gazeInteractive: !blockNext,
@@ -294,7 +300,7 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
             child: Padding(
               padding: const EdgeInsets.all(5),
               child: GazeButton(
-                properties: GazeButtonProperties(route: widget.route, text: Text(widget.cancelLabel)),
+                properties: GazeButtonProperties(route: widget.route, animationDuration: widget.dwellMs, text: Text(widget.cancelLabel)),
                 onTap: () {
                   if (widget.cancelled != null) widget.cancelled!(context);
                 },
@@ -307,7 +313,7 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
               padding: const EdgeInsets.all(5),
               child: GazeButton(
                 color: Theme.of(context).primaryColor,
-                properties: GazeButtonProperties(route: widget.route, text: Text(widget.selectLabel)),
+                properties: GazeButtonProperties(route: widget.route, animationDuration: widget.dwellMs, text: Text(widget.selectLabel)),
                 onTap: () {
                   if (widget.selected != null) widget.selected!(_current, context);
                 },
@@ -391,6 +397,7 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
             color: _current.day == day ? Theme.of(context).primaryColor : Colors.transparent,
             properties: GazeButtonProperties(
               route: widget.route,
+              animationDuration: widget.dwellMs,
               text: Text('$day', style: TextStyle(color: tooEaryOrTooLate ? Colors.white54 : Colors.white)),
               borderColor: isToday ? Theme.of(context).primaryColor : Colors.transparent,
               gazeInteractive: actionable,

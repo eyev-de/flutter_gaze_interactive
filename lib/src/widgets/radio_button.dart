@@ -17,6 +17,7 @@ class GazeRadioButton extends StatelessWidget {
     this.size = 30,
     this.color = Colors.yellow,
     this.innerPadding = const EdgeInsets.all(60),
+    this.dwellMs,
   });
 
   final String route;
@@ -26,11 +27,20 @@ class GazeRadioButton extends StatelessWidget {
   final Color color;
   final EdgeInsets innerPadding;
 
+  /// Dwell time override in ms; `null` = the default dwell time applies.
+  final int? dwellMs;
+
   @override
   Widget build(BuildContext context) {
     return GazeButton(
       onTap: selected ? null : onTap,
-      properties: GazeButtonProperties(route: route, direction: Axis.horizontal, gazeInteractive: !selected, borderRadius: BorderRadius.circular(20)),
+      properties: GazeButtonProperties(
+        route: route,
+        animationDuration: dwellMs,
+        direction: Axis.horizontal,
+        gazeInteractive: !selected,
+        borderRadius: BorderRadius.circular(20),
+      ),
       child: Padding(
         padding: innerPadding,
         child: Column(

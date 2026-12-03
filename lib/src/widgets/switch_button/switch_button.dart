@@ -58,6 +58,7 @@ class GazeSwitchButtonProperties {
     this.size = const Size(80, 80),
     this.innerPadding = const EdgeInsets.all(20),
     this.margin = const EdgeInsets.fromLTRB(10, 33, 10, 33),
+    this.dwellMs,
   });
 
   final bool gazeInteractive;
@@ -71,6 +72,9 @@ class GazeSwitchButtonProperties {
   final Size size;
   final EdgeInsets innerPadding;
   final EdgeInsets margin;
+
+  /// Dwell time override in ms; `null` = the default dwell time applies.
+  final int? dwellMs;
 }
 
 class GazeSwitchButton extends ConsumerStatefulWidget {
@@ -140,6 +144,7 @@ class _GazeSwitchButtonState extends ConsumerState<GazeSwitchButton> with Single
     return GazeButton(
       properties: GazeButtonProperties(
         route: widget.route,
+        animationDuration: widget.properties.dwellMs,
         innerPadding: EdgeInsets.zero,
         gazeInteractive: widget.onChanged != null && widget.properties.gazeInteractive,
       ),

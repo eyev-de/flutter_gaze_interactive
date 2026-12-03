@@ -113,6 +113,7 @@ class GazeKeyboardUtilityBaseButton extends ConsumerWidget {
     this.reselectable = false,
     this.horizontal = false,
     this.gazeInteractive = true,
+    this.dwellMs,
   });
 
   final String route;
@@ -129,6 +130,9 @@ class GazeKeyboardUtilityBaseButton extends ConsumerWidget {
   final bool reselectable;
   final bool horizontal;
   final bool gazeInteractive;
+
+  /// Dwell time override of this button in ms; `null` = the keyboard dwell time ([GazeDwellGroup.keyboard]) applies.
+  final int? dwellMs;
 
   // Last sizes published to the computed utility-size providers. Used to dedupe: every utility button resolves the same
   // size for a given box, so only the first whose value changed schedules the (deferred) publish; the rest skip.
@@ -180,6 +184,8 @@ class GazeKeyboardUtilityBaseButton extends ConsumerWidget {
             color: buttonColor,
             properties: GazeButtonProperties(
               route: route,
+              animationDuration: dwellMs,
+              dwellGroup: GazeDwellGroup.keyboard,
               withSound: true,
               reselectable: reselectable,
               borderRadius: borderRadius,
