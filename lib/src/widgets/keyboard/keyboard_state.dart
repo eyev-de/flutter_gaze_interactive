@@ -11,7 +11,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/simple_notifiers.dart';
-import 'keyboard_controller.dart';
 import 'keyboard_key_type.enum.dart';
 import 'keyboards.dart';
 
@@ -56,8 +55,6 @@ class GazeKeyboardState {
   void Function({bool selecting})? onMoveCursorUp;
   void Function(BuildContext)? onTabClose;
   KeyboardPlatformType keyboardPlatformType;
-
-  final GazeKeyboardController keyboardController = GazeKeyboardController(WidgetsBinding.instance);
 
   static KeyboardPlatformType getPlatformFromSystem() => Platform.isIOS || Platform.isAndroid ? KeyboardPlatformType.mobile : KeyboardPlatformType.desktop;
 

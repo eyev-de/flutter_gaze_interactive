@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$GazePointerState {
 
- GazePointerType get type; bool get ignorePointer; double? get absoluteOpacityValue; bool get canLeaveBounds; GazePointerAction get action;  Function(Offset)? get onAction;
+ GazePointerType get type; double? get absoluteOpacityValue; bool get canLeaveBounds; GazePointerAction get action;  Function(Offset)? get onAction;
 /// Create a copy of GazePointerState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $GazePointerStateCopyWith<GazePointerState> get copyWith => _$GazePointerStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GazePointerState&&(identical(other.type, type) || other.type == type)&&(identical(other.ignorePointer, ignorePointer) || other.ignorePointer == ignorePointer)&&(identical(other.absoluteOpacityValue, absoluteOpacityValue) || other.absoluteOpacityValue == absoluteOpacityValue)&&(identical(other.canLeaveBounds, canLeaveBounds) || other.canLeaveBounds == canLeaveBounds)&&(identical(other.action, action) || other.action == action)&&(identical(other.onAction, onAction) || other.onAction == onAction));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GazePointerState&&(identical(other.type, type) || other.type == type)&&(identical(other.absoluteOpacityValue, absoluteOpacityValue) || other.absoluteOpacityValue == absoluteOpacityValue)&&(identical(other.canLeaveBounds, canLeaveBounds) || other.canLeaveBounds == canLeaveBounds)&&(identical(other.action, action) || other.action == action)&&(identical(other.onAction, onAction) || other.onAction == onAction));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,type,ignorePointer,absoluteOpacityValue,canLeaveBounds,action,onAction);
+int get hashCode => Object.hash(runtimeType,type,absoluteOpacityValue,canLeaveBounds,action,onAction);
 
 @override
 String toString() {
-  return 'GazePointerState(type: $type, ignorePointer: $ignorePointer, absoluteOpacityValue: $absoluteOpacityValue, canLeaveBounds: $canLeaveBounds, action: $action, onAction: $onAction)';
+  return 'GazePointerState(type: $type, absoluteOpacityValue: $absoluteOpacityValue, canLeaveBounds: $canLeaveBounds, action: $action, onAction: $onAction)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $GazePointerStateCopyWith<$Res>  {
   factory $GazePointerStateCopyWith(GazePointerState value, $Res Function(GazePointerState) _then) = _$GazePointerStateCopyWithImpl;
 @useResult
 $Res call({
- GazePointerType type, bool ignorePointer, double? absoluteOpacityValue, bool canLeaveBounds, GazePointerAction action,  Function(Offset)? onAction
+ GazePointerType type, double? absoluteOpacityValue, bool canLeaveBounds, GazePointerAction action,  Function(Offset)? onAction
 });
 
 
@@ -62,11 +62,10 @@ class _$GazePointerStateCopyWithImpl<$Res>
 
 /// Create a copy of GazePointerState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? ignorePointer = null,Object? absoluteOpacityValue = freezed,Object? canLeaveBounds = null,Object? action = null,Object? onAction = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? absoluteOpacityValue = freezed,Object? canLeaveBounds = null,Object? action = null,Object? onAction = freezed,}) {
   return _then(_self.copyWith(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
-as GazePointerType,ignorePointer: null == ignorePointer ? _self.ignorePointer : ignorePointer // ignore: cast_nullable_to_non_nullable
-as bool,absoluteOpacityValue: freezed == absoluteOpacityValue ? _self.absoluteOpacityValue : absoluteOpacityValue // ignore: cast_nullable_to_non_nullable
+as GazePointerType,absoluteOpacityValue: freezed == absoluteOpacityValue ? _self.absoluteOpacityValue : absoluteOpacityValue // ignore: cast_nullable_to_non_nullable
 as double?,canLeaveBounds: null == canLeaveBounds ? _self.canLeaveBounds : canLeaveBounds // ignore: cast_nullable_to_non_nullable
 as bool,action: null == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
 as GazePointerAction,onAction: freezed == onAction ? _self.onAction : onAction // ignore: cast_nullable_to_non_nullable
@@ -152,10 +151,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( GazePointerType type,  bool ignorePointer,  double? absoluteOpacityValue,  bool canLeaveBounds,  GazePointerAction action,   Function(Offset)? onAction)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( GazePointerType type,  double? absoluteOpacityValue,  bool canLeaveBounds,  GazePointerAction action,   Function(Offset)? onAction)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GazePointerState() when $default != null:
-return $default(_that.type,_that.ignorePointer,_that.absoluteOpacityValue,_that.canLeaveBounds,_that.action,_that.onAction);case _:
+return $default(_that.type,_that.absoluteOpacityValue,_that.canLeaveBounds,_that.action,_that.onAction);case _:
   return orElse();
 
 }
@@ -173,10 +172,10 @@ return $default(_that.type,_that.ignorePointer,_that.absoluteOpacityValue,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( GazePointerType type,  bool ignorePointer,  double? absoluteOpacityValue,  bool canLeaveBounds,  GazePointerAction action,   Function(Offset)? onAction)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( GazePointerType type,  double? absoluteOpacityValue,  bool canLeaveBounds,  GazePointerAction action,   Function(Offset)? onAction)  $default,) {final _that = this;
 switch (_that) {
 case _GazePointerState():
-return $default(_that.type,_that.ignorePointer,_that.absoluteOpacityValue,_that.canLeaveBounds,_that.action,_that.onAction);}
+return $default(_that.type,_that.absoluteOpacityValue,_that.canLeaveBounds,_that.action,_that.onAction);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -190,10 +189,10 @@ return $default(_that.type,_that.ignorePointer,_that.absoluteOpacityValue,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( GazePointerType type,  bool ignorePointer,  double? absoluteOpacityValue,  bool canLeaveBounds,  GazePointerAction action,   Function(Offset)? onAction)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( GazePointerType type,  double? absoluteOpacityValue,  bool canLeaveBounds,  GazePointerAction action,   Function(Offset)? onAction)?  $default,) {final _that = this;
 switch (_that) {
 case _GazePointerState() when $default != null:
-return $default(_that.type,_that.ignorePointer,_that.absoluteOpacityValue,_that.canLeaveBounds,_that.action,_that.onAction);case _:
+return $default(_that.type,_that.absoluteOpacityValue,_that.canLeaveBounds,_that.action,_that.onAction);case _:
   return null;
 
 }
@@ -205,11 +204,10 @@ return $default(_that.type,_that.ignorePointer,_that.absoluteOpacityValue,_that.
 
 
 class _GazePointerState extends GazePointerState {
-   _GazePointerState({this.type = GazePointerType.passive, this.ignorePointer = false, this.absoluteOpacityValue = null, this.canLeaveBounds = false, this.action = GazePointerAction.click, this.onAction}): super._();
+   _GazePointerState({this.type = GazePointerType.passive, this.absoluteOpacityValue = null, this.canLeaveBounds = false, this.action = GazePointerAction.click, this.onAction}): super._();
   
 
 @override@JsonKey() final  GazePointerType type;
-@override@JsonKey() final  bool ignorePointer;
 @override@JsonKey() final  double? absoluteOpacityValue;
 @override@JsonKey() final  bool canLeaveBounds;
 @override@JsonKey() final  GazePointerAction action;
@@ -225,16 +223,16 @@ _$GazePointerStateCopyWith<_GazePointerState> get copyWith => __$GazePointerStat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GazePointerState&&(identical(other.type, type) || other.type == type)&&(identical(other.ignorePointer, ignorePointer) || other.ignorePointer == ignorePointer)&&(identical(other.absoluteOpacityValue, absoluteOpacityValue) || other.absoluteOpacityValue == absoluteOpacityValue)&&(identical(other.canLeaveBounds, canLeaveBounds) || other.canLeaveBounds == canLeaveBounds)&&(identical(other.action, action) || other.action == action)&&(identical(other.onAction, onAction) || other.onAction == onAction));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GazePointerState&&(identical(other.type, type) || other.type == type)&&(identical(other.absoluteOpacityValue, absoluteOpacityValue) || other.absoluteOpacityValue == absoluteOpacityValue)&&(identical(other.canLeaveBounds, canLeaveBounds) || other.canLeaveBounds == canLeaveBounds)&&(identical(other.action, action) || other.action == action)&&(identical(other.onAction, onAction) || other.onAction == onAction));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,type,ignorePointer,absoluteOpacityValue,canLeaveBounds,action,onAction);
+int get hashCode => Object.hash(runtimeType,type,absoluteOpacityValue,canLeaveBounds,action,onAction);
 
 @override
 String toString() {
-  return 'GazePointerState(type: $type, ignorePointer: $ignorePointer, absoluteOpacityValue: $absoluteOpacityValue, canLeaveBounds: $canLeaveBounds, action: $action, onAction: $onAction)';
+  return 'GazePointerState(type: $type, absoluteOpacityValue: $absoluteOpacityValue, canLeaveBounds: $canLeaveBounds, action: $action, onAction: $onAction)';
 }
 
 
@@ -245,7 +243,7 @@ abstract mixin class _$GazePointerStateCopyWith<$Res> implements $GazePointerSta
   factory _$GazePointerStateCopyWith(_GazePointerState value, $Res Function(_GazePointerState) _then) = __$GazePointerStateCopyWithImpl;
 @override @useResult
 $Res call({
- GazePointerType type, bool ignorePointer, double? absoluteOpacityValue, bool canLeaveBounds, GazePointerAction action,  Function(Offset)? onAction
+ GazePointerType type, double? absoluteOpacityValue, bool canLeaveBounds, GazePointerAction action,  Function(Offset)? onAction
 });
 
 
@@ -262,11 +260,10 @@ class __$GazePointerStateCopyWithImpl<$Res>
 
 /// Create a copy of GazePointerState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? ignorePointer = null,Object? absoluteOpacityValue = freezed,Object? canLeaveBounds = null,Object? action = null,Object? onAction = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? absoluteOpacityValue = freezed,Object? canLeaveBounds = null,Object? action = null,Object? onAction = freezed,}) {
   return _then(_GazePointerState(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
-as GazePointerType,ignorePointer: null == ignorePointer ? _self.ignorePointer : ignorePointer // ignore: cast_nullable_to_non_nullable
-as bool,absoluteOpacityValue: freezed == absoluteOpacityValue ? _self.absoluteOpacityValue : absoluteOpacityValue // ignore: cast_nullable_to_non_nullable
+as GazePointerType,absoluteOpacityValue: freezed == absoluteOpacityValue ? _self.absoluteOpacityValue : absoluteOpacityValue // ignore: cast_nullable_to_non_nullable
 as double?,canLeaveBounds: null == canLeaveBounds ? _self.canLeaveBounds : canLeaveBounds // ignore: cast_nullable_to_non_nullable
 as bool,action: null == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
 as GazePointerAction,onAction: freezed == onAction ? _self.onAction : onAction // ignore: cast_nullable_to_non_nullable

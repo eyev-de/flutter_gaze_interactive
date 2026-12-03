@@ -27,10 +27,6 @@ This is the fundamental interaction pattern that replaces tapping or clicking. T
 
 **Reselection acceleration** makes repeated selections faster. For example, when typing on the keyboard, each consecutive letter selection requires slightly less dwell time than the last. This dramatically improves typing speed for experienced users.
 
-### Snapping
-
-Eye trackers aren't pixel-precise. To compensate, interactive elements have an invisible extended radius around them. When the gaze pointer enters this radius, it can "snap" to the element's center, making selection easier even when gaze aim is slightly off. This reduces the frustration of trying to precisely target small elements.
-
 ### Routes
 
 In any app with multiple screens, you don't want gaze accidentally activating buttons on a screen that's hidden behind a dialog or another page. Every interactive element registers with a **route** identifier (a simple string like `"home"` or `"settings"`). The system only considers elements whose route matches the currently active route. When the route changes - say, a keyboard dialog opens on top of the main screen - elements on the main screen become inert until the user navigates back.
@@ -98,7 +94,7 @@ GazeContext                        <- Wraps the entire app, provides gaze state
   |     |
   |     +-- Receives gaze data from eye tracker
   |     +-- Updates pointer position
-  |     +-- Detects fixation and snapping
+  |     +-- Detects fixation
   |
   +-- Interactive Widgets           <- Buttons, keyboard keys, switches, etc.
         |
@@ -109,7 +105,7 @@ GazeContext                        <- Wraps the entire app, provides gaze state
 
 The eye tracker feeds gaze coordinates into `GazeInteractiveState`. On every update, the system checks which registered elements overlap with the gaze pointer (accounting for shape, border radius, and the configurable overlap factor). Elements that match receive `onGazeEnter`; elements the gaze has left receive `onGazeLeave`. The selection animation listens to these events and manages the dwell-time countdown independently per element.
 
-All settings - dwell time duration, pointer size, colors, sound volume, scroll speed, snapping radius - are persisted to device storage so users keep their preferences across sessions.
+All settings - dwell time duration, pointer size, colors, sound volume, scroll speed - are persisted to device storage so users keep their preferences across sessions.
 
 ## Getting Started
 

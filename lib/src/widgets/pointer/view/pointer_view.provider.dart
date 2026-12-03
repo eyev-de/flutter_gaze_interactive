@@ -10,26 +10,6 @@ import '../../../core/limited_queue.dart';
 
 part 'pointer_view.provider.g.dart';
 
-enum SnapState {
-  off,
-  on,
-  inSnapTimer,
-  readyToSnap,
-  snapping,
-  snapPaused;
-
-  String get icon {
-    return switch (this) {
-      SnapState.off => '',
-      SnapState.on => '🟢',
-      SnapState.inSnapTimer => '⏱️',
-      SnapState.readyToSnap => '🏁',
-      SnapState.snapping => '🔥',
-      SnapState.snapPaused => '⏸️',
-    };
-  }
-}
-
 /// Animation Controller
 @riverpod
 class PointerAnimationController extends _$PointerAnimationController {
@@ -152,107 +132,6 @@ class PointerFixationPoint extends _$PointerFixationPoint {
   set point(Offset offset) => state = offset;
 }
 
-/// Gaze Pointer Snapping Point
-@Riverpod(keepAlive: true)
-class SnapElement extends _$SnapElement {
-  @override
-  GazeElementData? build() => null;
-
-  GazeElementData? get element => state;
-  set element(GazeElementData? element) => state = element;
-
-  void refresh() => ref.invalidateSelf();
-}
-
-/// Gaze Pointer in snapp mode Point
-@Riverpod(keepAlive: true)
-class SnappingState extends _$SnappingState {
-  @override
-  SnapState build() => SnapState.off;
-
-  // When in snap radius for the first time when SnapState.on
-  void startSnapTimer(GazeElementData snapElement) {
-    if (state == SnapState.on) {
-      ref.read(snapElementProvider.notifier).element = snapElement;
-      state = SnapState.inSnapTimer;
-      // Timer to wait
-      Timer(Duration(milliseconds: ref.read(ref.read(gazeInteractiveProvider).snappingTimerMilliseconds)), () {
-        if (state == SnapState.inSnapTimer && ref.read(snapElementProvider)?.key == snapElement.key) {
-          debugPrint('ready for ${ref.read(snapElementProvider)}');
-          state = SnapState.readyToSnap;
-          // if not snapped after 1 second -> rest
-          Timer(const Duration(seconds: 1), () {
-            if (state == SnapState.readyToSnap && state != SnapState.off) {
-              ref.read(snapElementProvider.notifier).refresh();
-              state = SnapState.on;
-            }
-          });
-        }
-      });
-    }
-  }
-
-  // When still in snap radius when readyToSnap -> snap and then snapFinished
-  void startSnap(GazeElementData snapElement) {
-    if (state == SnapState.readyToSnap && ref.read(snapElementProvider)?.key == snapElement.key) {
-      state = SnapState.snapping;
-      debugPrint('start snap');
-      ref.read(ignorePointerStateProvider.notifier).isIgnored = true;
-    }
-  }
-
-  // After snap movement is done -> snapFinished
-  void cancelSnap(GazeElementData snapElement) {
-    // Only running snappscan be finished
-    if ((state == SnapState.inSnapTimer || state == SnapState.readyToSnap) && ref.read(snapElementProvider)?.key == snapElement.key) {
-      // refresh element we were snapping to
-      ref.read(snapElementProvider.notifier).refresh();
-
-      // wait a bit until next snap is possible
-      state = SnapState.snapPaused;
-      // Timer to wait
-      Timer(Duration(milliseconds: ref.read(ref.read(gazeInteractiveProvider).afterSnapPauseMilliseconds)), () {
-        if (state == SnapState.snapPaused && state != SnapState.off) {
-          state = SnapState.on;
-        }
-      });
-    }
-  }
-
-  // when not in snap radius while state = SnapState.inSnapTimer
-  // -> stop being ready to snap
-  void endSnap(GazeElementData snapElement) {
-    debugPrint('end snap');
-    // Only running snappscan be finished
-    if (state != SnapState.off && ref.read(snapElementProvider)?.key == snapElement.key) {
-      // user can move the pointer again
-      ref.read(ignorePointerStateProvider.notifier).isIgnored = false;
-
-      // refresh element we were snapping to
-      ref.read(snapElementProvider.notifier).refresh();
-
-      // wait a bit until next snap is possible
-      state = SnapState.snapPaused;
-      // Timer to wait
-      Timer(Duration(milliseconds: ref.read(ref.read(gazeInteractiveProvider).afterSnapPauseMilliseconds)), () {
-        if (state == SnapState.snapPaused && state != SnapState.off) {
-          state = SnapState.on;
-        }
-      });
-    }
-  }
-
-  void turnOff() {
-    ref.read(snapElementProvider.notifier).refresh();
-    state = SnapState.off;
-  }
-
-  void reset() {
-    ref.read(snapElementProvider.notifier).refresh();
-    state = SnapState.on;
-  }
-}
-
 /// Gaze Pointer Fixation Radius
 @Riverpod(keepAlive: true)
 class PointerFixationRadius extends _$PointerFixationRadius {
@@ -261,26 +140,4 @@ class PointerFixationRadius extends _$PointerFixationRadius {
 
   double get radius => state;
   set radius(double radius) => state = radius;
-}
-
-/// Gaze Pointer Snapping Radius
-@riverpod
-class PointerSnappingRadius extends _$PointerSnappingRadius {
-  @override
-  double build() => ref.watch(ref.read(gazeInteractiveProvider).snappingRadius);
-
-  double get radius => state;
-  set radius(double radius) => state = radius;
-}
-
-/// Indicates if recently snapped and pointer is ignored by mouse
-@riverpod
-class IgnorePointerState extends _$IgnorePointerState {
-  @override
-  bool build() => false;
-
-  bool get isIgnored => state;
-  set isIgnored(bool ignore) => state = ignore;
-
-  void deactivate() => state = false;
 }

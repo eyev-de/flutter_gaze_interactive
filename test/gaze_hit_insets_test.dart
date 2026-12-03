@@ -24,7 +24,7 @@ Future<GazeInteractiveState> _mount(
   SharedPreferences.setMockInitialValues({'gazeInteractiveGazePointerSize': _pointerSizePref});
   final state = GazeInteractiveState(sharedPreferences: await SharedPreferences.getInstance());
   if (useOverlapPredicate) {
-    state.predicate = (element, pointer, snap, itemRoute, currentRoute) =>
+    state.predicate = (element, pointer, itemRoute, currentRoute) =>
         itemRoute == currentRoute && element.overlaps(pointer, factor: 0.3) ? PredicateReturnState.gaze : PredicateReturnState.none;
   }
   await tester.pumpWidget(
@@ -54,8 +54,6 @@ Future<GazeInteractiveState> _mount(
   );
   await tester.pump(const Duration(milliseconds: 1));
   state.currentRoute = _route;
-  // The hit-test sweep lazily creates the snapping radius notifier, which schedules a zero-duration timer: flush it.
-  state.ref.read(state.snappingRadius);
   await tester.pump(const Duration(milliseconds: 1));
   return state;
 }
@@ -88,7 +86,10 @@ void main() {
       testWidgets('gazeHitInsets reach the strip next to the screen edge with a non-rounded hit shape', (tester) async {
         final state = await _mount(
           tester,
-          properties: _properties(gazeHitInsets: const EdgeInsets.only(bottom: _gap), gazeHitBorderRadius: BorderRadius.zero),
+          properties: _properties(
+            gazeHitInsets: const EdgeInsets.only(bottom: _gap),
+            gazeHitBorderRadius: BorderRadius.zero,
+          ),
           useOverlapPredicate: useOverlapPredicate,
         );
         final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
@@ -118,7 +119,10 @@ void main() {
     testWidgets('null: the rounded visual corner is used for the hit shape', (tester) async {
       final state = await _mount(
         tester,
-        properties: _properties(borderRadius: bigRadius, gazeHitInsets: const EdgeInsets.only(bottom: _gap)),
+        properties: _properties(
+          borderRadius: bigRadius,
+          gazeHitInsets: const EdgeInsets.only(bottom: _gap),
+        ),
         size: bigSize,
         useOverlapPredicate: true,
       );
@@ -133,7 +137,11 @@ void main() {
     testWidgets('BorderRadius.zero: the same gaze hits the non-rounded hit shape', (tester) async {
       final state = await _mount(
         tester,
-        properties: _properties(borderRadius: bigRadius, gazeHitInsets: const EdgeInsets.only(bottom: _gap), gazeHitBorderRadius: BorderRadius.zero),
+        properties: _properties(
+          borderRadius: bigRadius,
+          gazeHitInsets: const EdgeInsets.only(bottom: _gap),
+          gazeHitBorderRadius: BorderRadius.zero,
+        ),
         size: bigSize,
         useOverlapPredicate: true,
       );
