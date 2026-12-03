@@ -34,7 +34,7 @@ test/                   # Tests
 ```
 
 ## Key Architecture
-- `GazeInteractiveState` (in `lib/src/state.dart`) is the central state object. It manages gaze view registration/unregistration, pointer movement, fixation, and snapping.
+- `GazeInteractiveState` (in `lib/src/state.dart`) is the central state object. It manages gaze view registration/unregistration, pointer movement and fixation.
 - Provided via `gazeInteractiveProvider` (Riverpod Provider), initialized with SharedPreferences.
 - User settings (duration, pointer color, sound, scroll factor, etc.) are persisted via SharedPreferences through local store notifiers in `lib/src/core/local_store_notifiers.dart`.
 - Generated files (`*.g.dart`, `*.freezed.dart`) are created by `build_runner`.

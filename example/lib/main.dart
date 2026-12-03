@@ -117,7 +117,7 @@ class _AppState extends ConsumerState<App> {
     );
   }
 
-  PredicateReturnState gazeInteractionPredicate(GazeShape element, GazeShape gazePointer, GazeShape snapPointer, String itemRoute, String currentRoute) {
+  PredicateReturnState gazeInteractionPredicate(GazeShape element, GazeShape gazePointer, String itemRoute, String currentRoute) {
     // Route check
     if (itemRoute != currentRoute) return PredicateReturnState.none;
     // Debug: Check overlap with gaze pointer, using inner factor for more precise detection

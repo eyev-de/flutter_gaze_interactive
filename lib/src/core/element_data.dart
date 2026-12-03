@@ -17,7 +17,6 @@ final class GazeElementData {
     this.onGazeLeave,
     this.onGaze,
     this.onScroll,
-    this.onSnap,
     this.onFixation,
     this.snappable = true,
   });
@@ -31,7 +30,6 @@ final class GazeElementData {
   final void Function(Offset)? onGaze;
   final void Function()? onScroll;
   final void Function()? onFixation;
-  final void Function(GazeElementData snapElement)? onSnap;
 
   /// Last known global paint bounds, kept fresh by `GazeBoundsReporter` whenever
   /// this element lays out or paints. The gaze hit-test loop reads this instead
@@ -71,7 +69,6 @@ final class GazePointerData extends GazeElementData {
   GazePointerData({
     required super.key,
     required super.onGaze,
-    super.onSnap,
     super.onFixation,
   }) : super(type: GazeElementType.pointer);
   Function(Offset, Size)? onPointerMove;
