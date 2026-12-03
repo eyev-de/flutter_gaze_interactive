@@ -43,9 +43,8 @@ class _Harness {
   }
 }
 
-// The sweep lazily creates the snapping radius notifier, which schedules a zero-duration timer: create it here and flush the timer.
+// Flush any zero-duration timers scheduled by the lazily created providers.
 Future<void> _warmUp(WidgetTester tester, GazeInteractiveState state) async {
-  state.ref.read(state.snappingRadius);
   await tester.pump(const Duration(milliseconds: 1));
 }
 
@@ -70,7 +69,7 @@ Future<_Harness> _mount(WidgetTester tester, {Widget? child, String route = 'a'}
   return harness;
 }
 
-PredicateReturnState _defaultPredicate(GazeShape element, GazeShape pointer, GazeShape snap, String itemRoute, String currentRoute) =>
+PredicateReturnState _defaultPredicate(GazeShape element, GazeShape pointer, String itemRoute, String currentRoute) =>
     itemRoute == currentRoute && element.rect.contains(pointer.rect.center) ? PredicateReturnState.gaze : PredicateReturnState.none;
 
 void main() {
@@ -80,9 +79,9 @@ void main() {
       var healthyEntered = 0;
       h.element('broken');
       h.element('a', onEnter: () => healthyEntered++);
-      h.state.predicate = (element, pointer, snap, itemRoute, currentRoute) {
+      h.state.predicate = (element, pointer, itemRoute, currentRoute) {
         if (itemRoute == 'broken') throw StateError('boom');
-        return _defaultPredicate(element, pointer, snap, itemRoute, currentRoute);
+        return _defaultPredicate(element, pointer, itemRoute, currentRoute);
       };
 
       h.sweepAt(0);
@@ -110,9 +109,9 @@ void main() {
       for (var i = 0; i < 8; i++) {
         h.element('broken');
       }
-      h.state.predicate = (element, pointer, snap, itemRoute, currentRoute) {
+      h.state.predicate = (element, pointer, itemRoute, currentRoute) {
         if (itemRoute == 'broken') throw StateError('boom');
-        return _defaultPredicate(element, pointer, snap, itemRoute, currentRoute);
+        return _defaultPredicate(element, pointer, itemRoute, currentRoute);
       };
       h.sweepAt(0);
       expect(h.diagnostics, hasLength(3), reason: '8 new broken elements in one sweep: only 3 stack traces');
@@ -152,7 +151,7 @@ void main() {
       final h = await _mount(tester);
       h.state.onDiagnostic = null;
       h.element('broken');
-      h.state.predicate = (element, pointer, snap, itemRoute, currentRoute) => throw StateError('boom');
+      h.state.predicate = (element, pointer, itemRoute, currentRoute) => throw StateError('boom');
       expect(h.sweep, returnsNormally);
     });
   });
@@ -166,11 +165,11 @@ void main() {
       h.element('a', onEnter: () => healthyEntered++);
       h.state
         ..routeFilter = ((itemRoute, currentRoute) => itemRoute == currentRoute)
-        ..predicate = (element, pointer, snap, itemRoute, currentRoute) {
+        ..predicate = (element, pointer, itemRoute, currentRoute) {
           // The predicate receives the measured rect, so it must never see a filtered element.
           measured.add(itemRoute);
           if (itemRoute == 'broken') throw StateError('would throw when measured');
-          return _defaultPredicate(element, pointer, snap, itemRoute, currentRoute);
+          return _defaultPredicate(element, pointer, itemRoute, currentRoute);
         };
       h.sweepAt(0);
       h.sweepAt(1000);

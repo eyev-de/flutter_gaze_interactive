@@ -21,7 +21,6 @@ dependencies:
   logger: ^2.6.2
   flutter_material_design_icons: ^3.1.0+7447
   shared_preferences: ^2.5.3
-  flutter_shake_animated: ^0.0.5
   speech_to_text: ^7.3.0
   pulsator: ^1.0.0+2
 

@@ -28,8 +28,7 @@ class GazePointerView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // if (_state.type == GazePointerType.passive) return _PointerPassiveView(state: _state);
-    final ignorePointer = ref.watch(ignorePointerStateProvider);
-    return _PointerView(state: _state.copyWith(ignorePointer: ignorePointer));
+    return _PointerView(state: _state);
   }
 }
 
@@ -54,13 +53,13 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
   late final GazeInteractiveState _gazeState;
 
   /// GazePointerData
-  late final gazePointerData = GazePointerData(key: _wrappedKey, onGaze: _onGazeData, onFixation: _onFixation, onSnap: _onSnap);
+  late final gazePointerData = GazePointerData(key: _wrappedKey, onGaze: _onGazeData, onFixation: _onFixation);
 
   // on moving -> updated gaze data
   void _onGazeData(Offset gaze) {
     // ignore moving when dragging
     if (_isDragging) return;
-    if (!mounted || widget.state.ignorePointer) return;
+    if (!mounted) return;
     // Apply the position synchronously. Updating pointerOffsetProvider marks
     // listening widgets dirty, which schedules a frame on its own. Wrapping
     // this in addPostFrameCallback caused the pointer to lag whenever no
@@ -87,25 +86,6 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
     if (ref.read(pointerAnimationControllerProvider(vsync: this)).isAnimating) return;
     ref.read(pointerFixationPointProvider.notifier).point = ref.read(pointerOffsetProvider);
     ref.read(pointerAnimationControllerProvider(vsync: this)).forward();
-  }
-
-  // on snap -> whenever user was close enough to a button
-  void _onSnap(GazeElementData snapElement) {
-    if (!mounted) return;
-    if (ref.read(pointerAnimationControllerProvider(vsync: this)).isAnimating) return;
-    final Offset includingSizeSnapToOffset = _getOffsetWithSizeDeviation(snapElement.key.globalPaintBounds!);
-    if (ref.read(snappingStateProvider) == SnapState.on) {
-      ref.read(snappingStateProvider.notifier).startSnapTimer(snapElement);
-    }
-    if (ref.read(snappingStateProvider) == SnapState.readyToSnap) {
-      ref.read(snappingStateProvider.notifier).startSnap(snapElement);
-      _onGazeData(includingSizeSnapToOffset);
-    }
-  }
-
-  Offset _getOffsetWithSizeDeviation(Rect snapElement) {
-    final _size = ref.read(pointerSizeProvider(type: widget.state.type));
-    return Offset(snapElement.center.dx + _size / 2, snapElement.center.dy + _size / 2);
   }
 
   @override
@@ -189,24 +169,6 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
             top: _pointerOffset.dy,
             child: Builder(
               builder: (context) {
-                // ignore gesture on pointer
-                if (widget.state.ignorePointer) {
-                  return GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    onTap: () {},
-                    onTapDown: (details) {
-                      if (mounted) {
-                        final element = ref.read(snapElementProvider);
-                        if (element != null) ref.read(snappingStateProvider.notifier).endSnap(element);
-                      }
-                    },
-                    child: AnimatedOpacity(
-                      opacity: calculatedOpacity,
-                      duration: const Duration(milliseconds: 150),
-                      child: PointerCircle(type: widget.state.type, size: _size, animation: _animation),
-                    ),
-                  );
-                }
                 return GestureDetector(
                   behavior: HitTestBehavior.translucent,
                   onTap: () {},

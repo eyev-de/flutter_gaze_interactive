@@ -52,7 +52,7 @@ class GazeInteractiveState {
   final Logger? logger;
   final SharedPreferences sharedPreferences;
 
-  PredicateReturnState Function(GazeShape element, GazeShape gazePointer, GazeShape gazeSnapPointer, String itemRoute, String currentRoute)? predicate;
+  PredicateReturnState Function(GazeShape element, GazeShape gazePointer, String itemRoute, String currentRoute)? predicate;
 
   /// Cheap route-only pre-filter, evaluated per element BEFORE any RenderObject / paint-bounds work in the hit-test sweep.
   /// Returning false skips the element for this sample (it is left if it was entered). Null = every element is measured.
@@ -69,8 +69,8 @@ class GazeInteractiveState {
   late int Function() diagnosticNowMs = () => _diagnosticClock.elapsedMilliseconds;
 
   /// Optional look of the passive gaze pointer (the default [GazePointerType]). Called with the
-  /// pointer's diameter and color; returning null keeps the built-in filled circle. The snap timer
-  /// shake and the pointer opacity are applied around whatever it returns.
+  /// pointer's diameter and color; returning null keeps the built-in filled circle. The pointer
+  /// opacity is applied around whatever it returns.
   Widget? Function(BuildContext context, WidgetRef ref, double size, Color color)? passivePointerBuilder;
 
   String get currentRoute => ref.read(currentRouteStateProvider);
@@ -268,18 +268,6 @@ class GazeInteractiveState {
     () => GazeInteractiveFixationRadiusLocalNotifier(sharedPreferences),
   );
 
-  late final snappingRadius = NotifierProvider<GazeInteractiveSnappingRadiusLocalNotifier, double>(
-    () => GazeInteractiveSnappingRadiusLocalNotifier(sharedPreferences),
-  );
-
-  late final afterSnapPauseMilliseconds = NotifierProvider<GazeInteractiveAfterSnapPauseLocalNotifier, int>(
-    () => GazeInteractiveAfterSnapPauseLocalNotifier(sharedPreferences),
-  );
-
-  late final snappingTimerMilliseconds = NotifierProvider<GazeInteractiveSnappingTimerLocalNotifier, int>(
-    () => GazeInteractiveSnappingTimerLocalNotifier(sharedPreferences),
-  );
-
   void register(GazeElementData data) {
     logger?.i('GazeInteractiveLib: Register GazeInteractive: ${data.type}:');
     if (data.type == GazeElementType.pointer) {
@@ -356,20 +344,6 @@ class GazeInteractiveState {
     }
   }
 
-  /// API endpoint for signaling a snap.
-  void onSnap(GazeElementData snapElement) {
-    // only snap if in general snapping is on
-    final active = ref.read(snapActiveStateProvider);
-    if (active) {
-      final pointerView = _currentGazePointerView;
-      try {
-        pointerView?.onSnap?.call(snapElement);
-      } catch (error, stackTrace) {
-        _noteElementError(pointerView, 'onSnap', error, stackTrace);
-      }
-    }
-  }
-
   Offset? _lastSweepPosition;
   static const double _sweepThresholdSq = 16; // 4px, squared
   // Upper bound on how long the movement gate may suppress the sweep: elements
@@ -386,16 +360,6 @@ class GazeInteractiveState {
     final active = ref.read(activeStateProvider);
     if (!active) return;
     final rect = Rect.fromCenter(center: position, width: size.width, height: size.height);
-    // Read once: this runs on every gaze sample, and `watch` on the long-lived
-    // GazeContext ref would re-subscribe each call.
-    final snapR = ref.read(snappingRadius);
-    final snapRect = Rect.fromCenter(
-      center: position - Offset(snapR, snapR),
-      // adding additional radius for snapping
-      width: size.width + (snapR * 2),
-      height: size.height + (snapR * 2),
-    );
-
     // Keep this every frame — it drives gaze-scroll, which relies on the rect changing.
     ref.read(currentRectStateProvider.notifier).set(rect);
 
@@ -411,7 +375,6 @@ class GazeInteractiveState {
         ref: ref,
         // gaze pointer is a circle with border radius of half the width/height
         gazePointer: GazeShape(rect: rect, borderRadius: BorderRadius.circular(size.width / 2)),
-        gazeSnapPointer: GazeShape(rect: snapRect),
         currentElements: _currentGazeViews,
         registeredElements: _registeredGazeViews,
         currentGazePointer: _currentGazePointerView!,
@@ -424,12 +387,11 @@ class GazeInteractiveState {
   List<GazeElementData> _getNewListOfActiveGazeElements({
     required WidgetRef ref,
     required GazeShape gazePointer,
-    required GazeShape gazeSnapPointer,
     required List<GazeElementData> currentElements,
     required List<GazeElementData> registeredElements,
     required GazeElementData currentGazePointer,
     required String currentRoute,
-    PredicateReturnState Function(GazeShape element, GazeShape gazePointer, GazeShape gazeSnapPointer, String elementRoute, String currentRoute)? predicate,
+    PredicateReturnState Function(GazeShape element, GazeShape gazePointer, String elementRoute, String currentRoute)? predicate,
   }) {
     // Re-evaluate every registered element against the current gaze pointer in a
     // single pass and collect everything currently looked at.
@@ -461,7 +423,6 @@ class GazeInteractiveState {
         final looked = _determineIfGazeElementIsLookedAt(
           ref: ref,
           gazePointer: gazePointer,
-          gazeSnapPointer: gazeSnapPointer,
           element: element,
           currentGazePointer: currentGazePointer,
           currentRoute: currentRoute,
@@ -652,7 +613,7 @@ class GazeInteractiveState {
   }
 
   /// The shape that counts as [element]'s gaze hit area, or null when its bounds are not known yet. Single source of truth for all gaze
-  /// decisions (default check, custom predicate, snap check, winner selection). For a [GazeSelectionAnimation] it is the element's bounds
+  /// decisions (default check, custom predicate, winner selection). For a [GazeSelectionAnimation] it is the element's bounds
   /// grown by `gazeHitInsets` with `gazeHitBorderRadius ?? borderRadius`; any other element uses its plain bounds without rounding.
   /// Bounds are the cached ones kept fresh by GazeBoundsReporter, falling back to recomputing them if not yet measured.
   static GazeShape? _gazeHitShape(GazeElementData element) {
@@ -667,11 +628,10 @@ class GazeInteractiveState {
   bool _determineIfGazeElementIsLookedAt({
     required WidgetRef ref,
     required GazeShape gazePointer,
-    required GazeShape gazeSnapPointer,
     required GazeElementData element,
     required GazeElementData currentGazePointer,
     required String currentRoute,
-    PredicateReturnState Function(GazeShape element, GazeShape gazePointer, GazeShape gazeSnapPointer, String itemRoute, String currentRoute)? predicate,
+    PredicateReturnState Function(GazeShape element, GazeShape gazePointer, String itemRoute, String currentRoute)? predicate,
   }) {
     // Cheapest check first: the route filter needs no RenderObject, so an element on another route never gets measured (and never throws).
     final filter = routeFilter;
@@ -691,28 +651,17 @@ class GazeInteractiveState {
     _elementMeasured = true;
     // Check in case of supplied custom predicate
     if (predicate != null) {
-      predicateState = predicate(hitShape, gazePointer, gazeSnapPointer, element.route!, currentRoute);
+      predicateState = predicate(hitShape, gazePointer, element.route!, currentRoute);
       switch (predicateState) {
         case PredicateReturnState.gaze:
           return true;
-        case PredicateReturnState.snap:
-          if (element.snappable) {
-            onSnap(element);
-          }
-          return false;
         case PredicateReturnState.none:
-          ref.read(snappingStateProvider.notifier).cancelSnap(element);
           return false;
       }
     }
     if (_checkForGaze(ref, elementRect, gazePointer.rect, element.route!, currentRoute)) {
       return true;
     }
-    if (_checkForSnap(ref, element, elementRect, gazeSnapPointer.rect, currentRoute)) {
-      onSnap(element);
-      return false;
-    }
-    ref.read(snappingStateProvider.notifier).cancelSnap(element);
     return false;
   }
 
@@ -721,43 +670,6 @@ class GazeInteractiveState {
   static bool _checkForGaze(WidgetRef ref, Rect elementRect, Rect gazePointerRect, String elementRoute, String currentRoute) {
     if (elementRoute == currentRoute && elementRect.contains(gazePointerRect.center)) return true;
     return false;
-  }
-
-  /// Check if the route is the current one and if the rect of the gaze snap pointer overlaps the bounds of the element
-  static bool _checkForSnap(WidgetRef ref, GazeElementData element, Rect elementRect, Rect gazeSnapPointerRect, String currentRoute) {
-    final intersectionSnap = elementRect.intersect(gazeSnapPointerRect);
-    if (intersectionSnap.width.isNegative || intersectionSnap.height.isNegative) return false;
-    if (element.route == currentRoute && element.snappable) {
-      return true;
-    } else {
-      return false;
-    }
-  }
-}
-
-@Riverpod(keepAlive: true)
-class SnapActiveState extends _$SnapActiveState {
-  // TODO: Set default true, now for testing reasons false
-  @override
-  bool build() => false;
-
-  void update({required bool active}) {
-    if (active) {
-      ref.read(snappingStateProvider.notifier).reset();
-    } else {
-      ref.read(snappingStateProvider.notifier).turnOff();
-    }
-    state = active;
-  }
-}
-
-@Riverpod(keepAlive: true)
-class SnapIconState extends _$SnapIconState {
-  @override
-  bool build() => false;
-
-  void toggle() {
-    state = !state;
   }
 }
 
@@ -781,7 +693,7 @@ class GazePointerHistoryNumber extends _$GazePointerHistoryNumber {
   void set(int limit) => state = limit;
 }
 
-enum PredicateReturnState { gaze, snap, none }
+enum PredicateReturnState { gaze, none }
 
 @riverpod
 class KeyboardSpeechToTextIsListening extends _$KeyboardSpeechToTextIsListening {
