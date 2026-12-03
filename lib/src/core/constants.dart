@@ -72,7 +72,7 @@ const gazeInteractiveDefaultKeyboardUtilityIconSize = 22.0;
 const gazeInteractiveMinKeyboardUtilityIconSize = 12.0; // Not validated
 const gazeInteractiveMaxKeyboardUtilityIconSize = 45.0; // Not validated
 
-// Cancel in-flight selection animations if no gaze update arrives within this
+// Drop the held snap target (and with it the running dwell) if no gaze update arrives within this
 // window — prevents unintended dwell clicks when tracking is lost.
 const gazeInteractiveCursorIdleTimeoutMs = 100;
 

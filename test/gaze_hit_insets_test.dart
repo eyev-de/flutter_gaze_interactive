@@ -20,9 +20,10 @@ Future<GazeInteractiveState> _mount(
   required GazeButtonProperties properties,
   Size size = const Size(60, 40),
   bool useOverlapPredicate = false,
+  bool snap = true,
 }) async {
   SharedPreferences.setMockInitialValues({'gazeInteractiveGazePointerSize': _pointerSizePref});
-  final state = GazeInteractiveState(sharedPreferences: await SharedPreferences.getInstance());
+  final state = GazeInteractiveState(sharedPreferences: await SharedPreferences.getInstance())..snapActive = snap;
   if (useOverlapPredicate) {
     state.predicate = (element, pointer, itemRoute, currentRoute) =>
         itemRoute == currentRoute && element.overlaps(pointer, factor: 0.3) ? PredicateReturnState.gaze : PredicateReturnState.none;
@@ -58,13 +59,16 @@ Future<GazeInteractiveState> _mount(
   return state;
 }
 
-/// Feeds [gaze] and reports whether the button is currently looked at (the gaze is wiggled first so the sweep's movement gate lets it pass).
+/// Feeds [gaze] and reports whether the button is currently looked at: snapped by the snap runtime, or (snap off) entered by the sweep (the gaze
+/// is wiggled first so the sweep's movement gate lets it pass).
 Future<bool> _looksAtButton(WidgetTester tester, GazeInteractiveState state, Offset gaze) async {
   state
     ..leaveAllGazeViews()
+    ..resetSnap()
     ..onGaze(gaze + const Offset(10, 10))
     ..onGaze(gaze);
   await tester.pump(const Duration(milliseconds: 1));
+  if (state.snapActive) return state.snapView.value.targetRect != null;
   return state.currentGazeViews.any((e) => e.route == _route);
 }
 
@@ -81,8 +85,11 @@ GazeButtonProperties _properties({
 );
 
 void main() {
-  for (final useOverlapPredicate in [false, true]) {
-    group(useOverlapPredicate ? 'overlap predicate' : 'default predicate', () {
+  // snap: the snap runtime (the sweep does not enter selectables); the other two modes are the hit-test sweep used while snap is off.
+  for (final mode in ['snap', 'default predicate', 'overlap predicate']) {
+    final snap = mode == 'snap';
+    final useOverlapPredicate = mode == 'overlap predicate';
+    group(mode, () {
       testWidgets('gazeHitInsets reach the strip next to the screen edge with a non-rounded hit shape', (tester) async {
         final state = await _mount(
           tester,
@@ -91,6 +98,7 @@ void main() {
             gazeHitBorderRadius: BorderRadius.zero,
           ),
           useOverlapPredicate: useOverlapPredicate,
+          snap: snap,
         );
         final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
         expect(await _looksAtButton(tester, state, Offset(screen.width / 2, screen.height / 2)), isFalse);
@@ -101,7 +109,7 @@ void main() {
       });
 
       testWidgets('without gazeHitInsets the same gaze does not hit the button', (tester) async {
-        final state = await _mount(tester, properties: _properties(), useOverlapPredicate: useOverlapPredicate);
+        final state = await _mount(tester, properties: _properties(), useOverlapPredicate: useOverlapPredicate, snap: snap);
         final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
         expect(await _looksAtButton(tester, state, Offset(0, screen.height)), isFalse, reason: 'gaze exactly at the corner');
         expect(await _looksAtButton(tester, state, Offset(-10, screen.height + 10)), isFalse, reason: 'gaze outside the corner');
@@ -111,7 +119,8 @@ void main() {
     });
   }
 
-  group('gazeHitBorderRadius', () {
+  // The snap runtime resolves targets by their rectangle: the hit shape corner radius only applies to the hit-test sweep (snap off).
+  group('gazeHitBorderRadius (sweep, snap off)', () {
     // A big bottom radius so the corner gap is larger than the 0.3-scaled pointer circle (12 px radius) at the corner.
     const bigRadius = BorderRadius.vertical(bottom: Radius.circular(60));
     const bigSize = Size(120, 100);
@@ -125,6 +134,7 @@ void main() {
         ),
         size: bigSize,
         useOverlapPredicate: true,
+        snap: false,
       );
       final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
       expect(await _looksAtButton(tester, state, Offset(0, screen.height)), isFalse, reason: 'corner gap of the rounded hit shape');
@@ -144,6 +154,7 @@ void main() {
         ),
         size: bigSize,
         useOverlapPredicate: true,
+        snap: false,
       );
       final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
       expect(await _looksAtButton(tester, state, Offset(0, screen.height)), isTrue, reason: 'corner');

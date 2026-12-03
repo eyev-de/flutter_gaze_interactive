@@ -21,6 +21,7 @@ import '../api.dart';
 import 'core/extensions.dart';
 import 'core/local_store_notifiers.dart';
 import 'core/sound_player.util.dart';
+import 'snap/gaze_in_app_snap.dart';
 
 part 'state.g.dart';
 
@@ -68,9 +69,79 @@ class GazeInteractiveState {
 
   final Stopwatch _diagnosticClock = Stopwatch()..start();
 
-  /// Monotonic milliseconds used by the diagnostics rate limits and the unreachable-episode detection. Replaceable in tests.
+  /// Monotonic milliseconds used by the snap runtime (dwell clock), the diagnostics rate limits and the unreachable-episode detection. Replaceable in
+  /// tests.
   @visibleForTesting
   late int Function() diagnosticNowMs = () => _diagnosticClock.elapsedMilliseconds;
+
+  /// The in-app snap-to-item runtime: the only way a gaze selectable is activated by gaze while [snapActive] is on.
+  late final GazeInAppSnap _snap = GazeInAppSnap(this, nowMs: () => diagnosticNowMs());
+
+  final ValueNotifier<bool> _snapActive = ValueNotifier(true);
+
+  /// Whether the in-app snap runtime drives the gaze selectables (runtime flag, NOT persisted, default true).
+  ///
+  /// While true every gaze sample is resolved onto the selectable under / near the gaze by a `GazeSnapEngine`, the pointer view draws the snap
+  /// highlight and the element is activated through its `onActivate` once its dwell completed. The hit-test sweep still runs for all other
+  /// elements. Hosts whose gaze is snapped by an external driver (the Skyle overlay windows) set it to false: the engine is reset, no highlight is
+  /// drawn, selectables are not activated by gaze at all (only through `GazeElementData.onActivate` from outside) and the pointer view draws the
+  /// plain passive pointer again.
+  bool get snapActive => _snapActive.value;
+
+  set snapActive(bool value) {
+    if (_snapActive.value == value) return;
+    _snapActive.value = value;
+    _snap.reset();
+    // Re-run the element sweep for the new mode on the next sample.
+    _lastSweepPosition = null;
+  }
+
+  /// Notifies when [snapActive] changes (the pointer view listens to it).
+  ValueListenable<bool> get snapActiveListenable => _snapActive;
+
+  /// Whether a selectable that stays under the gaze fires again and again (after the recovery time) instead of once until the gaze left it.
+  /// Reselectable elements (keyboard keys) repeat regardless. Runtime flag, NOT persisted, default false.
+  bool snapRepeat = false;
+
+  final ValueNotifier<GazePointerStyle?> _pointerStyle = ValueNotifier(null);
+
+  /// Notifies when the host-set pointer style changes; null = derived from the pointer settings.
+  ValueListenable<GazePointerStyle?> get pointerStyleListenable => _pointerStyle;
+
+  /// Look of the snap pointer (ring and highlight box). Defaults to a style derived from the library pointer settings (passive pointer color, pointer
+  /// size and pointer opacity). Set it to override; set it to null to go back to the derived one. Runtime only, NOT persisted.
+  GazePointerStyle get pointerStyle => _pointerStyle.value ?? derivedPointerStyle();
+
+  set pointerStyle(GazePointerStyle? style) => _pointerStyle.value = style;
+
+  /// Debug builds only: log (rate limited) why elements under the gaze were rejected as snap targets and which pointer view draws the highlight.
+  static bool get debugLogSnap => GazeInAppSnap.debugLogRejections;
+
+  static set debugLogSnap(bool value) => GazeInAppSnap.debugLogRejections = value;
+
+  final ValueNotifier<GazePointerStyle?> _freeRingStyle = ValueNotifier(null);
+
+  /// Notifies when [freeRingStyle] changes.
+  ValueListenable<GazePointerStyle?> get freeRingStyleListenable => _freeRingStyle;
+
+  /// Optional separate look of the FREE ring (no element snapped), e.g. a paint brush; the snapped highlight box keeps [pointerStyle], so it never
+  /// turns into a filled blob over the button. null = the free ring uses [pointerStyle] too. Runtime only, NOT persisted.
+  GazePointerStyle? get freeRingStyle => _freeRingStyle.value;
+
+  set freeRingStyle(GazePointerStyle? style) => _freeRingStyle.value = style;
+
+  /// The style derived from the pointer settings of this engine (what [pointerStyle] is while the host did not set one).
+  GazePointerStyle derivedPointerStyle() =>
+      GazePointerStyle(colorArgb: ref.read(pointerColorPassive).color.toARGB32(), size: ref.read(pointerSize), opacity: ref.read(pointerOpacity));
+
+  /// What the pointer view draws of the snap: target rect, raw gaze (both global), dwell progress and fire counter.
+  ValueListenable<GazeSnapViewState> get snapView => _snap.view;
+
+  /// Internal: the screen rect the snap runtime restricts its targets to (set by the pointer view); null = no restriction.
+  Rect? snapViewport;
+
+  /// Drops the snap state (held target, dwell, last fire). Called when the app becomes inactive or the route changes.
+  void resetSnap() => _snap.reset();
 
   /// Optional look of the passive gaze pointer (the default [GazePointerType]). Called with the
   /// pointer's diameter and color; returning null keeps the built-in filled circle. The pointer
@@ -170,16 +241,41 @@ class GazeInteractiveState {
     return _listOfGazePointerViews.isEmpty ? null : _listOfGazePointerViews.last;
   }
 
+  /// Whether the pointer view [key] is the one that draws the snap highlight: an app-level view (outside any route) if one draws it, else the most
+  /// recently registered drawing view whose route is still active (see `GazePointerData.drawsSnapHighlight` / `isAppLevel`). Several pointer views
+  /// can be mounted at once and the highlight is global, so only one draws it - otherwise ring and box would be painted twice. Internal, used by the
+  /// pointer view.
+  /// Internal: whether the gaze currently goes to a custom pointer (a page that registers its own `GazePointerData` and draws its own pointer,
+  /// e.g. a game sprite). The library view then draws only the snapped box, not a second free ring.
+  bool get currentPointerIsCustom => !(_currentGazePointerView?.drawsSnapHighlight ?? true) && !(_currentGazePointerView?.isAppLevel ?? false);
+
+  bool isSnapHighlightOwner(GlobalKey key) {
+    final views = _listOfGazePointerViews.toList().reversed;
+    // An app-level view (outside any route) paints above every page and dialog: it draws, wherever other views sit (kept-alive or offstage pages
+    // may still register views on active routes, which would draw invisibly).
+    for (final view in views) {
+      if (view.drawsSnapHighlight && view.isAppLevel) return view.key == key;
+    }
+    for (final view in views) {
+      if (!view.drawsSnapHighlight) continue;
+      if (view.isOnActiveRoute?.call() ?? true) return view.key == key;
+    }
+    return false;
+  }
+
   Timer? _cursorIdleTimer;
+  Timer? _snapGazeLossTimer;
 
   void _resetCursorIdleTimer() {
     _cursorIdleTimer?.cancel();
     _cursorIdleTimer = Timer(const Duration(milliseconds: gazeInteractiveCursorIdleTimeoutMs), _onCursorIdle);
+    // The held snap target survives short gaps (blinks freeze its dwell, see GazeSnapConfig.freezeGapMs) and is only dropped once the gaze
+    // stayed away for GazeSnapConfig.gazeLossMs - the same tolerance as the Skyle X overlay snap.
+    _snapGazeLossTimer?.cancel();
+    _snapGazeLossTimer = Timer(Duration(milliseconds: _snap.engine.config.gazeLossMs), _snap.gazeLost);
   }
 
   void _onCursorIdle() {
-    // Tracking went quiet — reverse any in-flight dwell animations so the
-    // cursor freezing on a button does not complete a click.
     leaveAllGazeViews();
     final pointerView = _currentGazePointerView;
     try {
@@ -222,6 +318,8 @@ class GazeInteractiveState {
     () => GazeInteractiveReselectionAccelerationNotifier(sharedPreferences, persist: persistSettings),
   );
 
+  /// Currently unused: the snap engine has no limit for a reselection series, so this setting no longer has an effect. Kept (with its persisted value) so
+  /// host settings screens keep compiling.
   late final reselectionNumberOfLetterKeys = NotifierProvider<GazeInteractiveReselectionNumberOfLetterKeysNotifier, int>(
     () => GazeInteractiveReselectionNumberOfLetterKeysNotifier(sharedPreferences, persist: persistSettings),
   );
@@ -306,7 +404,10 @@ class GazeInteractiveState {
     logger?.i('GazeInteractiveLib: Unregister GazeInteractive: $type');
     if (type == GazeElementType.pointer) {
       _listOfGazePointerViews.removeWhere((element) => element.key == key);
-      if (_listOfGazePointerViews.isEmpty) leaveAllGazeViews();
+      if (_listOfGazePointerViews.isEmpty) {
+        leaveAllGazeViews();
+        _snap.reset();
+      }
     } else {
       _registeredGazeViews.removeWhere((element) => element.key == key);
     }
@@ -322,12 +423,17 @@ class GazeInteractiveState {
     // Ensure pointer is set up - this will trigger onPointerMove callback
     final pointerView = _currentGazePointerView;
     pointerView?.onPointerMove = onPointerMove;
+    _snapFedByPointer = false;
     // One throwing callback must not stop the others (nor the pointer).
     try {
       pointerView?.onGaze?.call(position);
     } catch (error, stackTrace) {
       _noteElementError(pointerView, 'onGaze', error, stackTrace);
     }
+    // The snap runtime needs every sample. Normally the current pointer view feeds it through onPointerMove while handling the gaze (the library's
+    // own view, or a page with its own pointer like the Skyle games, which feed their game-adjusted point). When it did not (no pointer view, or a
+    // custom one that never calls onPointerMove, or that threw), the raw gaze is fed here, so a button is never left without its snap.
+    if (!_snapFedByPointer && _snapActive.value) _guardSnap(() => _snap.onGaze(position));
     // Process gaze for active views
     for (final view in _currentGazeViews) {
       try {
@@ -374,6 +480,33 @@ class GazeInteractiveState {
   static const int _sweepMaxAgeMs = 200;
   final Stopwatch _sweepAge = Stopwatch()..start();
 
+  /// Whether the snap runtime already got the sample that [onGaze] is delivering (set by [onPointerMove]).
+  bool _snapFedByPointer = false;
+
+  /// A throwing snap step (a broken element, a throwing settings read) must never break gaze handling.
+  void _guardSnap(void Function() step) {
+    try {
+      step();
+    } catch (error, stackTrace) {
+      _noteElementError(null, 'snap', error, stackTrace);
+    }
+  }
+
+  /// Internal: the registered non-pointer elements, for the snap runtime.
+  Iterable<GazeElementData> get registeredElements => _registeredGazeViews;
+
+  /// Internal: whether [element] is a gaze-interactive selectable (see [_isGazeInteractive]).
+  bool isGazeInteractive(GazeElementData element) => _isGazeInteractive(element);
+
+  /// Internal: the gaze hit rect of [element] with the given visual [bounds]: the bounds grown by the `gazeHitInsets` of the element's widget.
+  Rect gazeHitRect(GazeElementData element, Rect bounds) {
+    final widget = element.key.currentContext?.widget;
+    return widget is GazeSelectionAnimation ? widget.properties.gazeHitInsets.inflateRect(bounds) : bounds;
+  }
+
+  /// Internal: reports an element error rate-limited, see [onDiagnostic].
+  void reportElementError(GazeElementData? element, String phase, Object error, StackTrace stackTrace) => _noteElementError(element, phase, error, stackTrace);
+
   /// Internal endpoint
   /// DO NOT USE
   // TODO(krjw): Change it!!!
@@ -383,6 +516,10 @@ class GazeInteractiveState {
     final rect = Rect.fromCenter(center: position, width: size.width, height: size.height);
     // Keep this every frame — it drives gaze-scroll, which relies on the rect changing.
     ref.read(currentRectStateProvider.notifier).set(rect);
+
+    // The snap engine needs every sample (switch hysteresis, dwell clock), so it runs before the sweep's movement gate.
+    _snapFedByPointer = true;
+    if (_snapActive.value) _guardSnap(() => _snap.onGaze(position));
 
     // Gate ONLY the expensive 50-element sweep.
     final last = _lastSweepPosition;
@@ -417,11 +554,10 @@ class GazeInteractiveState {
     // Re-evaluate every registered element against the current gaze pointer in a
     // single pass and collect everything currently looked at.
     //
-    // Forbid activating multiple gaze buttons at the same time: among the gaze-
-    // INTERACTIVE selectables under the pointer (the only ones that can fire),
-    // keep just the one overlapping the gaze pointer the most -- the others are
-    // not entered, so they neither animate nor fire `onGazed`. Re-evaluated every
-    // sample, so the dwell follows the gaze with no dead-zone.
+    // While the snap runtime is active (see snapActive) it owns the gaze-INTERACTIVE
+    // selectables: the sweep does not enter them. Without it (an external driver
+    // snaps) the one overlapping the gaze pointer the most is entered, the others
+    // are not. Re-evaluated every sample, so it follows the gaze with no dead-zone.
     //
     // Non-interactive selectables cannot activate, so they must never compete for
     // (and thereby starve) the dwell; they are entered freely, exactly like non-
@@ -438,9 +574,13 @@ class GazeInteractiveState {
     final lookedAt = <GazeElementData>[];
     double bestOverlap = -1;
     GazeElementData? winner;
+    final snapOwnsSelectables = _snapActive.value;
     for (final element in registeredElements) {
       try {
         _elementMeasured = false;
+        // While the snap runtime is active it owns every gaze-interactive selectable: the sweep only measures it (reachability diagnostics) but never
+        // enters it.
+        final snapOwned = snapOwnsSelectables && element.type == GazeElementType.selectable && _isGazeInteractive(element);
         final looked = _determineIfGazeElementIsLookedAt(
           ref: ref,
           gazePointer: gazePointer,
@@ -448,6 +588,7 @@ class GazeInteractiveState {
           currentGazePointer: currentGazePointer,
           currentRoute: currentRoute,
           predicate: predicate,
+          evaluateHit: !snapOwned,
         );
         if (_elementMeasured) _sweepReachable++;
         if (!looked) continue;
@@ -653,6 +794,7 @@ class GazeInteractiveState {
     required GazeElementData currentGazePointer,
     required String currentRoute,
     PredicateReturnState Function(GazeShape element, GazeShape gazePointer, String itemRoute, String currentRoute)? predicate,
+    bool evaluateHit = true,
   }) {
     // Cheapest check first: the route filter needs no RenderObject, so an element on another route never gets measured (and never throws).
     final filter = routeFilter;
@@ -670,6 +812,7 @@ class GazeInteractiveState {
     }
     final elementRect = hitShape.rect;
     _elementMeasured = true;
+    if (!evaluateHit) return false;
     // Check in case of supplied custom predicate
     if (predicate != null) {
       predicateState = predicate(hitShape, gazePointer, element.route!, currentRoute);

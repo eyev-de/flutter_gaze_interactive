@@ -116,7 +116,6 @@ class GazeKey extends ConsumerWidget {
     final changeColor = type == GazeKeyType.caps && capsLock || type == GazeKeyType.shift && shift;
     final widgetColor = getIOSKeyColor(colors: colors, signs: signsState, shift: shiftState);
     final defaultColor = type.defaultColor(customColor: Theme.of(context).primaryColor, fallbackColor: widgetColor ?? _color);
-    final animationColor = type == GazeKeyType.close ? Colors.white.withValues(alpha: 0.5) : Theme.of(context).primaryColor;
 
     // if disabled -> keyboard buttons should not be clickable (gaze interactive)
     final disabled = ref.watch(keyboardState.disableStateProvider);
@@ -157,8 +156,6 @@ class GazeKey extends ConsumerWidget {
             route: keyboardState.route,
             animationDuration: dwellMs,
             dwellGroup: GazeDwellGroup.keyboard,
-            animationColor: !changeColor ? animationColor : defaultColor,
-            gazeSelectionAnimationType: GazeSelectionAnimationType.fade,
             reselectable: true,
             reselectableCount: type == GazeKeyType.none ? ref.read(ref.read(gazeInteractiveProvider).reselectionNumberOfLetterKeys) : null,
             gazeInteractive: disabled == false,

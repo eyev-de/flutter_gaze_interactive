@@ -13,17 +13,17 @@ The core challenge is that eye gaze is inherently imprecise compared to a finger
 A visible circle follows the user's gaze on screen. This gives the user direct feedback about where the system thinks they're looking - essential because, unlike a mouse cursor, you can't feel where your eyes are pointing.
 
 The pointer comes in three modes:
-- **Passive**: A simple circle that follows gaze position, useful during browsing.
-- **Active**: Shows a progress ring animation when the user fixates on an interactive element (see "Dwell Time Selection" below).
+- **Passive**: A ring that follows gaze position and morphs into a highlight box on the element being looked at (see "Snap to Item" below).
+- **Active**: Shows a progress ring animation when the user fixates on a point of the screen.
 - **History**: Leaves a fading trail of past positions, helpful for calibration and debugging.
 
 The pointer automatically fades out after a brief period of no movement to avoid cluttering the view.
 
-### Dwell Time Selection
+### Snap to Item
 
-Since you can't "click" with your eyes, this library uses **dwell time** - looking at an element long enough triggers selection. When a user's gaze lands on a button, a visual animation begins (a filling progress bar, a rising bar, or a color fade). If the user keeps looking until the animation completes, the button activates. If they look away, the animation smoothly reverses.
+Since you can't "click" with your eyes, this library uses **dwell time** - looking at an element long enough triggers selection. The interaction is **snap to item**: the pointer ring morphs into a highlight box on the element under the gaze and stays on it (with a little stickiness, so tracker jitter does not make it jump). While the user keeps looking, the box contracts onto the element; when it lands, the element is activated. If they look away before that, nothing happens and the dwell starts over on the next element.
 
-This is the fundamental interaction pattern that replaces tapping or clicking. The animation serves two purposes: it tells the user "the system sees you looking here" and it gives them time to look away if they landed on the wrong element.
+The dwell time is per element group (standard, keyboard) and can be overridden per element. The look of the ring and the box is a `GazePointerStyle` (`GazeInteractiveState.pointerStyle`, by default derived from the pointer settings). Hosts whose gaze is snapped by an external driver switch the in-app snap off with `GazeInteractiveState.snapActive = false`; the pointer is then the plain passive circle again.
 
 **Reselection acceleration** makes repeated selections faster. For example, when typing on the keyboard, each consecutive letter selection requires slightly less dwell time than the last. This dramatically improves typing speed for experienced users.
 
@@ -37,7 +37,7 @@ This keeps the interaction model clean without requiring complex visibility trac
 
 ### Button
 
-A button that responds to gaze with a selection animation. The user looks at it, sees the animation fill, and the action triggers on completion. Supports configurable animation styles, border radius, icons, text labels, and sound feedback.
+A button that the gaze snaps onto. The user looks at it, the highlight box lands on it, and the action triggers on completion of the dwell. Supports border radius, icons, text labels, and sound feedback.
 
 ### Keyboard
 
@@ -98,12 +98,12 @@ GazeContext                        <- Wraps the entire app, provides gaze state
   |
   +-- Interactive Widgets           <- Buttons, keyboard keys, switches, etc.
         |
-        +-- GazeSelectionAnimation  <- Wraps each widget with dwell-time animation
+        +-- GazeSelectionAnimation  <- Registers each widget as a snap target
         +-- Register/unregister with GazeInteractiveState on lifecycle
-        +-- Receive onGazeEnter / onGazeLeave callbacks
+        +-- Activated through onActivate once its dwell completed
 ```
 
-The eye tracker feeds gaze coordinates into `GazeInteractiveState`. On every update, the system checks which registered elements overlap with the gaze pointer (accounting for shape, border radius, and the configurable overlap factor). Elements that match receive `onGazeEnter`; elements the gaze has left receive `onGazeLeave`. The selection animation listens to these events and manages the dwell-time countdown independently per element.
+The eye tracker feeds gaze coordinates into `GazeInteractiveState`. On every update, a snap engine resolves the gaze onto one of the registered buttons (selectables) of the current route, holds it and runs its dwell; the pointer view draws the snap highlight. Other registered elements (scrollables, `GazeView`) are found by a hit-test sweep (accounting for shape, border radius, and the configurable overlap factor); they receive `onGazeEnter` / `onGazeLeave`.
 
 All settings - dwell time duration, pointer size, colors, sound volume, scroll speed - are persisted to device storage so users keep their preferences across sessions.
 

@@ -11,7 +11,7 @@ class GazeToggleButton {
   final void Function()? onTap;
   final bool active;
 
-  /// Ignored: the content color is adaptive (readable on the segment's current, fading background) and picked by the button itself.
+  /// Ignored: the content color is picked by the button itself (readable on the track, or on the selection pill under the segment).
   final Color? onButtonColor;
 
   /// Dwell time override of this segment in ms; `null` = the group's [GazeToggleButtons.dwellMs], else the default dwell time.
@@ -153,13 +153,8 @@ class _GazeToggleButtonsState extends State<GazeToggleButtons> with SingleTicker
     return widget.axis == Axis.horizontal ? pill.left <= center.dx && center.dx <= pill.right : pill.top <= center.dy && center.dy <= pill.bottom;
   }
 
-  /// White on a dark pill, a dark color on a bright one (same rule as the adaptive foreground of the fade animation).
-  Color _onPillColor(BuildContext context, Color pill) {
-    final scheme = Theme.of(context).colorScheme;
-    final effective = pill.a < 1 ? Color.alphaBlend(pill, scheme.surface) : pill;
-    if (ThemeData.estimateBrightnessForColor(effective) == Brightness.dark) return Colors.white;
-    return ThemeData.estimateBrightnessForColor(scheme.onPrimary) == Brightness.dark ? scheme.onPrimary : Colors.black;
-  }
+  /// White on a dark pill, a dark color on a bright one.
+  Color _onPillColor(BuildContext context, Color pill) => _readableForeground(context, pill);
 
   @override
   Widget build(BuildContext context) {
@@ -254,32 +249,30 @@ class _GazeToggleButton extends StatelessWidget {
   /// The segment paints the active fill itself (only until the selection pill has been measured).
   final bool solidFill;
 
-  /// Explicit content color while the selection pill is under this segment; null = adaptive to the segment's own (fading) background.
+  /// Explicit content color while the selection pill is under this segment; null = readable on the track behind the segment.
   final Color? foreground;
 
   @override
   Widget build(BuildContext context) {
     final _buttonColor = color ?? Theme.of(context).primaryColor;
     final labelText = button.label.data;
+    final trackForeground = _readableForeground(context, null);
     // The active fill is the selection pill behind the segments, so every segment is transparent. GazeButton dims every colour except exactly
-    // Colors.transparent to alpha 0.3 without onTap; with onTap the alpha-0 colour keeps the dwell fade from passing through black.
+    // Colors.transparent to alpha 0.3 without onTap; with onTap the alpha-0 colour stays invisible.
     final inactiveColor = button.onTap == null ? Colors.transparent : _buttonColor.withValues(alpha: 0);
     return Flexible(
       child: GazeButton(
         onTap: button.onTap,
         color: solidFill ? _buttonColor : inactiveColor,
         properties: GazeButtonProperties(
-          gazeSelectionAnimationType: GazeSelectionAnimationType.fade,
-          animationColor: color ?? Theme.of(context).primaryColor,
           route: route,
           animationDuration: dwellMs,
-          adaptiveForeground: true,
           gazeInteractive: button.active != true,
           direction: Axis.horizontal,
           borderRadius: borderRadius,
           innerPadding: const EdgeInsets.all(16),
-          // Without a pill underneath no explicit colors: the adaptive foreground picks a readable one for the (fading) background. Inactive segments
-          // stay visually secondary through the opacity, not through an alpha color.
+          // Without a pill underneath the content color is one that is readable on the track (see [_readableForeground]). Inactive segments stay
+          // visually secondary through the opacity, not through an alpha color.
           text: labelText == null || labelText.isEmpty
               ? null
               : Opacity(
@@ -290,13 +283,24 @@ class _GazeToggleButton extends StatelessWidget {
                     maxLines: button.label.maxLines,
                     softWrap: button.label.softWrap,
                     textAlign: button.label.textAlign,
-                    style: foreground == null ? button.label.style : (button.label.style ?? const TextStyle()).copyWith(color: foreground),
+                    style: (button.label.style ?? const TextStyle()).copyWith(color: foreground ?? button.label.style?.color ?? trackForeground),
                   ),
                 ),
-          icon: button.icon != null ? Icon(button.icon, color: foreground) : null,
+          icon: button.icon != null ? Icon(button.icon, color: foreground ?? trackForeground) : null,
           borderColor: Colors.transparent,
         ),
       ),
     );
   }
+}
+
+/// Readable content color for [background] (null = the theme's surface color): a translucent background is composited over the surface first (what
+/// the user actually sees), then a dark background gets white and a bright one the theme's `onPrimary` (when that is dark itself) or black. A hard
+/// switch on the estimated brightness, so it depends on the color only.
+Color _readableForeground(BuildContext context, Color? background) {
+  final scheme = Theme.of(context).colorScheme;
+  var effective = background ?? scheme.surface;
+  if (effective.a < 1) effective = Color.alphaBlend(effective, scheme.surface);
+  if (ThemeData.estimateBrightnessForColor(effective) == Brightness.dark) return Colors.white;
+  return ThemeData.estimateBrightnessForColor(scheme.onPrimary) == Brightness.dark ? scheme.onPrimary : Colors.black;
 }

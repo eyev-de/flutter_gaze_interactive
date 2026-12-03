@@ -14,7 +14,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/element_data.dart';
 import '../../../core/element_type.dart';
 import '../../../core/extensions.dart';
+import '../../../core/gaze_pointer_style.dart';
+import '../../../snap/gaze_in_app_snap.dart' show GazeSnapViewState;
 import '../../../state.dart';
+import '../../snap/gaze_snap_highlight.dart';
 import '../pointer_state.model.dart';
 import '../pointer_type.enum.dart';
 import 'pointer_circle.dart';
@@ -74,10 +77,16 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
     // could never get closer than size / 2 to an edge and targets in the corners (e.g. an exit button) were unreachable.
     final hitPoint = widget.state.canLeaveBounds ? gaze : context.clampGazePointToScreen(gaze);
     _lastHitPoint = hitPoint;
+    if (!widget.state.canLeaveBounds) _gazeState.snapViewport = _screenRect();
     gazePointerData.onPointerMove?.call(hitPoint, Size(size, size));
     if (widget.state.type == GazePointerType.active && _leftFixationRadius(gaze)) {
       ref.read(pointerAnimationControllerProvider(vsync: this)).reset();
     }
+  }
+
+  Rect? _screenRect() {
+    final media = MediaQuery.maybeOf(context);
+    return media == null ? null : Offset.zero & media.size;
   }
 
   // on fixation -> user focuses on one point
@@ -121,6 +130,7 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
     super.didChangeDependencies();
     _route = ModalRoute.of(context);
     gazePointerData.isOnActiveRoute = () => _route?.isActive ?? true;
+    gazePointerData.isAppLevel = _route == null;
   }
 
   @override
@@ -130,58 +140,122 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
     super.dispose();
   }
 
+  /// Key of the layer the snap highlight is drawn in: converts the global snap coordinates to this view's local ones.
+  final _snapLayerKey = GlobalKey();
+  bool? _lastOwner;
+
+  GestureDetector _gestures(BuildContext context, {required double size, required Widget child}) {
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () {},
+      onTapDown: (details) {
+        if (mounted && kDebugMode) {
+          ref.read(gazeInteractiveProvider).onFixation();
+        }
+      },
+      onTapUp: (details) {
+        if (kDebugMode && widget.state.type == GazePointerType.active) {
+          final controller = ref.read(pointerAnimationControllerProvider(vsync: this));
+          if (!controller.isAnimating) controller.forward();
+        }
+      },
+      onPanStart: (details) {
+        _isDragging = true;
+        _callOnGazeNormalized(context, details.globalPosition, size);
+      },
+      onPanUpdate: (details) {
+        _callOnGazeNormalized(context, details.globalPosition, size);
+      },
+      onPanEnd: (_) => _isDragging = false,
+      onPanCancel: () => _isDragging = false,
+      child: child,
+    );
+  }
+
+  /// The snap highlight layer: converts the global snap state to local coordinates. While free the ring is drawn in [ringStyle] and fades like the
+  /// passive pointer does ([freeOpacity]); as soon as an element is snapped the box is drawn fully visible in the host's [boxStyle], whatever dims the
+  /// free ring (the stream page's absolute opacity, the passive fade-out). Only the topmost library pointer view draws it ([GazeInteractiveState.isSnapHighlightOwner]).
+  Widget _snapLayer({required GazePointerStyle boxStyle, required GazePointerStyle ringStyle, required double freeOpacity, required bool showRingWhenFree}) {
+    final box = _snapLayerKey.currentContext?.findRenderObject();
+    Offset toLocal(Offset global) => box is RenderBox && box.attached && box.hasSize ? box.globalToLocal(global) : global;
+    return ValueListenableBuilder<GazeSnapViewState>(
+      valueListenable: _gazeState.snapView,
+      builder: (context, view, _) {
+        final owner = _gazeState.isSnapHighlightOwner(_wrappedKey);
+        if (kDebugMode && GazeInteractiveState.debugLogSnap && owner != _lastOwner) {
+          _lastOwner = owner;
+          debugPrint('[snap-diag] pointer view ${identityHashCode(this)} appLevel=${gazePointerData.isAppLevel} owner=$owner');
+        }
+        if (!owner) return const SizedBox.shrink();
+        final target = view.targetRect;
+        final localTarget = target == null ? null : toLocal(target.topLeft) & target.size;
+        return Positioned.fill(
+          child: AnimatedOpacity(
+            opacity: target != null ? 1 : freeOpacity,
+            duration: const Duration(milliseconds: 150),
+            child: SizedBox.expand(
+              key: _snapLayerKey,
+              child: GazeSnapHighlight(
+                style: target != null ? boxStyle : ringStyle,
+                targetRect: localTarget,
+                targetBorderRadius: view.targetBorderRadius,
+                rawGaze: toLocal(view.rawGaze),
+                progress: view.progress,
+                fireTick: view.fireTick,
+                showRingWhenFree: showRingWhenFree && !_gazeState.currentPointerIsCustom,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final _size = ref.watch(pointerSizeProvider(type: widget.state.type));
     final _pointerOffset = ref.watch(pointerOffsetProvider);
     final _opacity = ref.watch(pointerOpacityProvider);
     final calculatedOpacity = widget.state.absoluteOpacityValue != null ? widget.state.absoluteOpacityValue! : _opacity;
-    final _controller = ref.watch(pointerAnimationControllerProvider(vsync: this));
+    ref.watch(pointerAnimationControllerProvider(vsync: this));
     final _animation = ref.watch(pointerAnimationProvider(vsync: this));
-    return Stack(
-      children: [
-        // HISTORY POINTER
-        if (widget.state.type == GazePointerType.history) ...[
-          _PointerHistory(size: _size),
-          // history pointer on top of faded out pointers - draggable
-          Positioned(
-            left: _pointerOffset.dx,
-            top: _pointerOffset.dy,
-            child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onPanStart: (details) {
-                _isDragging = true;
-                _callOnGazeNormalized(context, details.globalPosition, _size);
-              },
-              onPanUpdate: (details) {
-                _callOnGazeNormalized(context, details.globalPosition, _size);
-              },
-              onPanEnd: (_) => _isDragging = false,
-              onPanCancel: () => _isDragging = false,
-              child: PointerCircle(type: GazePointerType.history, size: _size, animation: _animation),
-            ),
-          ),
-        ],
-        // ACTIVE / PASSIVE POINTER
-        if (widget.state.type != GazePointerType.history)
-          Positioned(
-            left: _pointerOffset.dx,
-            top: _pointerOffset.dy,
-            child: Builder(
-              builder: (context) {
-                return GestureDetector(
+    // The style of the snap pointer: the host's, else derived from the pointer settings (watched, so a settings change redraws).
+    final derivedStyle = GazePointerStyle(
+      colorArgb: ref.watch(pointerColorProvider(type: GazePointerType.passive)).toARGB32(),
+      size: ref.watch(pointerSizeProvider(type: GazePointerType.passive)),
+      opacity: ref.watch(_gazeState.pointerOpacity),
+    );
+    // The fade of the free ring: the passive pointer's fade factor (1 while the gaze moves, faded out / dim afterwards).
+    final isMoving = ref.watch(pointerIsMovingProvider);
+    final alwaysVisible = ref.watch(gazePointerAlwaysVisibleProvider);
+    final absolute = widget.state.absoluteOpacityValue;
+    final freeOpacity = absolute != null || isMoving ? 1.0 : (alwaysVisible ? 0.2 : 0.0);
+    return ListenableBuilder(
+      listenable: Listenable.merge([_gazeState.snapActiveListenable, _gazeState.pointerStyleListenable, _gazeState.freeRingStyleListenable]),
+      builder: (context, _) {
+        // An absolute opacity of 0 builds an invisible view that only feeds the gaze (the Skyle overlay engines draw the box with their own layer).
+        // App-level views (the app's own pointer above the navigator) always draw the snapped box, an absolute opacity of 0 only hides their ring.
+        final hidden = absolute != null && absolute <= 0 && !gazePointerData.isAppLevel;
+        final snap = _gazeState.snapActive;
+        final drawLayer = snap && !hidden;
+        gazePointerData.drawsSnapHighlight = drawLayer;
+        final baseStyle = _gazeState.pointerStyleListenable.value ?? derivedStyle;
+        // The absolute opacity dims the free ring only, a snapped box always uses the full style (see _snapLayer).
+        final ringBase = _gazeState.freeRingStyleListenable.value ?? baseStyle;
+        final ringStyle = absolute != null ? ringBase.copyWith(opacity: absolute) : ringBase;
+        final type = widget.state.type;
+        return Stack(
+          children: [
+            // HISTORY POINTER
+            if (type == GazePointerType.history) ...[
+              _PointerHistory(size: _size),
+              if (drawLayer) _snapLayer(boxStyle: baseStyle, ringStyle: ringStyle, freeOpacity: freeOpacity, showRingWhenFree: false),
+              // history pointer on top of faded out pointers - draggable
+              Positioned(
+                left: _pointerOffset.dx,
+                top: _pointerOffset.dy,
+                child: GestureDetector(
                   behavior: HitTestBehavior.translucent,
-                  onTap: () {},
-                  onTapDown: (details) {
-                    if (mounted && kDebugMode) {
-                      ref.read(gazeInteractiveProvider).onFixation();
-                    }
-                  },
-                  onTapUp: (details) {
-                    if (kDebugMode && widget.state.type == GazePointerType.active && !_controller.isAnimating) {
-                      _controller.forward();
-                    }
-                  },
                   onPanStart: (details) {
                     _isDragging = true;
                     _callOnGazeNormalized(context, details.globalPosition, _size);
@@ -191,16 +265,55 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
                   },
                   onPanEnd: (_) => _isDragging = false,
                   onPanCancel: () => _isDragging = false,
-                  child: AnimatedOpacity(
-                    opacity: calculatedOpacity,
-                    duration: const Duration(milliseconds: 150),
-                    child: PointerCircle(type: widget.state.type, size: _size, animation: _animation),
+                  child: PointerCircle(type: GazePointerType.history, size: _size, animation: _animation),
+                ),
+              ),
+            ],
+            // ACTIVE POINTER: the fixation ring stays, the snap box (if any) is drawn under it
+            if (type == GazePointerType.active) ...[
+              if (drawLayer) _snapLayer(boxStyle: baseStyle, ringStyle: ringStyle, freeOpacity: freeOpacity, showRingWhenFree: false),
+              Positioned(
+                left: _pointerOffset.dx,
+                top: _pointerOffset.dy,
+                child: Builder(
+                  builder: (context) => _gestures(
+                    context,
+                    size: _size,
+                    child: AnimatedOpacity(
+                      opacity: calculatedOpacity,
+                      duration: const Duration(milliseconds: 150),
+                      child: PointerCircle(type: type, size: _size, animation: _animation),
+                    ),
                   ),
-                );
-              },
-            ),
-          ),
-      ],
+                ),
+              ),
+            ],
+            // PASSIVE POINTER
+            if (type == GazePointerType.passive) ...[
+              // Snap: the highlight layer replaces the passive circle (it draws the ring while free and morphs it into the box on an element).
+              if (drawLayer) _snapLayer(boxStyle: baseStyle, ringStyle: ringStyle, freeOpacity: freeOpacity, showRingWhenFree: true),
+              Positioned(
+                left: _pointerOffset.dx,
+                top: _pointerOffset.dy,
+                child: Builder(
+                  builder: (context) => _gestures(
+                    context,
+                    size: _size,
+                    // Without snap the old passive pointer; with snap an invisible hit area that keeps the pointer draggable (desktop debugging).
+                    child: snap
+                        ? SizedBox.square(dimension: _size)
+                        : AnimatedOpacity(
+                            opacity: calculatedOpacity,
+                            duration: const Duration(milliseconds: 150),
+                            child: PointerCircle(type: type, size: _size, animation: _animation),
+                          ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 

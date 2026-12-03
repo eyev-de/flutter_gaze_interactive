@@ -42,6 +42,7 @@ class _GazeContextState extends ConsumerState<_GazeContext> {
     ref
       ..listen(widget.state.activeStateProvider, (prev, next) {
         if (!next) {
+          widget.state.resetSnap();
           // When becoming inactive, call leave callbacks but don't clear the list -> allows views to be re-entered automatically when active again
           for (final view in widget.state.currentGazeViews) {
             view.onGazeLeave?.call();
@@ -52,7 +53,10 @@ class _GazeContextState extends ConsumerState<_GazeContext> {
       })
       ..listen(widget.state.currentRouteStateProvider, (prev, next) {
         // Only clear if route really changes and is not empty
-        if (prev != null && next.isNotEmpty && prev != next) widget.state.leaveAllGazeViews();
+        if (prev != null && next.isNotEmpty && prev != next) {
+          widget.state.leaveAllGazeViews();
+          widget.state.resetSnap();
+        }
       });
     // Any scroll anywhere in the app moves gaze elements without repainting
     // them (retained RepaintBoundary layers are only re-offset), which would

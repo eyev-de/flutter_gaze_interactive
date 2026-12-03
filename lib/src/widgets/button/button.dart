@@ -24,9 +24,9 @@ class GazeButtonProperties {
     this.iconPadding,
     this.borderColor,
     this.borderWidth = 3,
+    this.adaptiveForeground = false,
     this.animationDuration,
     this.dwellGroup = GazeDwellGroup.standard,
-    this.recoverDuration,
     this.maxTextLines = 1,
     this.borderRadius = const BorderRadius.all(Radius.circular(20)),
     this.gazeHitInsets = EdgeInsets.zero,
@@ -38,13 +38,10 @@ class GazeButtonProperties {
     this.crossAxisAlignment = CrossAxisAlignment.center,
     this.gazeInteractive = true,
     this.tapType = GazeButtonTapTypes.single,
-    this.gazeSelectionAnimationType = GazeSelectionAnimationType.progress,
-    this.animationColor = Colors.black,
     this.reselectableCount,
     this.reselectable = false,
     this.withSound = false,
     this.snappable = true,
-    this.adaptiveForeground = false,
     this.activateOnPointerDown = false,
   });
 
@@ -55,12 +52,15 @@ class GazeButtonProperties {
   final Color? borderColor;
   final double borderWidth;
 
+  /// Picks a readable text and icon color (white on dark, dark on bright) for the button color; see
+  /// [GazeSelectionAnimationProperties.adaptiveForeground]. Children that set an explicit color keep it.
+  final bool adaptiveForeground;
+
   /// Dwell time override of this button in ms; `null` = the dwell time of [dwellGroup] applies.
   final int? animationDuration;
 
   /// Which persisted dwell time applies when [animationDuration] is null.
   final GazeDwellGroup dwellGroup;
-  final int? recoverDuration;
   final int maxTextLines;
   final BorderRadius borderRadius;
 
@@ -78,16 +78,15 @@ class GazeButtonProperties {
   final CrossAxisAlignment crossAxisAlignment;
   final bool gazeInteractive;
   final GazeButtonTapTypes tapType;
-  final GazeSelectionAnimationType gazeSelectionAnimationType;
-  final Color animationColor;
-  final int? reselectableCount;
+
+  /// Keyboard-key style repeat: while the gaze stays on the button it fires again and again, each time after a shorter dwell (see the reselection
+  /// acceleration setting of `GazeInteractiveState`).
   final bool reselectable;
+
+  /// Currently unused: the snap engine has no limit for a reselection series. Kept so existing call sites keep compiling.
+  final int? reselectableCount;
   final bool snappable;
   final bool withSound;
-
-  /// Fade animation only: text and icon color follow the fading background (see [GazeSelectionAnimationProperties.adaptiveForeground]). The
-  /// button's own default white text color is dropped for it, an explicit color on [text] / [icon] still wins.
-  final bool adaptiveForeground;
 
   /// Fires the tap on pointer-down instead of pointer-up (touch, stylus and the primary mouse button; not trackpad). Only applies to enabled
   /// [GazeButtonTapTypes.single] buttons. A regular tap is cancelled when the pointer moves more than the tap slop between down and up, which
@@ -115,7 +114,7 @@ class GazeButton extends ConsumerStatefulWidget {
 class _GazeButtonState extends ConsumerState<GazeButton> {
   // Created once and kept stable across rebuilds. GazeSelectionAnimation uses
   // this as its widget key, so a stable key lets it preserve its State
-  // (gaze registration + animation controller) instead of being torn down and
+  // (gaze registration) instead of being torn down and
   // re-registered every time this button rebuilds (e.g. on shift/caps toggle).
   final GlobalKey _wrappedKey = GlobalKey();
 
@@ -139,21 +138,17 @@ class _GazeButtonState extends ConsumerState<GazeButton> {
       wrappedWidget: _Button(properties: properties, onTap: onTap != null ? _handleTap : null, child: widget.child),
       properties: GazeSelectionAnimationProperties(
         backgroundColor: onTap != null ? color : disabledColor,
+        adaptiveForeground: properties.adaptiveForeground,
         route: properties.route,
         borderRadius: properties.borderRadius,
         gazeHitInsets: properties.gazeHitInsets,
         gazeHitBorderRadius: properties.gazeHitBorderRadius,
-        borderWidth: properties.borderWidth,
         gazeInteractive: onTap != null && properties.gazeInteractive,
-        type: properties.gazeSelectionAnimationType,
-        animationColor: properties.animationColor,
         durationMs: properties.animationDuration,
         dwellGroup: properties.dwellGroup,
-        recoverMs: properties.recoverDuration,
         reselectable: properties.reselectable,
         reselectableCount: properties.reselectableCount,
         snappable: properties.snappable,
-        adaptiveForeground: properties.adaptiveForeground,
       ),
     );
   }

@@ -40,6 +40,12 @@ final debugRRectsProvider = NotifierProvider<SimpleNotifier<DebugRRects?>, Debug
 final debugButtonRadiusProvider = NotifierProvider<SimpleNotifier<BorderRadius>, BorderRadius>(() => SimpleNotifier(BorderRadius.zero));
 final debugGazePointerTypeProvider = NotifierProvider<SimpleNotifier<GazePointerType>, GazePointerType>(() => SimpleNotifier(GazePointerType.passive));
 
+/// Snap-to-item is the in-app interaction (on by default); switching it off draws the plain pointer and leaves the selectables to an external driver.
+final debugSnapActiveProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(true));
+
+/// Index of the pointer style the example sets on the engine: 0 = derived from the pointer settings, 1 = teal ring with a center dot.
+final debugPointerStyleProvider = NotifierProvider<SimpleNotifier<int>, int>(() => SimpleNotifier(0));
+
 class DebugRRects {
   final RRect element;
   final RRect gaze;
@@ -85,6 +91,7 @@ class _AppState extends ConsumerState<App> {
                   spacing: 20,
                   children: [
                     _PointerTypeButton(route: '/', type: type),
+                    const _SnapControls(route: '/'),
                     const _PointerSizeButton(route: '/'),
                     const _KeyboardSizeControls(),
                     DebugExampleButton(),
@@ -704,6 +711,69 @@ class _PointerTypeButton extends ConsumerWidget {
             active: type == GazePointerType.history,
             label: const Text('History', style: TextStyle(color: Colors.white)),
             onTap: () => ref.read(debugGazePointerTypeProvider.notifier).set(GazePointerType.history),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Snap-to-item controls: the snap runtime on / off and the look of the pointer ring / highlight box.
+class _SnapControls extends ConsumerWidget {
+  const _SnapControls({required this.route});
+
+  final String route;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final snapActive = ref.watch(debugSnapActiveProvider);
+    final styleIndex = ref.watch(debugPointerStyleProvider);
+    return SizedBox(
+      width: MediaQuery.of(context).size.width / 1.8,
+      child: Column(
+        spacing: 12,
+        children: [
+          GazeToggleButtons(
+            route: route,
+            buttons: [
+              GazeToggleButton(
+                active: snapActive,
+                label: const Text('Snap to item'),
+                onTap: () {
+                  gazeInteractiveState.snapActive = true;
+                  ref.read(debugSnapActiveProvider.notifier).set(true);
+                },
+              ),
+              GazeToggleButton(
+                active: !snapActive,
+                label: const Text('Off (plain pointer)'),
+                onTap: () {
+                  gazeInteractiveState.snapActive = false;
+                  ref.read(debugSnapActiveProvider.notifier).set(false);
+                },
+              ),
+            ],
+          ),
+          GazeToggleButtons(
+            route: route,
+            buttons: [
+              GazeToggleButton(
+                active: styleIndex == 0,
+                label: const Text('Default style'),
+                onTap: () {
+                  gazeInteractiveState.pointerStyle = null;
+                  ref.read(debugPointerStyleProvider.notifier).set(0);
+                },
+              ),
+              GazeToggleButton(
+                active: styleIndex == 1,
+                label: const Text('Teal ring with dot'),
+                onTap: () {
+                  gazeInteractiveState.pointerStyle = const GazePointerStyle(colorArgb: 0xFF00BCD4, size: 60, borderWidth: 4, centerDot: true);
+                  ref.read(debugPointerStyleProvider.notifier).set(1);
+                },
+              ),
+            ],
           ),
         ],
       ),

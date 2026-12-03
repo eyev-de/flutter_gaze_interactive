@@ -21,9 +21,10 @@ Future<GazeInteractiveState> _mount(
   Alignment alignment = Alignment.bottomLeft,
   GazePointerState? pointerState,
   bool useOverlapPredicate = false,
+  bool snap = true,
 }) async {
   SharedPreferences.setMockInitialValues({'gazeInteractiveGazePointerSize': _pointerSizePref});
-  final state = GazeInteractiveState(sharedPreferences: await SharedPreferences.getInstance());
+  final state = GazeInteractiveState(sharedPreferences: await SharedPreferences.getInstance())..snapActive = snap;
   if (useOverlapPredicate) {
     // Same shape of predicate the Skyle app uses: the element must overlap a scaled-down pointer circle.
     state.predicate = (element, pointer, itemRoute, currentRoute) =>
@@ -60,22 +61,27 @@ Future<GazeInteractiveState> _mount(
   return state;
 }
 
-/// Feeds [gaze] and reports whether the button is currently looked at. The gaze point is wiggled by 10 px first so the sweep's
-/// movement gate never swallows it.
+/// Feeds [gaze] and reports whether the button is currently looked at: snapped by the snap runtime, or (snap off) entered by the sweep. The gaze
+/// point is wiggled by 10 px first so the sweep's movement gate never swallows it.
 Future<bool> _looksAtButton(WidgetTester tester, GazeInteractiveState state, Offset gaze) async {
   state
     ..leaveAllGazeViews()
+    ..resetSnap()
     ..onGaze(gaze + const Offset(10, 10))
     ..onGaze(gaze);
   await tester.pump(const Duration(milliseconds: 1));
+  if (state.snapActive) return state.snapView.value.targetRect != null;
   return state.currentGazeViews.any((e) => e.route == _route);
 }
 
 void main() {
-  for (final useOverlapPredicate in [false, true]) {
-    group(useOverlapPredicate ? 'overlap predicate' : 'default predicate', () {
+  // snap: the snap runtime (the sweep does not enter selectables); the other two modes are the hit-test sweep used while snap is off.
+  for (final mode in ['snap', 'default predicate', 'overlap predicate']) {
+    final snap = mode == 'snap';
+    final useOverlapPredicate = mode == 'overlap predicate';
+    group(mode, () {
       testWidgets('a button flush in the bottom-left corner is hit at and beyond the corner', (tester) async {
-        final state = await _mount(tester, useOverlapPredicate: useOverlapPredicate);
+        final state = await _mount(tester, useOverlapPredicate: useOverlapPredicate, snap: snap);
         final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
         // Sanity: far away from the corner nothing is hit.
         expect(await _looksAtButton(tester, state, Offset(screen.width / 2, screen.height / 2)), isFalse);
@@ -92,7 +98,7 @@ void main() {
 
       for (final alignment in [Alignment.topLeft, Alignment.topRight, Alignment.bottomRight]) {
         testWidgets('a button flush in the $alignment corner is hit (Rect.contains is exclusive on the right/bottom edge)', (tester) async {
-          final state = await _mount(tester, alignment: alignment, useOverlapPredicate: useOverlapPredicate);
+          final state = await _mount(tester, alignment: alignment, useOverlapPredicate: useOverlapPredicate, snap: snap);
           final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
           final corner = Offset(alignment.x < 0 ? 0 : screen.width, alignment.y < 0 ? 0 : screen.height);
           expect(await _looksAtButton(tester, state, corner), isTrue, reason: 'gaze exactly at the corner');
