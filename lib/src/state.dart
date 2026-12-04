@@ -318,12 +318,6 @@ class GazeInteractiveState {
     () => GazeInteractiveReselectionAccelerationNotifier(sharedPreferences, persist: persistSettings),
   );
 
-  /// Currently unused: the snap engine has no limit for a reselection series, so this setting no longer has an effect. Kept (with its persisted value) so
-  /// host settings screens keep compiling.
-  late final reselectionNumberOfLetterKeys = NotifierProvider<GazeInteractiveReselectionNumberOfLetterKeysNotifier, int>(
-    () => GazeInteractiveReselectionNumberOfLetterKeysNotifier(sharedPreferences, persist: persistSettings),
-  );
-
   // font size of the characters displayed on the keyboard keys
   late final keyboardFontSize = NotifierProvider<GazeInteractiveKeyboardFontSizeLocalNotifier, double>(
     () => GazeInteractiveKeyboardFontSizeLocalNotifier(sharedPreferences, persist: persistSettings),
@@ -501,7 +495,7 @@ class GazeInteractiveState {
   /// Internal: the gaze hit rect of [element] with the given visual [bounds]: the bounds grown by the `gazeHitInsets` of the element's widget.
   Rect gazeHitRect(GazeElementData element, Rect bounds) {
     final widget = element.key.currentContext?.widget;
-    return widget is GazeSelectionAnimation ? widget.properties.gazeHitInsets.inflateRect(bounds) : bounds;
+    return widget is GazeTarget ? widget.properties.gazeHitInsets.inflateRect(bounds) : bounds;
   }
 
   /// Internal: reports an element error rate-limited, see [onDiagnostic].
@@ -757,10 +751,10 @@ class GazeInteractiveState {
   /// the widget (like the border radius in [_determineIfGazeElementIsLookedAt]) so
   /// a button that toggles interactivity (shown/hidden, enabled/disabled) is never
   /// judged on a value cached at registration time. Defaults to `true` when the
-  /// widget is not a [GazeSelectionAnimation] or its context is not yet available.
+  /// widget is not a [GazeTarget] or its context is not yet available.
   static bool _isGazeInteractive(GazeElementData element) {
     final widget = element.key.currentContext?.widget;
-    return widget is! GazeSelectionAnimation || widget.properties.gazeInteractive;
+    return widget is! GazeTarget || widget.properties.gazeInteractive;
   }
 
   /// Area (logical px²) of the overlap between [element]'s bounds and the gaze
@@ -775,14 +769,14 @@ class GazeInteractiveState {
   }
 
   /// The shape that counts as [element]'s gaze hit area, or null when its bounds are not known yet. Single source of truth for all gaze
-  /// decisions (default check, custom predicate, winner selection). For a [GazeSelectionAnimation] it is the element's bounds
+  /// decisions (default check, custom predicate, winner selection). For a [GazeTarget] it is the element's bounds
   /// grown by `gazeHitInsets` with `gazeHitBorderRadius ?? borderRadius`; any other element uses its plain bounds without rounding.
   /// Bounds are the cached ones kept fresh by GazeBoundsReporter, falling back to recomputing them if not yet measured.
   static GazeShape? _gazeHitShape(GazeElementData element) {
     final bounds = element.cachedBounds ?? element.key.globalPaintBounds;
     if (bounds == null) return null;
     final widget = element.key.currentContext?.widget;
-    if (widget is! GazeSelectionAnimation) return GazeShape(rect: bounds);
+    if (widget is! GazeTarget) return GazeShape(rect: bounds);
     final properties = widget.properties;
     return GazeShape(rect: properties.gazeHitInsets.inflateRect(bounds), borderRadius: properties.gazeHitBorderRadius ?? properties.borderRadius);
   }
@@ -802,7 +796,7 @@ class GazeInteractiveState {
       _sweepFiltered++;
       return false;
     }
-    // Hit rect and border radius of the element (grown by the gaze hit insets for a Gaze Button => GazeSelectionAnimation).
+    // Hit rect and border radius of the element (grown by the gaze hit insets for a Gaze Button => GazeTarget).
     final hitShape = _gazeHitShape(element);
     PredicateReturnState predicateState = PredicateReturnState.none;
     // Check if bounds and context exist

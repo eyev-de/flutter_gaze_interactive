@@ -313,8 +313,6 @@ class _ArrowButton extends StatelessWidget {
             onTap: () {},
             color: Colors.white.withValues(alpha: state.opacity),
             properties: GazeButtonProperties(
-              // Scrolling should not be snapped to
-              snappable: false,
               direction: Axis.horizontal,
               route: route,
               gazeInteractive: false,

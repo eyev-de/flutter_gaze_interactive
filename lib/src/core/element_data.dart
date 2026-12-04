@@ -19,7 +19,6 @@ final class GazeElementData {
     this.onGaze,
     this.onScroll,
     this.onFixation,
-    this.snappable = true,
     this.dwellMs,
     this.dwellGroup = GazeDwellGroup.standard,
     this.reselectable = false,
@@ -28,7 +27,6 @@ final class GazeElementData {
   final GlobalKey key;
   final String? route;
   final GazeElementType type;
-  final bool snappable;
 
   /// Dwell time override of this element in ms. `null` = none: the dwell time of [dwellGroup] applies (see `GazeInteractiveState.dwellFor`).
   final int? dwellMs;
@@ -59,7 +57,7 @@ final class GazeElementData {
 
   /// Programmatic activation hook: triggers the element's tap action exactly
   /// like a completed gaze selection would, bypassing the `gazeInteractive`
-  /// gate. Set by the owning widget (e.g. the button selection animation);
+  /// gate. Set by the owning widget (e.g. the gaze target);
   /// called by the in-app snap runtime when a dwell completes and by external
   /// drivers such as the Skyle overlay snap.
   void Function()? onActivate;
@@ -71,7 +69,6 @@ final class GazeSelectableData extends GazeElementData {
     required super.route,
     super.onGazeEnter,
     super.onGazeLeave,
-    required super.snappable,
     super.dwellMs,
     super.dwellGroup,
     super.reselectable,
@@ -80,7 +77,7 @@ final class GazeSelectableData extends GazeElementData {
 }
 
 final class GazeScrollableData extends GazeElementData {
-  GazeScrollableData({required super.key, required super.route, required super.onGazeEnter, required super.onGazeLeave, super.snappable = false})
+  GazeScrollableData({required super.key, required super.route, required super.onGazeEnter, required super.onGazeLeave})
     : super(type: GazeElementType.scrollable);
 }
 

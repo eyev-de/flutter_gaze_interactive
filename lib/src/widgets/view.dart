@@ -26,13 +26,10 @@ class GazeView extends StatelessWidget {
     this.scrollAreaRight = 0.3,
     this.scrollAreaTop = 0.3,
     this.scrollAreaBottom = 0.3,
-    // GazeViews are in general not snappable
-    this.snappable = false,
   });
 
   final Widget child;
   final String route;
-  final bool snappable;
   final void Function()? onGazeEnter;
   final void Function()? onGazeLeave;
   final void Function(Offset)? onGaze;
@@ -51,7 +48,6 @@ class GazeView extends StatelessWidget {
       onGazeLeave: onGazeLeave,
       onGaze: onGaze,
       onScroll: onScroll,
-      snappable: snappable,
       scrollAreaLeft: scrollAreaLeft,
       scrollAreaRight: scrollAreaRight,
       scrollAreaTop: scrollAreaTop,
@@ -78,13 +74,11 @@ class GazeViewImpl extends ConsumerStatefulWidget {
     this.scrollAreaTop = 0.3,
     // bottom scroll area percentage of the screen
     this.scrollAreaBottom = 0.3,
-    required this.snappable,
   }) : super(key: wrappedKey);
 
   final GlobalKey wrappedKey;
   final Widget child;
   final String route;
-  final bool snappable;
   final double scrollAreaLeft;
   final double scrollAreaRight;
   final double scrollAreaTop;
@@ -122,7 +116,6 @@ class _GazeViewImplState extends ConsumerState<GazeViewImpl> {
       GazeElementData(
         key: widget.wrappedKey,
         route: widget.route,
-        snappable: widget.snappable,
         onGazeEnter: () {
           if (mounted) {
             widget.onGazeEnter?.call();

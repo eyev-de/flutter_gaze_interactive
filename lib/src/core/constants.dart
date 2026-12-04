@@ -41,10 +41,6 @@ const gazeInteractiveDefaultReselectionAcceleration = 0.75;
 const gazeInteractiveReselectionMinAcceleration = 0.4; // Not validated
 const gazeInteractiveReselectionMaxAcceleration = 0.9; // Not validated
 
-const gazeInteractiveDefaultReselectionNumberOfLetterKeys = 2;
-const gazeInteractiveMinReselectionNumberOfLetterKeys = 1; // Not validated
-const gazeInteractiveMaxReselectionNumberOfLetterKeys = 5; // Not validated
-
 /// Keyboard Settings
 // A persisted keyboard size of 0 (the default) means "auto": the size is computed
 // per key from its rendered box (see GazeKeyboardKeySizing) so it looks good on any

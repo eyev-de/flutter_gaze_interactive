@@ -82,13 +82,6 @@ class GazeInteractiveReselectionAccelerationNotifier extends LocalStoreNotifier<
     : super(sharedPreferences, 'gazeInteractiveReselectionAcceleration', gazeInteractiveDefaultReselectionAcceleration, persist: persist);
 }
 
-// How often a letter key is reselected including a gazeInteractiveDefaultReselectionAcceleration - Factor
-// per repeat by staying on this letter with the gaze pointer (if reselectable = true)
-class GazeInteractiveReselectionNumberOfLetterKeysNotifier extends LocalStoreNotifier<int> {
-  GazeInteractiveReselectionNumberOfLetterKeysNotifier(SharedPreferences sharedPreferences, {bool persist = true})
-    : super(sharedPreferences, 'gazeInteractiveReselectionNumberOfLetterKeys', gazeInteractiveDefaultReselectionNumberOfLetterKeys, persist: persist);
-}
-
 // keyboard: font size of the characters displayed on the keys (0 == auto, see GazeKeyboardKeySizing)
 class GazeInteractiveKeyboardFontSizeLocalNotifier extends LocalStoreNotifier<double> {
   GazeInteractiveKeyboardFontSizeLocalNotifier(SharedPreferences sharedPreferences, {bool persist = true})
