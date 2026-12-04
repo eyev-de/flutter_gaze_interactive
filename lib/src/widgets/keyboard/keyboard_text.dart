@@ -7,8 +7,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../../core/constants.dart';
 import '../../core/extensions.dart';
+import '../../theme/gaze_theme.dart';
 import '../button/button.dart';
 import '../scrollable/scrollable.dart';
 import 'keyboard_hardware_keys.dart';
@@ -28,7 +28,6 @@ class GazeKeyboardTextWidget extends StatefulWidget {
     this.minHeight = 100,
     this.textStyle = const TextStyle(
       fontFamily: 'Roboto',
-      color: Colors.white,
       fontSize: 24,
       wordSpacing: 0,
       letterSpacing: 0,
@@ -42,6 +41,8 @@ class GazeKeyboardTextWidget extends StatefulWidget {
   final void Function()? onTap;
   final int maxLines;
   final double minHeight;
+
+  /// Style of the text; without a color it uses [GazeTheme.onSurface].
   final TextStyle textStyle;
   final ScrollController scrollController;
 
@@ -91,6 +92,7 @@ class _GazeKeyboardTextWidgetState extends State<GazeKeyboardTextWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = GazeTheme.of(context);
     return GazeScrollable(
       indicatorSize: GazeScrollableIndicatorSize.small,
       route: widget.state.route,
@@ -121,16 +123,16 @@ class _GazeKeyboardTextWidgetState extends State<GazeKeyboardTextWidget> {
                   minLines: 1,
                   undoController: widget.state.undoHistoryController,
                   maxLines: widget.maxLines,
-                  style: scrollCalculator.textStyle,
+                  style: scrollCalculator.textStyle.copyWith(color: scrollCalculator.textStyle.color ?? theme.onSurface),
                   padding: scrollCalculator.textFieldPadding,
                   focusNode: widget.node,
                   scrollController: widget.scrollController,
                   controller: widget.state.controller,
                   placeholder: widget.state.placeholder,
-                  cursorColor: Colors.white,
+                  cursorColor: theme.onSurface,
                   keyboardType: TextInputType.none,
                   suffix: widget.state.type != KeyboardType.email ? SizedBox(height: widget.minHeight, width: 70) : null,
-                  decoration: BoxDecoration(color: tealColor.disabled, borderRadius: const BorderRadius.all(Radius.circular(20))),
+                  decoration: BoxDecoration(color: theme.accent.disabled, borderRadius: const BorderRadius.all(Radius.circular(20))),
                   inputFormatters: widget.state.inputFormatters,
                 ),
               ),
@@ -161,7 +163,7 @@ class _GazeKeyboardTextSuffix extends StatelessWidget {
         state: state,
         node: node,
         height: height,
-        iconColor: Theme.of(context).primaryColor.onColor(disabled: false),
+        iconColor: Theme.of(context).primaryColor.onColor(theme: GazeTheme.of(context), disabled: false),
         borderRadius: const BorderRadius.horizontal(right: Radius.circular(20)),
       ),
     );

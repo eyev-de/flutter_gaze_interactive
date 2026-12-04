@@ -13,6 +13,7 @@ import '../../core/element_type.dart';
 import '../../core/extensions.dart';
 import '../../core/simple_notifiers.dart';
 import '../../gaze_interactive_provider.dart';
+import '../../theme/gaze_theme.dart';
 import '../button/button.dart';
 
 enum GazeScrollableIndicatorState {
@@ -28,11 +29,12 @@ enum GazeScrollableIndicatorState {
     };
   }
 
-  Color get iconColor {
+  /// The arrow color in this state.
+  Color iconColor(GazeTheme theme) {
     return switch (this) {
       GazeScrollableIndicatorState.hidden => Colors.transparent,
-      GazeScrollableIndicatorState.visible => Colors.grey,
-      GazeScrollableIndicatorState.active => Colors.black,
+      GazeScrollableIndicatorState.visible => theme.scrollIndicatorIcon,
+      GazeScrollableIndicatorState.active => theme.scrollIndicatorActiveIcon,
     };
   }
 
@@ -301,6 +303,7 @@ class _ArrowButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = GazeTheme.of(context);
     return IgnorePointer(
       child: AnimatedOpacity(
         opacity: state.isVisible ? 1.0 : 0.0,
@@ -311,13 +314,13 @@ class _ArrowButton extends StatelessWidget {
           child: GazeButton(
             // onTap must be specified here -> displayed button not as disabled
             onTap: () {},
-            color: Colors.white.withValues(alpha: state.opacity),
+            color: theme.scrollIndicator.withValues(alpha: state.opacity),
             properties: GazeButtonProperties(
               direction: Axis.horizontal,
               route: route,
               gazeInteractive: false,
               innerPadding: padding,
-              icon: Icon(type.icon, color: state.iconColor),
+              icon: Icon(type.icon, color: state.iconColor(theme)),
               borderRadius: type.borderRadius,
             ),
           ),

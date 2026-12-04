@@ -7,9 +7,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants.dart';
 import '../../../core/extensions.dart';
 import '../../../core/text_editing_controller_notifier.dart';
+import '../../../l10n/gaze_strings.dart';
+import '../../../theme/gaze_theme.dart';
 import '../keyboard_key_type.enum.dart';
 import '../keyboard_utility_buttons.dart';
 
@@ -22,15 +23,17 @@ class DeleteButton extends GazeKeyboardUtilityButton {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = GazeStrings.of(context);
+    final theme = GazeTheme.of(context);
     final selecting = ref.watch(state.selectingStateProvider);
     final wordSelected = ref.watch(state.selectingWordStateProvider);
     final disabled = (selecting && !wordSelected) || (ref.watch(controllerProvider) == '' || ref.watch(state.disableStateProvider));
     return GazeKeyboardUtilityBaseButton(
-      text: label,
-      textStyle: TextStyle(color: disabled ? textDisabledColor : deleteButtonTextColor),
-      backgroundColor: disabled ? tealColor.disabled : deleteButtonColor.background,
+      text: label ?? strings.deleteCharacter,
+      textStyle: TextStyle(color: disabled ? theme.disabledContent : theme.onDestructive),
+      backgroundColor: disabled ? theme.accent.disabled : theme.destructive.background,
       icon: CupertinoIcons.delete_left,
-      iconColor: disabled ? textDisabledColor : deleteButtonTextColor,
+      iconColor: disabled ? theme.disabledContent : theme.onDestructive,
       route: state.route,
       gazeInteractive: disabled == false,
       reselectable: true,

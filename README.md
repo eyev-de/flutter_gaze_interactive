@@ -62,6 +62,19 @@ Key design choices for gaze usability:
 - **Multiple layouts** supporting different languages (e.g., German, English) and modes (standard, email, symbols).
 - **Speech-to-text** as an alternative input method for longer text.
 
+Host data of the keyboard: `GazeKeyboardState.language` (default: the system language, English unless German), `keyboardPlatformType` (default: derived from `defaultTargetPlatform`) and `mailCompletions` (the completions of the email keyboard, default `GazeKeyboardState.defaultMailCompletions`).
+
+### Look and Texts
+
+The library has no look or language of its own. The colors come from the `GazeTheme` theme extension (`ThemeData.extensions`); without it neutral colors are derived from the ambient `ColorScheme`. The user-visible texts come from `GazeStrings` (English defaults), provided with a `GazeStringsScope` below the app's `Localizations`:
+
+```dart
+MaterialApp(
+  theme: ThemeData(extensions: [GazeTheme.fromColorScheme(scheme).copyWith(accent: myAccent, onAccent: myOnAccent)]),
+  builder: (context, child) => GazeStringsScope(strings: GazeStrings(copy: l10n.copy, weekdays: [...]), child: child!),
+);
+```
+
 ### Text Field
 
 A text input field that integrates with the gaze keyboard. When the user selects it, the keyboard opens automatically.

@@ -8,13 +8,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants.dart';
 import '../../../core/extensions.dart';
 import '../../../core/text_editing_controller_notifier.dart';
+import '../../../l10n/gaze_strings.dart';
+import '../../../theme/gaze_theme.dart';
 import '../keyboard_utility_buttons.dart';
 
 class SelectButton extends GazeKeyboardUtilityButton {
-  SelectButton({super.key, required super.state, required super.node, super.label = 'Select', super.textStyle});
+  SelectButton({super.key, required super.state, required super.node, super.label, super.textStyle});
 
   late final controllerTextProvider = NotifierProvider<TextEditingControllerTextNotifier, String>(
     () => TextEditingControllerTextNotifier(controller: state.controller),
@@ -22,6 +23,8 @@ class SelectButton extends GazeKeyboardUtilityButton {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = GazeStrings.of(context);
+    final theme = GazeTheme.of(context);
     final selecting = ref.watch(state.selectingStateProvider);
     final disabled = ref.watch(controllerTextProvider) == '' || ref.watch(state.disableStateProvider);
 
@@ -30,15 +33,17 @@ class SelectButton extends GazeKeyboardUtilityButton {
       if (next == '' && selecting) ref.read(state.selectingStateProvider.notifier).set(false);
     });
 
-    final enabledColor = selecting ? tealColor : tealColor.disabled;
-    final backgroundColor = disabled ? tealColor.disabled : enabledColor;
+    final enabledColor = selecting ? theme.accent : theme.accent.disabled;
+    final backgroundColor = disabled ? theme.accent.disabled : enabledColor;
     return GazeKeyboardUtilityBaseButton(
-      text: label,
+      text: label ?? strings.select,
       route: state.route,
       icon: MdiIcons.select,
       gazeInteractive: disabled == false,
-      iconColor: backgroundColor.onColor(disabled: disabled),
-      textStyle: TextStyle(color: backgroundColor.onColor(disabled: disabled)),
+      iconColor: backgroundColor.onColor(theme: theme, disabled: disabled),
+      textStyle: TextStyle(
+        color: backgroundColor.onColor(theme: theme, disabled: disabled),
+      ),
       backgroundColor: backgroundColor,
       onTap: disabled
           ? null

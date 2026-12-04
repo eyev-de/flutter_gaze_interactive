@@ -7,8 +7,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../theme/gaze_theme.dart';
 import '../widgets/keyboard/keyboards.dart';
-import 'constants.dart';
 
 extension GlobalKeyExtension on GlobalKey {
   /// Global paint bounds of the widget under this key, or null when they cannot be determined (not mounted, not laid out, or the render tree
@@ -75,7 +75,7 @@ extension TextEditingControllerExtension on TextEditingController {
 
   /// Inserts [value] at the caret, replacing the selected range if there is one. With [smartPunctuation] (the gaze keys)
   /// a `.`, `!` or `?` trims the whitespace before it and pushes a space after it; a hardware keyboard passes false,
-  /// because there the user types every space themselves (`3.5`, `www.eyev.de`).
+  /// because there the user types every space themselves (`3.5`, `www.example.com`).
   void insert(String value, KeyboardType type, List<TextInputFormatter> inputFormatters, {bool smartPunctuation = true}) {
     final currentText = text;
     final sel = selection;
@@ -292,14 +292,12 @@ extension ColorExtension on Color {
 
   Color blendWith({required Color background}) => Color.alphaBlend(this, background);
 
-  Color onColor({Color? backgroundColor, required bool disabled}) {
-    final color = blendWith(background: backgroundColor ?? surfaceColor);
-    final dark = color == tealColor ? surfaceColor : Colors.black;
-    if (disabled) {
-      return textDisabledColor;
-    } else {
-      return color.computeLuminance() > 0.5 ? dark : Colors.white;
-    }
+  /// A readable content color on this color (blended over [backgroundColor], default the theme surface).
+  Color onColor({required GazeTheme theme, Color? backgroundColor, required bool disabled}) {
+    final color = blendWith(background: backgroundColor ?? theme.surface);
+    final dark = color == theme.accent ? theme.onAccent : Colors.black;
+    if (disabled) return theme.disabledContent;
+    return color.computeLuminance() > 0.5 ? dark : theme.onSurface;
   }
 
   Color get background => withValues(alpha: 0.5);

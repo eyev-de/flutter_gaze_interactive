@@ -7,6 +7,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../l10n/gaze_strings.dart';
+import '../../theme/gaze_theme.dart';
 import '../button/button.dart';
 import '../scrollable/scrollable.dart';
 import 'extensions.dart';
@@ -20,8 +22,8 @@ class GazeDatePicker extends StatefulWidget {
     required this.route,
     this.selected,
     this.cancelled,
-    this.cancelLabel = 'Cancel',
-    this.selectLabel = 'Select',
+    this.cancelLabel,
+    this.selectLabel,
     this.dwellMs,
   }) : super(key: key);
   final DateTime initialDate;
@@ -30,8 +32,9 @@ class GazeDatePicker extends StatefulWidget {
   final void Function(DateTime, BuildContext)? selected;
   final void Function(BuildContext)? cancelled;
 
-  final String cancelLabel;
-  final String selectLabel;
+  /// Texts of the buttons; `null` = the [GazeStrings] of the context.
+  final String? cancelLabel;
+  final String? selectLabel;
 
   final String route;
 
@@ -125,12 +128,15 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
     _pageController.jumpToPage(_initialIndex);
   }
 
+  /// Content color on the date picker panel.
+  Color get onPanel => GazeTheme.of(context).onSurface;
+
   @override
   Widget build(BuildContext context) {
     return Container(
       clipBehavior: Clip.hardEdge,
       margin: const EdgeInsets.all(40),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: Colors.grey.shade900),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: GazeTheme.of(context).panel),
       child: Stack(
         children: [
           SlideTransition(
@@ -260,7 +266,7 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
                       properties: GazeButtonProperties(
                         route: widget.route,
                         animationDuration: widget.dwellMs,
-                        icon: Icon(Icons.arrow_back, color: blockPrevious ? Colors.white54 : Colors.white),
+                        icon: Icon(Icons.arrow_back, color: blockPrevious ? onPanel.withValues(alpha: 0.54) : onPanel),
                         direction: Axis.horizontal,
                         gazeInteractive: !blockPrevious,
                       ),
@@ -273,7 +279,7 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
                       properties: GazeButtonProperties(
                         route: widget.route,
                         animationDuration: widget.dwellMs,
-                        icon: Icon(Icons.arrow_forward, color: blockNext ? Colors.white54 : Colors.white),
+                        icon: Icon(Icons.arrow_forward, color: blockNext ? onPanel.withValues(alpha: 0.54) : onPanel),
                         direction: Axis.horizontal,
                         gazeInteractive: !blockNext,
                       ),
@@ -300,7 +306,11 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
             child: Padding(
               padding: const EdgeInsets.all(5),
               child: GazeButton(
-                properties: GazeButtonProperties(route: widget.route, animationDuration: widget.dwellMs, text: Text(widget.cancelLabel)),
+                properties: GazeButtonProperties(
+                  route: widget.route,
+                  animationDuration: widget.dwellMs,
+                  text: Text(widget.cancelLabel ?? GazeStrings.of(context).cancel),
+                ),
                 onTap: () {
                   if (widget.cancelled != null) widget.cancelled!(context);
                 },
@@ -313,7 +323,11 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
               padding: const EdgeInsets.all(5),
               child: GazeButton(
                 color: Theme.of(context).primaryColor,
-                properties: GazeButtonProperties(route: widget.route, animationDuration: widget.dwellMs, text: Text(widget.selectLabel)),
+                properties: GazeButtonProperties(
+                  route: widget.route,
+                  animationDuration: widget.dwellMs,
+                  text: Text(widget.selectLabel ?? GazeStrings.of(context).select),
+                ),
                 onTap: () {
                   if (widget.selected != null) widget.selected!(_current, context);
                 },
@@ -337,27 +351,10 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text('MON', style: style, textAlign: TextAlign.center),
-              ),
-              Expanded(
-                child: Text('TUE', style: style, textAlign: TextAlign.center),
-              ),
-              Expanded(
-                child: Text('WEN', style: style, textAlign: TextAlign.center),
-              ),
-              Expanded(
-                child: Text('THU', style: style, textAlign: TextAlign.center),
-              ),
-              Expanded(
-                child: Text('FRI', style: style, textAlign: TextAlign.center),
-              ),
-              Expanded(
-                child: Text('SAT', style: style, textAlign: TextAlign.center),
-              ),
-              Expanded(
-                child: Text('SUN', style: style, textAlign: TextAlign.center),
-              ),
+              for (final weekday in GazeStrings.of(context).weekdays)
+                Expanded(
+                  child: Text(weekday, style: style, textAlign: TextAlign.center),
+                ),
             ],
           ),
           const Padding(padding: EdgeInsets.fromLTRB(20, 10, 20, 10), child: Divider()),
@@ -398,7 +395,7 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
             properties: GazeButtonProperties(
               route: widget.route,
               animationDuration: widget.dwellMs,
-              text: Text('$day', style: TextStyle(color: tooEaryOrTooLate ? Colors.white54 : Colors.white)),
+              text: Text('$day', style: TextStyle(color: tooEaryOrTooLate ? onPanel.withValues(alpha: 0.54) : onPanel)),
               borderColor: isToday ? Theme.of(context).primaryColor : Colors.transparent,
               gazeInteractive: actionable,
             ),

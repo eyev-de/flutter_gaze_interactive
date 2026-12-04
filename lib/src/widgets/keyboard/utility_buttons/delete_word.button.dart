@@ -7,13 +7,14 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants.dart';
 import '../../../core/extensions.dart';
 import '../../../core/text_editing_controller_notifier.dart';
+import '../../../l10n/gaze_strings.dart';
+import '../../../theme/gaze_theme.dart';
 import '../keyboard_utility_buttons.dart';
 
 class DeleteWordButton extends GazeKeyboardUtilityButton {
-  DeleteWordButton({super.key, required super.state, required super.node, super.label = 'Word', super.textStyle});
+  DeleteWordButton({super.key, required super.state, required super.node, super.label, super.textStyle});
 
   late final controllerTextProvider = NotifierProvider<TextEditingControllerTextNotifier, String>(
     () => TextEditingControllerTextNotifier(controller: state.controller),
@@ -21,16 +22,18 @@ class DeleteWordButton extends GazeKeyboardUtilityButton {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = GazeStrings.of(context);
+    final theme = GazeTheme.of(context);
     final disabled = ref.watch(controllerTextProvider) == '' || ref.watch(state.disableStateProvider);
     return GazeKeyboardUtilityBaseButton(
-      text: label,
+      text: label ?? strings.deleteWord,
       reselectable: true,
       route: state.route,
       gazeInteractive: disabled == false,
       icon: CupertinoIcons.delete_left_fill,
-      backgroundColor: disabled ? tealColor.disabled : deleteButtonColor.background,
-      textStyle: TextStyle(color: disabled ? textDisabledColor : deleteButtonTextColor),
-      iconColor: disabled ? textDisabledColor : deleteButtonTextColor,
+      backgroundColor: disabled ? theme.accent.disabled : theme.destructive.background,
+      textStyle: TextStyle(color: disabled ? theme.disabledContent : theme.onDestructive),
+      iconColor: disabled ? theme.disabledContent : theme.onDestructive,
       onTap: disabled
           ? null
           : () {

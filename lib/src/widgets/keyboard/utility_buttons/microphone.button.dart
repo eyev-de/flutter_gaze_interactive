@@ -4,16 +4,16 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pulsator/pulsator.dart';
 
-import '../../../core/constants.dart';
 import '../../../core/dwell_group.dart';
+import '../../../core/gaze_platform.dart';
 import '../../../core/text_editing_controller_notifier.dart';
+import '../../../l10n/gaze_strings.dart';
+import '../../../theme/gaze_theme.dart';
 import '../../button/button.dart';
 import '../keyboard_utility_buttons.dart';
 import '../speech/keyboard_speech_locale.provider.dart';
@@ -31,16 +31,18 @@ class MicrophoneButton extends GazeKeyboardUtilityButton {
     super.key,
     required super.state,
     required super.node,
-    super.label = 'Mic',
+    super.label,
     this.borderRadius = const BorderRadius.all(Radius.circular(20)),
-    this.disabledColor = textDisabledColor,
+    this.disabledColor,
     this.highlightColor,
     this.iconColor,
     this.height,
   });
 
   final BorderRadius borderRadius;
-  final Color disabledColor;
+
+  /// Color of the icon while the microphone is unavailable; `null` = [GazeTheme.disabledContent].
+  final Color? disabledColor;
   final Color? highlightColor;
   final Color? iconColor;
   final double? height;
@@ -54,7 +56,7 @@ class MicrophoneButton extends GazeKeyboardUtilityButton {
     // attributes the request to the launching process (terminal/IDE), which has no usage description, and kills the app. So we first probe the
     // already-granted status (safe, no prompt). Only if it is already authorized do we render the real mic; otherwise show an info button and never
     // touch the speech-to-text init provider. This keeps the "VS Code already has permission" path working while preventing the crash otherwise.
-    if (kDebugMode && Platform.isMacOS) {
+    if (kDebugMode && GazePlatform.isMacOS) {
       final alreadyAuthorized = ref.watch(_macOSDebugSpeechAvailableProvider).maybeWhen(data: (granted) => granted, orElse: () => false);
       if (!alreadyAuthorized) {
         return _MicrophoneDebugInfoButton(route: state.route, height: height, borderRadius: borderRadius);
@@ -134,7 +136,7 @@ class _MicrophoneButton extends StatelessWidget {
     this.disabled = false,
     this.isLoading = false,
     this.isListening = false,
-    this.disabledColor = Colors.grey,
+    this.disabledColor,
     this.borderRadius = const BorderRadius.all(Radius.circular(20)),
   });
 
@@ -147,16 +149,17 @@ class _MicrophoneButton extends StatelessWidget {
   final bool disabled;
   final bool isLoading;
   final bool isListening;
-  final Color disabledColor;
+  final Color? disabledColor;
   final BorderRadius borderRadius;
 
   @override
   Widget build(BuildContext context) {
+    final gazeTheme = GazeTheme.of(context);
     final color = highlightColor ?? Theme.of(context).primaryColor;
     const _loading = Center(child: SizedBox.square(dimension: 30, child: CircularProgressIndicator(strokeWidth: 2)));
     final _icon = isListening
-        ? PulseIcon(icon: icon, pulseColor: color, iconColor: iconColor ?? Colors.white, iconSize: 30, innerSize: 40, pulseSize: 80)
-        : SizedBox(width: 80, child: Icon(icon, size: 30, color: disabled ? disabledColor : null));
+        ? PulseIcon(icon: icon, pulseColor: color, iconColor: iconColor ?? gazeTheme.onSurface, iconSize: 30, innerSize: 40, pulseSize: 80)
+        : SizedBox(width: 80, child: Icon(icon, size: 30, color: disabled ? disabledColor ?? gazeTheme.disabledContent : null));
     return SizedBox(
       width: 80,
       child: GazeButton(
@@ -183,6 +186,7 @@ class _MicrophoneDebugInfoButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = GazeStrings.of(context);
     return _MicrophoneButton(
       route: route,
       icon: Icons.mic_off,
@@ -191,15 +195,9 @@ class _MicrophoneDebugInfoButton extends StatelessWidget {
       onTap: () => showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Microphone disabled (macOS debug)'),
-          content: const Text(
-            'Speech recognition is turned off here because the app was started via "flutter run" / hot reload.\n\n'
-            'On macOS the speech-recognition permission is attributed to the launching process (the terminal or VS Code), which has no usage '
-            'description, so requesting it would crash the app.\n\n'
-            'To test the microphone, launch the standalone build instead of using flutter run (e.g. open the built .app directly). Note that the '
-            'standalone app does not support hot reload.',
-          ),
-          actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
+          title: Text(strings.microphoneDisabledTitle),
+          content: Text(strings.microphoneDisabledText),
+          actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(strings.ok))],
         ),
       ),
     );

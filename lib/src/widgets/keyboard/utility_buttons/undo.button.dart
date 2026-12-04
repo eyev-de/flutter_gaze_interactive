@@ -4,18 +4,18 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
-import 'dart:io';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants.dart';
+import '../../../core/gaze_platform.dart';
 import '../../../core/text_editing_controller_notifier.dart';
+import '../../../l10n/gaze_strings.dart';
+import '../../../theme/gaze_theme.dart';
 import '../keyboard_utility_buttons.dart';
 
 class UndoButton extends GazeKeyboardUtilityButton {
-  UndoButton({super.key, required super.state, required super.node, super.label = 'Undo', super.textStyle});
+  UndoButton({super.key, required super.state, required super.node, super.label, super.textStyle});
 
   late final undoControllerProvider = NotifierProvider<UndoHistoryControllerNotifier, bool>(
     () => UndoHistoryControllerNotifier(controller: state.undoHistoryController ?? UndoHistoryController()),
@@ -23,17 +23,19 @@ class UndoButton extends GazeKeyboardUtilityButton {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = GazeStrings.of(context);
+    final theme = GazeTheme.of(context);
     final canUndo = ref.watch(undoControllerProvider);
     final selecting = ref.watch(state.selectingStateProvider);
     final disabled = ref.watch(state.disableStateProvider);
     final enable = selecting == false && canUndo == true && disabled == false;
     return GazeKeyboardUtilityBaseButton(
-      text: label,
+      text: label ?? strings.undo,
       route: state.route,
       gazeInteractive: enable == true,
-      iconColor: enable == true ? Colors.white : textDisabledColor,
-      icon: Platform.isIOS || Platform.isMacOS ? CupertinoIcons.arrow_turn_up_left : Icons.undo,
-      textStyle: (textStyle ?? const TextStyle()).copyWith(color: enable == true ? Colors.white : textDisabledColor),
+      iconColor: enable == true ? theme.onSurface : theme.disabledContent,
+      icon: GazePlatform.isApple ? CupertinoIcons.arrow_turn_up_left : Icons.undo,
+      textStyle: (textStyle ?? const TextStyle()).copyWith(color: enable == true ? theme.onSurface : theme.disabledContent),
       onTap: enable == true ? () => {node.requestFocus(), state.undoHistoryController?.undo()} : null,
     );
   }

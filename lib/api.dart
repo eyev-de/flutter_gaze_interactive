@@ -39,9 +39,7 @@ export 'src/core/constants.dart'
         gazeInteractiveMinKeyboardUtilityIconSize,
         gazeInteractiveMinPointerSize,
         gazeInteractiveMinRecoverTime,
-        gazeInteractiveMinScrollFactor,
-        surfaceColor,
-        tealColor;
+        gazeInteractiveMinScrollFactor;
 export 'src/core/dwell_group.dart' show GazeDwellGroup;
 export 'src/core/element_data.dart' show GazeElementData, GazePointerData;
 export 'src/core/element_type.dart' show GazeElementType;
@@ -54,6 +52,8 @@ export 'src/core/sound_volume.enum.dart' show SoundVolume;
 export 'src/core/text_part_style_controller.dart' show StyleableTextFieldController, TextPartStyleDefinition, TextPartStyleDefinitions;
 export 'src/gaze_interactive_provider.dart' show gazeInteractiveProvider;
 export 'src/gaze_interactive_state.dart' show GazeInteractiveState;
+export 'src/l10n/gaze_strings.dart' show GazeStrings;
+export 'src/l10n/gaze_strings_scope.dart' show GazeStringsScope;
 export 'src/services/audioplayers_gaze_sound_player.dart' show AudioplayersGazeSoundPlayer;
 export 'src/services/click_sound.provider.dart' show buttonMaybePlaySoundProvider;
 export 'src/services/gaze_sound_player.dart' show GazeSoundPlayer;
@@ -72,6 +72,7 @@ export 'src/snap/gaze_snap_rearm.dart' show GazeSnapFire, gazeLeftSnapFire, isSa
 export 'src/snap/gaze_snap_resolver.dart' show GazeSnapCandidate, GazeSnapResolver, RectSnapResolver;
 export 'src/snap/gaze_snap_target.dart' show GazeSnapTarget;
 export 'src/snap/gaze_snap_view_state.dart' show GazeSnapViewState;
+export 'src/theme/gaze_theme.dart' show GazeTheme;
 export 'src/widgets/button/button.dart' show GazeButton, GazeButtonProperties, GazeButtonTapTypes;
 export 'src/widgets/date_picker/date_picker.dart' show GazeDatePicker;
 export 'src/widgets/keyboard/keyboard.dart' show GazeKeyboard, GazeKeyboardWidget;

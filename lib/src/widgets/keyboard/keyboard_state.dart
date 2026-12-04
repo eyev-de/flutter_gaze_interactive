@@ -4,12 +4,11 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/gaze_platform.dart';
 import '../../core/simple_notifiers.dart';
 import 'keyboard_key_type.enum.dart';
 import 'keyboards.dart';
@@ -26,7 +25,7 @@ class GazeKeyboardState {
     this.withAlt = true,
     this.withNumbers = true,
     this.type = KeyboardType.extended,
-    this.language = Language.german,
+    Language? language,
     this.onMoveCursorDown,
     this.onMoveCursorUp,
     this.onTabClose,
@@ -37,7 +36,9 @@ class GazeKeyboardState {
     this.headerView,
     this.submitIcon = Icons.check,
     this.submitLabel,
-  }) : keyboardPlatformType = selectedKeyboardPlatformType ?? getPlatformFromSystem();
+    this.mailCompletions = defaultMailCompletions,
+  }) : language = language ?? Language.system,
+       keyboardPlatformType = selectedKeyboardPlatformType ?? getPlatformFromSystem();
 
   final TextEditingController controller;
   final UndoHistoryController? undoHistoryController;
@@ -56,7 +57,11 @@ class GazeKeyboardState {
   void Function(BuildContext)? onTabClose;
   KeyboardPlatformType keyboardPlatformType;
 
-  static KeyboardPlatformType getPlatformFromSystem() => Platform.isIOS || Platform.isAndroid ? KeyboardPlatformType.mobile : KeyboardPlatformType.desktop;
+  /// The keyboard platform type of the running platform: mobile on iOS and Android, else desktop.
+  static KeyboardPlatformType getPlatformFromSystem() => GazePlatform.isMobile ? KeyboardPlatformType.mobile : KeyboardPlatformType.desktop;
+
+  /// The mail completions of an [KeyboardType.email] keyboard when the host passes none.
+  static const defaultMailCompletions = ['@gmail.com', '@icloud.com', '@outlook.com', '@yahoo.com'];
 
   final shiftStateProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(false));
   final capsLockStateProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(false));
@@ -88,6 +93,9 @@ class GazeKeyboardState {
   // to everyone, so only the scenarios where the button does something more specific than closing the field spell it
   // out - "Send", "Comment" (user decision 2026-09-14). Passed in already translated: this package has no localization.
   final String? submitLabel;
+
+  /// The completions (such as `@gmail.com`) offered above the keys of an [KeyboardType.email] keyboard; the host decides which, for example by region.
+  final List<String> mailCompletions;
 
   // Replaces the keys grid with an app-provided view while non-null (e.g. an emoji keyboard) - same box, same height:
   // everything above (text field, utility row, validation view) stays exactly where it is. Swappable at runtime.

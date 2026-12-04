@@ -4,18 +4,26 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
-import 'dart:io';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../../core/constants.dart';
-import '../../core/extensions.dart';
+import '../../core/gaze_platform.dart';
+import '../../core/system_locale.dart';
 import 'keyboard_key.dart';
 import 'keyboard_key_type.enum.dart';
 import 'keyboard_state.dart';
 
-enum Language { german, english }
+/// The language of the keyboard layout.
+enum Language {
+  german,
+  english;
+
+  /// German for German locales, English for every other one.
+  static Language fromLocale(Locale locale) => locale.languageCode == 'de' ? Language.german : Language.english;
+
+  /// The language of the operating system locale.
+  static Language get system => fromLocale(systemLocale());
+}
 
 enum KeyboardPlatformType { mobile, desktop }
 
@@ -123,13 +131,13 @@ class Keyboards {
         GazeKey(content: const ['-', '_'], keyboardState: state),
       ],
       [
-        if (!Platform.isIOS && !Platform.isAndroid) GazeKey(content: 'ctrl', widthRatio: 1.5, type: GazeKeyType.ctrl, keyboardState: state),
-        if (Platform.isWindows) GazeKey(content: 'win', widthRatio: 1.2, type: GazeKeyType.win, keyboardState: state),
-        if (!Platform.isIOS && !Platform.isAndroid) GazeKey(content: 'alt', widthRatio: 1.5, type: GazeKeyType.alt, keyboardState: state),
+        if (!GazePlatform.isMobile) GazeKey(content: 'ctrl', widthRatio: 1.5, type: GazeKeyType.ctrl, keyboardState: state),
+        if (GazePlatform.isWindows) GazeKey(content: 'win', widthRatio: 1.2, type: GazeKeyType.win, keyboardState: state),
+        if (!GazePlatform.isMobile) GazeKey(content: 'alt', widthRatio: 1.5, type: GazeKeyType.alt, keyboardState: state),
         GazeKey(content: ' ', widthRatio: 11.7, keyboardState: state),
-        if (!Platform.isIOS && !Platform.isAndroid) GazeKey(content: 'alt gr', widthRatio: 1.5, type: GazeKeyType.alt, keyboardState: state),
-        if (Platform.isWindows) GazeKey(content: 'win', widthRatio: 1.2, type: GazeKeyType.win, keyboardState: state),
-        if (!Platform.isIOS && !Platform.isAndroid) GazeKey(content: 'ctrl', widthRatio: 1.5, type: GazeKeyType.ctrl, keyboardState: state),
+        if (!GazePlatform.isMobile) GazeKey(content: 'alt gr', widthRatio: 1.5, type: GazeKeyType.alt, keyboardState: state),
+        if (GazePlatform.isWindows) GazeKey(content: 'win', widthRatio: 1.2, type: GazeKeyType.win, keyboardState: state),
+        if (!GazePlatform.isMobile) GazeKey(content: 'ctrl', widthRatio: 1.5, type: GazeKeyType.ctrl, keyboardState: state),
         if (state.type == KeyboardType.extended) GazeKey(content: Icons.keyboard_hide, widthRatio: 2, type: GazeKeyType.close, keyboardState: state),
       ],
     ];
@@ -141,7 +149,7 @@ class Keyboards {
       [
         if ([KeyboardType.extended, KeyboardType.email].contains(state.type)) const Spacer(),
         if (state.type == KeyboardType.editor)
-          GazeKey(content: Icons.keyboard_tab_rounded, widthRatio: 2, type: GazeKeyType.tab, keyboardState: state, color: tealColor),
+          GazeKey(content: Icons.keyboard_tab_rounded, widthRatio: 2, type: GazeKeyType.tab, keyboardState: state, accent: true),
         GazeKey(content: const ['q', 'Q', '1', '['], keyboardState: state),
         GazeKey(content: const ['w', 'W', '2', ']'], keyboardState: state),
         GazeKey(content: const ['e', 'E', '3', '{'], keyboardState: state),
@@ -189,10 +197,10 @@ class Keyboards {
         GazeKey(content: const ['b', 'B', '!', '!'], keyboardState: state),
         GazeKey(content: const ['n', 'N', '´', '`'], keyboardState: state),
         GazeKey(content: const ['m', 'M', '', ''], keyboardState: state),
-        if (state.type == KeyboardType.email) GazeKey(content: const ['@', '.', '', ''], color: tealColor, keyboardState: state, stacked: true),
-        if ([KeyboardType.extended, KeyboardType.email].contains(state.type) && !Platform.isMacOS && !Platform.isWindows)
+        if (state.type == KeyboardType.email) GazeKey(content: const ['@', '.', '', ''], accent: true, keyboardState: state, stacked: true),
+        if ([KeyboardType.extended, KeyboardType.email].contains(state.type) && !GazePlatform.isMacOS && !GazePlatform.isWindows)
           GazeKey(content: Icons.keyboard_hide, widthRatio: state.type == KeyboardType.email ? 1.5 : 1, type: GazeKeyType.close, keyboardState: state)
-        else if (Platform.isMacOS || Platform.isWindows)
+        else if (GazePlatform.isMacOS || GazePlatform.isWindows)
           const Spacer(),
         if (state.type == KeyboardType.editor) GazeKey(content: 'Enter', widthRatio: 2, type: GazeKeyType.enter, keyboardState: state),
       ],
@@ -259,13 +267,13 @@ class Keyboards {
         GazeKey(content: const ['/', '?'], keyboardState: state),
       ],
       [
-        if (!Platform.isIOS && !Platform.isAndroid) GazeKey(content: 'ctrl', widthRatio: 1.5, type: GazeKeyType.ctrl, keyboardState: state),
-        if (Platform.isWindows) GazeKey(content: 'win', widthRatio: 1.2, type: GazeKeyType.win, keyboardState: state),
-        if (!Platform.isIOS && !Platform.isAndroid) GazeKey(content: 'alt', widthRatio: 1.5, type: GazeKeyType.alt, keyboardState: state),
+        if (!GazePlatform.isMobile) GazeKey(content: 'ctrl', widthRatio: 1.5, type: GazeKeyType.ctrl, keyboardState: state),
+        if (GazePlatform.isWindows) GazeKey(content: 'win', widthRatio: 1.2, type: GazeKeyType.win, keyboardState: state),
+        if (!GazePlatform.isMobile) GazeKey(content: 'alt', widthRatio: 1.5, type: GazeKeyType.alt, keyboardState: state),
         GazeKey(content: ' ', widthRatio: 11.7, keyboardState: state),
-        if (!Platform.isIOS && !Platform.isAndroid) GazeKey(content: 'alt gr', widthRatio: 1.5, type: GazeKeyType.alt, keyboardState: state),
-        if (Platform.isWindows) GazeKey(content: 'win', widthRatio: 1.2, type: GazeKeyType.win, keyboardState: state),
-        if (!Platform.isIOS && !Platform.isAndroid) GazeKey(content: 'ctrl', widthRatio: 1.5, type: GazeKeyType.ctrl, keyboardState: state),
+        if (!GazePlatform.isMobile) GazeKey(content: 'alt gr', widthRatio: 1.5, type: GazeKeyType.alt, keyboardState: state),
+        if (GazePlatform.isWindows) GazeKey(content: 'win', widthRatio: 1.2, type: GazeKeyType.win, keyboardState: state),
+        if (!GazePlatform.isMobile) GazeKey(content: 'ctrl', widthRatio: 1.5, type: GazeKeyType.ctrl, keyboardState: state),
         if (state.type == KeyboardType.extended) GazeKey(content: Icons.keyboard_hide, widthRatio: 2, type: GazeKeyType.close, keyboardState: state),
       ],
     ];
@@ -305,7 +313,7 @@ class Keyboards {
         GazeKey(content: const ['k', 'K', '&', '£'], keyboardState: state),
         GazeKey(content: const ['l', 'L', '@', '¥'], keyboardState: state),
         if (state.type == KeyboardType.email)
-          GazeKey(content: const ['@', '.', '"', '•'], colors: [tealColor.disabled, tealColor.disabled, null, null], keyboardState: state, stacked: true)
+          GazeKey(content: const ['@', '.', '"', '•'], keyboardState: state, stacked: true)
         else
           GazeKey(content: const ['', '', '"', '•'], keyboardState: state),
       ],
@@ -324,9 +332,9 @@ class Keyboards {
         GazeKey(content: const ['b', 'B', '!', '!'], keyboardState: state),
         GazeKey(content: const ['n', 'N', '´', '`'], keyboardState: state),
         GazeKey(content: const ['m', 'M', '', ''], keyboardState: state),
-        if ([KeyboardType.extended, KeyboardType.email].contains(state.type) && !Platform.isMacOS && !Platform.isWindows)
+        if ([KeyboardType.extended, KeyboardType.email].contains(state.type) && !GazePlatform.isMacOS && !GazePlatform.isWindows)
           GazeKey(content: Icons.keyboard_hide, widthRatio: state.type == KeyboardType.email ? 1.5 : 1, type: GazeKeyType.close, keyboardState: state)
-        else if (Platform.isMacOS || Platform.isWindows)
+        else if (GazePlatform.isMacOS || GazePlatform.isWindows)
           const Spacer(),
         if (state.type == KeyboardType.editor) GazeKey(content: 'Enter', widthRatio: 2, type: GazeKeyType.enter, keyboardState: state),
       ],
@@ -374,8 +382,8 @@ class Keyboards {
         GazeKey(content: 'b', keyboardState: state),
         GazeKey(content: 'n', keyboardState: state),
         GazeKey(content: 'm', keyboardState: state),
-        GazeKey(content: const ['.', ','], keyboardState: state, color: tealColor.disabled, stacked: true),
-        GazeKey(content: const ['?', '!'], keyboardState: state, color: tealColor.disabled, stacked: true),
+        GazeKey(content: const ['.', ','], keyboardState: state, stacked: true),
+        GazeKey(content: const ['?', '!'], keyboardState: state, stacked: true),
       ],
     ];
   }
@@ -407,7 +415,7 @@ class Keyboards {
         GazeKey(content: 'j', keyboardState: state),
         GazeKey(content: 'k', keyboardState: state),
         GazeKey(content: 'l', keyboardState: state),
-        GazeKey(content: const ["'", '-'], keyboardState: state, color: tealColor.disabled, stacked: true),
+        GazeKey(content: const ["'", '-'], keyboardState: state, stacked: true),
       ],
       [
         GazeKey(content: 'z', keyboardState: state),
@@ -418,8 +426,8 @@ class Keyboards {
         GazeKey(content: 'b', keyboardState: state),
         GazeKey(content: 'n', keyboardState: state),
         GazeKey(content: 'm', keyboardState: state),
-        GazeKey(content: const ['.', ','], keyboardState: state, color: tealColor.disabled, stacked: true),
-        GazeKey(content: const ['?', '!'], keyboardState: state, color: tealColor.disabled, stacked: true),
+        GazeKey(content: const ['.', ','], keyboardState: state, stacked: true),
+        GazeKey(content: const ['?', '!'], keyboardState: state, stacked: true),
       ],
     ];
   }

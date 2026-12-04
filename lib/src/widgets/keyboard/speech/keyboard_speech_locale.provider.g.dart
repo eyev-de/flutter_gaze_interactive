@@ -46,7 +46,7 @@ final class KeyboardSpeechToTextLocaleProvider
 }
 
 String _$keyboardSpeechToTextLocaleHash() =>
-    r'951efbfca4edefae11afdba94bf410fb28037271';
+    r'8675c3e7bed782dee37018527c804b0cb1161711';
 
 /// The language of the dictation, defaults to the system locale (e.g. `de-DE`).
 

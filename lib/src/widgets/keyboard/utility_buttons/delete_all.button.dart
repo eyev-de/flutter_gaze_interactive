@@ -4,18 +4,18 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
-import 'dart:io';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants.dart';
 import '../../../core/dwell_group.dart';
 import '../../../core/extensions.dart';
+import '../../../core/gaze_platform.dart';
 import '../../../core/text_editing_controller_notifier.dart';
 import '../../../gaze_interactive_provider.dart';
 import '../../../gaze_interactive_state.dart';
+import '../../../l10n/gaze_strings.dart';
+import '../../../theme/gaze_theme.dart';
 import '../../button/button.dart';
 import '../../pointer/view/pointer_view.dart';
 import '../keyboard_utility_buttons.dart';
@@ -25,37 +25,41 @@ class DeleteAllButton extends GazeKeyboardUtilityButton {
     super.key,
     required super.node,
     required super.state,
-    super.label = 'All',
+    super.label,
     required this.controller,
     required this.route,
-    this.dialogTitle = 'Delete',
-    this.dialogText = 'Do you really want to delete the whole text?',
-    this.dialogCancelText = 'Cancel',
-    this.dialogConfirmText = 'Delete',
+    this.dialogTitle,
+    this.dialogText,
+    this.dialogCancelText,
+    this.dialogConfirmText,
   });
 
   final TextEditingController controller;
   final String route;
-  final String dialogTitle;
-  final String dialogText;
-  final String dialogCancelText;
-  final String dialogConfirmText;
+
+  /// Texts of the confirmation dialog; `null` = the [GazeStrings] of the context.
+  final String? dialogTitle;
+  final String? dialogText;
+  final String? dialogCancelText;
+  final String? dialogConfirmText;
   late final controllerTextProvider = NotifierProvider<TextEditingControllerTextNotifier, String>(
     () => TextEditingControllerTextNotifier(controller: controller),
   );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = GazeTheme.of(context);
     final text = ref.watch(controllerTextProvider);
+    final labelText = label ?? GazeStrings.of(context).deleteAll;
     return GazeKeyboardUtilityBaseButton(
       route: route,
       gazeInteractive: text != '',
-      horizontal: label?.isEmpty ?? true,
-      backgroundColor: text == '' ? tealColor.disabled : deleteButtonColor.background,
-      text: label?.isEmpty ?? true ? null : label,
-      iconColor: text == '' ? textDisabledColor : deleteButtonTextColor,
-      textStyle: TextStyle(color: text == '' ? textDisabledColor : deleteButtonTextColor),
-      icon: Platform.isIOS || Platform.isMacOS ? CupertinoIcons.delete : Icons.delete,
+      horizontal: labelText.isEmpty,
+      backgroundColor: text == '' ? theme.accent.disabled : theme.destructive.background,
+      text: labelText.isEmpty ? null : labelText,
+      iconColor: text == '' ? theme.disabledContent : theme.onDestructive,
+      textStyle: TextStyle(color: text == '' ? theme.disabledContent : theme.onDestructive),
+      icon: GazePlatform.isApple ? CupertinoIcons.delete : Icons.delete,
       onTap: text == ''
           ? null
           : () {
@@ -67,6 +71,8 @@ class DeleteAllButton extends GazeKeyboardUtilityButton {
 
   Future<void> _showConfirmationDialog(BuildContext context, GazeInteractiveState gazeInteractive) {
     final dialogRoute = '$route/dialog';
+    final theme = GazeTheme.of(context);
+    final strings = GazeStrings.of(context);
     // Move the gaze route onto the dialog so only its buttons are gaze-interactive while it is open.
     gazeInteractive.currentRoute = dialogRoute;
     return showDialog<void>(
@@ -76,12 +82,12 @@ class DeleteAllButton extends GazeKeyboardUtilityButton {
       builder: (dialogContext) => Stack(
         children: [
           AlertDialog(
-            backgroundColor: surfaceColor,
+            backgroundColor: theme.surface,
             shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
             title: Text(
-              dialogTitle,
+              dialogTitle ?? strings.delete,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold),
+              style: TextStyle(color: theme.onSurface, fontSize: 30, fontWeight: FontWeight.bold),
             ),
             content: SizedBox(
               width: MediaQuery.of(dialogContext).size.width / 2,
@@ -89,9 +95,9 @@ class DeleteAllButton extends GazeKeyboardUtilityButton {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    dialogText,
+                    dialogText ?? strings.deleteAllDialogText,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white, fontSize: 20),
+                    style: TextStyle(color: theme.onSurface, fontSize: 20),
                   ),
                   const SizedBox(height: 30),
                   Row(
@@ -101,10 +107,10 @@ class DeleteAllButton extends GazeKeyboardUtilityButton {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                           child: _DeleteAllDialogButton(
-                            text: dialogCancelText,
+                            text: dialogCancelText ?? strings.cancel,
                             route: dialogRoute,
-                            color: deleteButtonColor,
-                            textColor: deleteButtonTextColor,
+                            color: theme.destructive,
+                            textColor: theme.onDestructive,
                             onTap: () => Navigator.of(dialogContext).pop(),
                           ),
                         ),
@@ -113,10 +119,10 @@ class DeleteAllButton extends GazeKeyboardUtilityButton {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                           child: _DeleteAllDialogButton(
-                            text: dialogConfirmText,
+                            text: dialogConfirmText ?? strings.delete,
                             route: dialogRoute,
-                            color: tealColor,
-                            textColor: surfaceColor,
+                            color: theme.accent,
+                            textColor: theme.onAccent,
                             onTap: () {
                               controller.text = '';
                               Navigator.of(dialogContext).pop();

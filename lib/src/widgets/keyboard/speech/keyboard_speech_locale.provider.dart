@@ -4,11 +4,11 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/gaze_platform.dart';
+import '../../../core/system_locale.dart';
 import '../../../gaze_interactive_provider.dart';
 import '../../../services/gaze_speech_locale.dart';
 
@@ -18,7 +18,7 @@ part 'keyboard_speech_locale.provider.g.dart';
 @Riverpod(keepAlive: true)
 class KeyboardSpeechToTextLocale extends _$KeyboardSpeechToTextLocale {
   @override
-  String build() => Platform.localeName.replaceAll('_', '-');
+  String build() => systemLocaleId();
 
   /// The current locale id.
   String get locale => state;
@@ -69,6 +69,6 @@ class KeyboardSpeechToTextAvailable extends _$KeyboardSpeechToTextAvailable {
 /// macOS debug builds started via `flutter run` must not ask for the speech permission: macOS attributes the request to the terminal and kills
 /// the app. Without a permission granted earlier the speech input is treated as unavailable there (see the microphone button).
 Future<bool> _blockedInMacOSDebug(Ref ref) async {
-  if (!kDebugMode || !Platform.isMacOS) return false;
+  if (!kDebugMode || !GazePlatform.isMacOS) return false;
   return !await ref.read(gazeInteractiveProvider).speechInput.hasPermission();
 }

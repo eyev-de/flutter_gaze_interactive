@@ -7,10 +7,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/constants.dart';
 import '../../core/dwell_group.dart';
 import '../../core/extensions.dart';
 import '../../gaze_interactive_provider.dart';
+import '../../l10n/gaze_strings.dart';
+import '../../theme/gaze_theme.dart';
 import '../button/button.dart';
 import 'keyboard_key.dart';
 import 'keyboard_state.dart';
@@ -41,6 +42,7 @@ class GazeKeyboardUtilityButtons extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selecting = ref.watch(state.selectingStateProvider);
+    final strings = GazeStrings.of(context);
     // Undo/redo below the two-key submit button, a flexible gap, the select/cursor/copy/paste/cut group below the
     // text field, an empty key below the delete char button and delete all below the delete word button. Every button
     // is exactly one keyboard key wide and the row spans the full screen width, aligning with the keys grid below.
@@ -81,7 +83,7 @@ class GazeKeyboardUtilityButtons extends ConsumerWidget {
           ),
         SizedBox(
           width: keyWidth,
-          child: CopyButton(state: state, node: node, label: selecting ? 'Copy' : 'Copy All'),
+          child: CopyButton(state: state, node: node, label: selecting ? strings.copy : strings.copyAll),
         ),
         SizedBox(
           width: keyWidth,
@@ -89,7 +91,7 @@ class GazeKeyboardUtilityButtons extends ConsumerWidget {
         ),
         SizedBox(
           width: keyWidth,
-          child: CutButton(state: state, node: node, label: selecting ? 'Cut' : 'Cut All'),
+          child: CutButton(state: state, node: node, label: selecting ? strings.cut : strings.cutAll),
         ),
         SizedBox(
           width: keyWidth,
@@ -107,10 +109,12 @@ class GazeKeyboardUtilityButtons extends ConsumerWidget {
 // Gaze Keyboard Utility Buttons should be snapped to
 // This includes (copy, cut, delete_all, delete_word, delete, move cursors, paste, select)
 abstract class GazeKeyboardUtilityButton extends ConsumerWidget {
-  const GazeKeyboardUtilityButton({super.key, required this.state, required this.node, required this.label, this.textStyle});
+  const GazeKeyboardUtilityButton({super.key, required this.state, required this.node, this.label, this.textStyle});
 
   final GazeKeyboardState state;
   final FocusNode node;
+
+  /// The label under the icon; `null` = the text of the button from the [GazeStrings] of the context.
   final String? label;
   final TextStyle? textStyle;
 }
@@ -178,8 +182,9 @@ class GazeKeyboardUtilityBaseButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final disabled = state != null && ref.watch(state!.disableStateProvider);
-    final buttonColor = disabled ? disabledBaseButtonColor : backgroundColor ?? tealColor.disabled;
-    final signColor = buttonColor.onColor(disabled: disabled);
+    final gazeTheme = GazeTheme.of(context);
+    final buttonColor = disabled ? gazeTheme.disabledButton : backgroundColor ?? gazeTheme.accent.disabled;
+    final signColor = buttonColor.onColor(theme: gazeTheme, disabled: disabled);
 
     // The utility buttons have their own font / icon size settings, independent
     // from the regular keys: a configured size (> 0) wins, otherwise the size

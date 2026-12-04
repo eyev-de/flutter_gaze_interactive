@@ -14,6 +14,8 @@ import '../../core/dwell_group.dart';
 import '../../core/extensions.dart';
 import '../../gaze_interactive_provider.dart';
 import '../../gaze_interactive_state.dart';
+import '../../l10n/gaze_strings.dart';
+import '../../theme/gaze_theme.dart';
 import '../button/button.dart';
 import 'keyboard_key_stacked.dart';
 import 'keyboard_key_type.enum.dart';
@@ -35,8 +37,9 @@ class GazeKey extends ConsumerWidget {
     this.colors = const [],
     this.stacked = false,
     this.dwellMs,
-    Color? color,
-  }) : _color = color ?? tealColor.disabled;
+    this.color,
+    this.accent = false,
+  });
   final Object content;
   final GazeKeyType type;
   final GazeKeyboardState keyboardState;
@@ -49,8 +52,11 @@ class GazeKey extends ConsumerWidget {
   /// color of the tile depending on the respective content (same index)
   final List<Color?> colors;
 
-  /// color of the tile regardless of the state
-  final Color _color;
+  /// color of the tile regardless of the state; `null` = the accent of the [GazeTheme] (faded, or full with [accent])
+  final Color? color;
+
+  /// Whether the tile uses the full [GazeTheme.accent] instead of its faded form (ignored when [color] is set).
+  final bool accent;
 
   /// Enables the content of the first two characters to be displayed on top of each other on a tile (no signs)
   final bool stacked;
@@ -73,7 +79,8 @@ class GazeKey extends ConsumerWidget {
     double fontSize,
     double iconSize,
   ) {
-    final signColor = backgroundColor.onColor(disabled: disabled);
+    final gazeTheme = GazeTheme.of(context);
+    final signColor = backgroundColor.onColor(theme: gazeTheme, disabled: disabled);
     final textStyle = TextStyle(fontSize: fontSize, color: signColor);
     switch (content) {
       case final List<dynamic> list:
@@ -100,7 +107,8 @@ class GazeKey extends ConsumerWidget {
         );
       case final String str:
         final _switchTo = shift && str.length == 1 && validCharacters.hasMatch(content);
-        return _SpaceOut(child: Text(_switchTo ? str.toUpperCase() : str, style: textStyle));
+        final label = type == GazeKeyType.enter ? GazeStrings.of(context).enterKey : str;
+        return _SpaceOut(child: Text(_switchTo ? label.toUpperCase() : label, style: textStyle));
       case final IconData icon:
         return _SpaceOut(
           child: Icon(icon, color: signColor, size: iconSize),
@@ -123,7 +131,9 @@ class GazeKey extends ConsumerWidget {
     // It can be null
     final changeColor = type == GazeKeyType.caps && capsLock || type == GazeKeyType.shift && shift;
     final widgetColor = getIOSKeyColor(colors: colors, signs: signsState, shift: shiftState);
-    final defaultColor = type.defaultColor(customColor: Theme.of(context).primaryColor, fallbackColor: widgetColor ?? _color);
+    final gazeTheme = GazeTheme.of(context);
+    final tileColor = color ?? (accent ? gazeTheme.accent : gazeTheme.accent.disabled);
+    final defaultColor = type.defaultColor(customColor: Theme.of(context).primaryColor, fallbackColor: widgetColor ?? tileColor);
 
     // if disabled -> keyboard buttons should not be clickable (gaze interactive)
     final disabled = ref.watch(keyboardState.disableStateProvider);
@@ -134,7 +144,7 @@ class GazeKey extends ConsumerWidget {
     final iconSize = ref.watch(ref.read(gazeInteractiveProvider).keyboardIconSize);
 
     final baseColor = changeColor ? Theme.of(context).primaryColor : defaultColor;
-    final baseDisabledColor = type.defaultColor(customColor: tealColor.background, fallbackColor: Colors.black);
+    final baseDisabledColor = type.defaultColor(customColor: gazeTheme.accent.background, fallbackColor: Colors.black);
     final finalBackgroundColor = disabled ? baseDisabledColor : baseColor;
 
     // Whether this cell renders a button depends only on the content/state, not on

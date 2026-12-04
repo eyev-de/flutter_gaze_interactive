@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/extensions.dart';
 import '../../../core/text_editing_controller_notifier.dart';
+import '../../../l10n/gaze_strings.dart';
 import '../keyboard_utility_buttons.dart';
 
 class MoveCursorLeftButton extends GazeKeyboardUtilityButton {
@@ -20,10 +21,11 @@ class MoveCursorLeftButton extends GazeKeyboardUtilityButton {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = GazeStrings.of(context);
     final selecting = ref.watch(state.selectingStateProvider);
     final disabled = ref.watch(controllerTextProvider) == '' || ref.watch(state.disableStateProvider);
     return GazeKeyboardUtilityBaseButton(
-      text: label,
+      text: label ?? strings.cursor,
       reselectable: true,
       route: state.route,
       icon: Icons.arrow_back,

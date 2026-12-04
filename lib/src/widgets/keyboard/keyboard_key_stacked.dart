@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants.dart';
 import '../../core/extensions.dart';
+import '../../theme/gaze_theme.dart';
 
 class KeyboardKeyStackedString extends StatelessWidget {
   KeyboardKeyStackedString({super.key, required this.characters, required this.backgroundColor, this.shift = false, this.textStyle});
@@ -20,7 +21,7 @@ class KeyboardKeyStackedString extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = backgroundColor.onColor(disabled: false);
+    final textColor = backgroundColor.onColor(theme: GazeTheme.of(context), disabled: false);
     final top = characters.length >= 2 ? characters[1] : '';
     final bottom = characters.first;
     // Scale the stacked defaults relative to the user-chosen key font size so
@@ -50,7 +51,7 @@ class KeyboardKeyStackedText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = backgroundColor.onColor(disabled: false);
+    final textColor = backgroundColor.onColor(theme: GazeTheme.of(context), disabled: false);
     final top = texts.length >= 2 ? texts[1] : Container();
     final bottom = texts.first;
     // Scale the stacked defaults relative to the user-chosen key font size so
@@ -79,7 +80,12 @@ class KeyboardKeyStackedIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = icons.length >= 2 ? Icon(icons[1], size: size) : Container();
-    return _KeyboardKeyStacked(shift: shift, topWidget: top, bottomWidget: Icon(icons.first, size: size), shiftWidget: top);
+    return _KeyboardKeyStacked(
+      shift: shift,
+      topWidget: top,
+      bottomWidget: Icon(icons.first, size: size),
+      shiftWidget: top,
+    );
   }
 }
 

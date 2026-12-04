@@ -4,8 +4,6 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
-import 'package:flutter/material.dart';
-
 const gazeInteractiveDefaultDuration = 1800;
 const gazeInteractiveMinDuration = 400; // Not validated
 const gazeInteractiveMaxDuration = 2000; // Not validated
@@ -64,15 +62,3 @@ const gazeInteractiveMaxKeyboardUtilityIconSize = 45.0; // Not validated
 // Drop the held snap target (and with it the running dwell) if no gaze update arrives within this
 // window - prevents unintended dwell clicks when tracking is lost.
 const gazeInteractiveCursorIdleTimeoutMs = 100;
-
-const deleteButtonColor = Color(0xFFAD1457);
-const deleteButtonTextColor = Colors.white;
-const textDisabledColor = Color(0x80ffffff);
-
-/// Accent color of the keyboard, also used by the host app.
-const tealColor = Color(0xFFACE0D4);
-
-/// Surface color of the keyboard, also used by the host app.
-const surfaceColor = Color(0xFF012D35);
-
-const disabledBaseButtonColor = Color(0xFF091E23);

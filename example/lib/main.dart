@@ -36,6 +36,15 @@ class MyApp extends StatelessWidget {
       title: 'Gaze Keyboard Demo',
       theme: ThemeData.dark().copyWith(
         primaryColor: Colors.blue,
+        // Optional: without this extension the gaze widgets derive neutral colors from the color scheme.
+        extensions: [
+          GazeTheme.fromColorScheme(ThemeData.dark().colorScheme).copyWith(
+            accent: tealColor,
+            onAccent: surfaceColor,
+            surface: surfaceColor,
+            destructive: const Color(0xFFAD1457),
+          ),
+        ],
         primaryTextTheme: const TextTheme(
           displayLarge: TextStyle(fontSize: 30, color: Colors.white),
         ),

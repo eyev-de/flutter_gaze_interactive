@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Theming and texts: `GazeTheme` (a `ThemeExtension` with accent, surface, destructive, disabled and scroll indicator colors; `GazeTheme.of(context)` and `GazeTheme.fromColorScheme`), `GazeStrings` (English defaults for the utility button labels, enter key, delete dialog, date picker weekdays / buttons and the macOS debug microphone dialog) and `GazeStringsScope` (provides translated strings below the app's `Localizations`), `GazeKeyboardState.mailCompletions` / `defaultMailCompletions`, `Language.fromLocale` / `Language.system`.
 - The in-app snap only snaps onto elements that are really on screen: only the elements containing the gaze (and the held one within the exit radius)
   are considered per sample, and each must have `TickerMode` enabled and be painted by all its ancestors, so elements of an `Offstage` subtree, a hidden
   `IndexedStack` child or a route below an opaque route are never snapped or activated. No hit test, so pointer sprites and click-through hosts do not
@@ -46,6 +47,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- BREAKING: no Skyle look, text or data in the library. `tealColor`, `surfaceColor`, `deleteButtonColor`, `deleteButtonTextColor`, `textDisabledColor` and `disabledBaseButtonColor` are removed (no longer exported from `api.dart`); the colors of the keyboard, utility buttons, delete dialog, date picker, keyboard text field and scroll indicators come from `GazeTheme.of(context)`. Migrate by registering a `GazeTheme` in `ThemeData.extensions` (`accent` = old `tealColor`, `onAccent` and `surface` = old `surfaceColor`, `destructive` = old `deleteButtonColor`); without it neutral colors derived from the `ColorScheme` are used.
+- BREAKING: every user-visible text comes from `GazeStrings`. The `label` of the keyboard utility buttons (`CopyButton`, `CutButton`, `PasteButton`, `SelectButton`, `UndoButton`, `RedoButton`, `DeleteButton`, `DeleteWordButton`, `DeleteAllButton`, `MoveCursor*Button`, `MicrophoneButton`) and the dialog texts of `DeleteAllButton` and the `cancelLabel` / `selectLabel` of `GazeDatePicker` are nullable now: `null` (the default) uses the `GazeStrings` of the context (an empty label still means icon only). The date picker header says `WED` instead of `WEN`. `GazeKeyboard.show` takes its semantic label from `GazeStrings.keyboard`.
+- BREAKING: `GazeKeyboardState` no longer picks mail completions itself: the old `MailCompletions` and the `@eyev.de` debug entry are gone, pass `mailCompletions` (default `GazeKeyboardState.defaultMailCompletions`, a neutral list).
+- BREAKING: `GazeKeyboardState.language` defaults to `Language.system` (German for German system locales, English otherwise) instead of German.
+- BREAKING: `GazeKey` takes `Color? color` (null = the faded `GazeTheme.accent`) and `accent` (full `GazeTheme.accent`); `GazeScrollableIndicatorState.iconColor` is a method taking the `GazeTheme`; `GazeKeyboardTextWidget.textStyle` has no fixed color (it uses `GazeTheme.onSurface` unless it sets one); `GazeKeyboardUtilityBaseButton` and `MicrophoneButton.disabledColor` resolve their colors from the theme.
+- No `dart:io` in the library: platform checks use `defaultTargetPlatform` (works on the web and in tests) and the default dictation locale / `GazeSpeechLocale.equalsSystemLocale` use `PlatformDispatcher.instance.locale`. `KeyboardPlatformType` and the modifier keys follow `defaultTargetPlatform` unless the host passes a `selectedKeyboardPlatformType`.
 - Gaze selectables (`GazeButton`, keyboard keys, toggle buttons, text field, switch, radio, date picker) are driven by the snap engine instead of the
   hit-test sweep. The sweep still enters all other elements (`GazeView`, scrollables, non-interactive selectables); while `snapActive` is on it does not
   enter gaze-interactive selectables and a custom `predicate` is not asked about them. The snap targets use the element bounds grown by `gazeHitInsets`

@@ -26,6 +26,8 @@ lib/
     diagnostics/        # Rate-limited element errors, reachability episodes, diagnostic sink
     services/           # GazeSpeechInput / GazeSoundPlayer interfaces + plugin adapters, click sound provider
     settings/           # GazeSettings, GazeSettingsStore (+ SharedPreferences / in-memory), controller, notifier
+    theme/              # GazeTheme (ThemeExtension): the colors of the keyboard, dialogs, date picker, scroll indicators
+    l10n/               # GazeStrings (English defaults) + GazeStringsScope: every user-visible text
     snap/               # Snap-to-item engine (GazeSnapEngine), in-app snap runtime, target builder, view state, resolver
     widgets/
       button/           # GazeButton
@@ -49,6 +51,7 @@ test/                   # Tests
 - Nothing under `lib/src` imports `lib/api.dart`; `api.dart` exports with explicit `show` lists only.
 - Provided via `gazeInteractiveProvider` (Riverpod Provider), created with a `GazeSettingsStore`.
 - User settings (dwell times, pointer style, sound, scroll factor, keyboard sizes, etc.) are one immutable `GazeSettings` (`lib/src/settings/`). `GazeSettingsController` holds the current value and saves changes through the `GazeSettingsStore`; `state.settings` (a `GazeSettingsNotifier` provider) follows it and the per-setting providers (`state.duration`, ...) select from it. `SharedPreferencesGazeSettingsStore` (the only file that imports shared_preferences) keeps the existing preference keys; `readOnly: true` is for secondary engines.
+- No host-specific look, text or data in the library: colors come from `GazeTheme.of(context)` (registered in `ThemeData.extensions`, else derived from the `ColorScheme`), texts from `GazeStrings.of(context)` (a `GazeStringsScope` above), mail completions and keyboard language/platform type are `GazeKeyboardState` parameters. No `dart:io`: platform checks go through `GazePlatform` (`defaultTargetPlatform`), the system locale through `systemLocale()`.
 - Generated files (`*.g.dart`, `*.freezed.dart`) are created by `build_runner`.
 
 ## Common Commands

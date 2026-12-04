@@ -4,7 +4,7 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
-import 'dart:io';
+import '../core/system_locale.dart';
 
 /// A language the speech input can recognize.
 class GazeSpeechLocale {
@@ -18,7 +18,7 @@ class GazeSpeechLocale {
   final String name;
 
   /// Whether this is the locale of the operating system.
-  bool get equalsSystemLocale => localeId == Platform.localeName.replaceAll('_', '-');
+  bool get equalsSystemLocale => localeId == systemLocaleId();
 
   /// The language part of [name] (its first word).
   String get language => RegExp(r'^\S+').firstMatch(name)?.group(0) ?? '';

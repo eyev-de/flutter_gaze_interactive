@@ -5,11 +5,11 @@
 //
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gaze_interactive/api.dart';
+import 'package:gaze_interactive/src/core/system_locale.dart';
 
 class _FakeSoundPlayer implements GazeSoundPlayer {
   final clicks = <(SoundType, SoundVolume)>[];
@@ -96,7 +96,7 @@ void main() {
     });
 
     test('systemLocale finds the locale of the operating system', () {
-      final system = Platform.localeName.replaceAll('_', '-');
+      final system = systemLocaleId();
       final locales = [const GazeSpeechLocale(localeId: 'zz-ZZ', name: 'Other'), GazeSpeechLocale(localeId: system, name: 'System')];
       expect(locales.systemLocale?.name, 'System');
       expect(const <GazeSpeechLocale>[].systemLocale, isNull);

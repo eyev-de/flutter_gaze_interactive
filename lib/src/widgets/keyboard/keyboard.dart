@@ -7,10 +7,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/constants.dart';
 import '../../core/dwell_group.dart';
 import '../../core/simple_notifiers.dart';
 import '../../gaze_interactive_provider.dart';
+import '../../l10n/gaze_strings.dart';
+import '../../theme/gaze_theme.dart';
 import '../button/button.dart';
 import '../pointer/view/pointer_view.dart';
 import 'keyboard_key.dart';
@@ -57,7 +58,7 @@ class GazeKeyboard {
       // reachable by accident - the four rounded corners of the background (a BoxDecoration with a borderRadius does not
       // hit-test its corners), the slide-in animation window, and a hardware keyboard's Escape key. Every one of those
       // closed the keyboard mid-typing without the user asking for it.
-      barrierLabel: 'KEYBOARD',
+      barrierLabel: GazeStrings.of(context).keyboard,
       transitionBuilder: (context, animation, secondaryAnimation, child) {
         const begin = Offset(0, 1);
         const end = Offset.zero;
@@ -82,7 +83,7 @@ class GazeKeyboard {
           // the screen behind. The SafeArea only keeps the interactive content
           // (keys) clear of the bottom inset.
           return DecoratedBox(
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: surfaceColor),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: GazeTheme.of(context).surface),
             child: SafeArea(
               top: false,
               left: false,
@@ -166,32 +167,6 @@ class GazeKeyboard {
       onDismissed?.call(context);
     });
   }
-
-  static Widget _closeButton(BuildContext context, GazeKeyboardState state, void Function(BuildContext)? onBack) {
-    return Flexible(
-      child: Column(
-        children: [
-          const Spacer(flex: 4),
-          Flexible(
-            child: Padding(
-              padding: const EdgeInsets.all(1),
-              child: GazeButton(
-                color: Colors.grey.shade900,
-                onTap: () => onBack?.call(context),
-                properties: GazeButtonProperties(
-                  direction: Axis.horizontal,
-                  route: state.route,
-                  dwellGroup: GazeDwellGroup.keyboard,
-                  borderRadius: BorderRadius.zero,
-                  icon: const Icon(Icons.keyboard_hide_rounded, color: Colors.white),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 /// Delete char and delete word to the right of the text field - collapses into one two-key wide
@@ -211,7 +186,7 @@ class _GazeKeyboardDeleteButtons extends ConsumerWidget {
       return SizedBox(
         width: 2 * keyWidth,
         height: height + 2, // Compensating the top and bottom padding
-        child: DeleteButton(state: state, node: node, label: 'Select'),
+        child: DeleteButton(state: state, node: node, label: GazeStrings.of(context).select),
       );
     }
     return SizedBox(
@@ -238,16 +213,17 @@ class _GazeKeyboardCheckButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final label = state.submitLabel;
+    final theme = GazeTheme.of(context);
     // Without a label the button stays exactly what it always was: a bare icon, sized by the button itself.
     if (label == null) {
       return SizedBox(
         height: height,
         child: GazeButton(
           onTap: () => _onTap(context, ref),
-          color: tealColor,
+          color: theme.accent,
           properties: GazeButtonProperties(
             innerPadding: const EdgeInsets.all(0),
-            icon: Icon(state.submitIcon, color: surfaceColor),
+            icon: Icon(state.submitIcon, color: theme.onAccent),
             direction: Axis.horizontal,
             route: state.route,
             dwellGroup: GazeDwellGroup.keyboard,
@@ -267,16 +243,16 @@ class _GazeKeyboardCheckButton extends ConsumerWidget {
           final fontSize = configuredFontSize > 0 ? configuredFontSize : GazeKeyboardKeySizing.optimalUtilityFontSize(constraints);
           return GazeButton(
             onTap: () => _onTap(context, ref),
-            color: tealColor,
+            color: theme.accent,
             properties: GazeButtonProperties(
               innerPadding: const EdgeInsets.all(0),
-              icon: Icon(state.submitIcon, color: surfaceColor, size: iconSize),
+              icon: Icon(state.submitIcon, color: theme.onAccent, size: iconSize),
               // Scale down only, so a long translation shrinks instead of overflowing the two-key wide button.
               text: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
                   label,
-                  style: TextStyle(color: surfaceColor, fontSize: fontSize),
+                  style: TextStyle(color: theme.onAccent, fontSize: fontSize),
                 ),
               ),
               // Icon over text (the default direction), the way every labelled utility button on this keyboard is built

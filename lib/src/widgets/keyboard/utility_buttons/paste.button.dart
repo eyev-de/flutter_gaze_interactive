@@ -8,26 +8,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/clipboard_provider.dart';
-import '../../../core/constants.dart';
 import '../../../core/extensions.dart';
+import '../../../l10n/gaze_strings.dart';
+import '../../../theme/gaze_theme.dart';
 import '../keyboard_utility_buttons.dart';
 
 class PasteButton extends GazeKeyboardUtilityButton {
-  const PasteButton({super.key, required super.state, required super.node, super.label = 'Paste', super.textStyle});
+  const PasteButton({super.key, required super.state, required super.node, super.label, super.textStyle});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = GazeStrings.of(context);
+    final theme = GazeTheme.of(context);
     final selecting = ref.watch(state.selectingStateProvider);
     final clipboardContent = ref.watch(clipboardTextProvider);
     final disabled = ref.watch(state.disableStateProvider);
     return GazeKeyboardUtilityBaseButton(
-      text: label,
+      text: label ?? strings.paste,
       state: state,
       icon: Icons.paste,
       route: state.route,
       gazeInteractive: clipboardContent != '' && disabled == false,
-      iconColor: clipboardContent != '' && !disabled ? null : textDisabledColor,
-      textStyle: (textStyle ?? const TextStyle()).copyWith(color: clipboardContent != '' && disabled == false ? null : textDisabledColor),
+      iconColor: clipboardContent != '' && !disabled ? null : theme.disabledContent,
+      textStyle: (textStyle ?? const TextStyle()).copyWith(color: clipboardContent != '' && disabled == false ? null : theme.disabledContent),
       onTap: clipboardContent != '' && !disabled
           ? () async {
               node.requestFocus();
