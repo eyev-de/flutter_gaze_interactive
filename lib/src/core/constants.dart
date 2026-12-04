@@ -23,7 +23,6 @@ const gazeInteractiveDefaultClickSoundType = 'Typewriter';
 
 /// Gaze Pointer Settings
 const gazeInteractiveDefaultPointerColorPassive = 'FFBF6E'; // Colors.yellow
-const gazeInteractiveDefaultPointerColorActive = 'AD1457'; // Colors.pink
 
 const gazeInteractiveDefaultPointerOpacity = 0.6;
 const gazeInteractiveMinPointerOpacity = 0.2;

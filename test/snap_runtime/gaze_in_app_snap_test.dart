@@ -1,7 +1,8 @@
 //  Gaze Interactive
 //
 //  Created by the eyeV app dev team.
-//  Copyright eyeV GmbH. All rights reserved.
+//  Copyright © eyeV GmbH. All rights reserved.
+//
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,7 +65,7 @@ Widget _button({
 
 Future<_Harness> _mount(WidgetTester tester, List<Widget> children, {Map<String, Object> prefs = const {}, bool pointerView = true, Widget? extra}) async {
   SharedPreferences.setMockInitialValues(prefs);
-  final state = GazeInteractiveState(sharedPreferences: await SharedPreferences.getInstance());
+  final state = GazeInteractiveState(settingsStore: SharedPreferencesGazeSettingsStore(await SharedPreferences.getInstance()));
   final harness = _Harness(tester, state);
   state.diagnosticNowMs = () => harness.nowMs;
   await tester.pumpWidget(
@@ -325,18 +326,17 @@ void main() {
       await h.settle();
     });
 
-    testWidgets('the host-set pointerStyle is drawn, null goes back to the derived one', (tester) async {
+    testWidgets('the pointer style of the settings is drawn, also when the host sets it in memory', (tester) async {
       final h = await _mount(tester, [_button(rect: _a, onTap: () {}, dwellMs: 1500)]);
       h.state.pointerStyle = const GazePointerStyle(colorArgb: 0xFF00BCD4, size: 30);
       await tester.pump(const Duration(milliseconds: 1));
       await h.look(const Offset(600, 400), 100);
       expect(tester.getSize(find.byType(GazePointerRing)), const Size.square(30));
-      h.state.pointerStyle = null;
+      await tester.runAsync(() => h.state.ref.read(h.state.settings.notifier).edit((s) => s.copyWith(pointerStyle: const GazePointerStyle(size: 44))));
       await tester.pump(const Duration(milliseconds: 1));
       await h.look(const Offset(600, 400), 100);
-      final setting = h.state.ref.read(h.state.pointerSize);
-      expect(tester.getSize(find.byType(GazePointerRing)), Size.square(setting), reason: 'the pointer size setting');
-      expect(h.state.pointerStyle.size, setting);
+      expect(tester.getSize(find.byType(GazePointerRing)), const Size.square(44), reason: 'the pointer style setting');
+      expect(h.state.pointerStyle.size, 44);
       await h.settle();
     });
 

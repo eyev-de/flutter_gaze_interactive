@@ -16,6 +16,7 @@ lib/
   api.dart              # Public API barrel file (library gaze_interactive)
   src/
     state.dart          # Core GazeInteractiveState + Riverpod providers
+    settings/           # GazeSettings, GazeSettingsStore (+ SharedPreferences / in-memory), controller, notifier
     context.dart        # GazeContext widget
     core/               # Core utilities, models, extensions, constants
     snap/               # Snap-to-item engine (GazeSnapEngine), in-app snap runtime, targets, resolver
@@ -37,8 +38,8 @@ test/                   # Tests
 
 ## Key Architecture
 - `GazeInteractiveState` (in `lib/src/state.dart`) is the central state object. It manages gaze view registration/unregistration, pointer movement and fixation.
-- Provided via `gazeInteractiveProvider` (Riverpod Provider), initialized with SharedPreferences.
-- User settings (duration, pointer color, sound, scroll factor, etc.) are persisted via SharedPreferences through local store notifiers in `lib/src/core/local_store_notifiers.dart`.
+- Provided via `gazeInteractiveProvider` (Riverpod Provider), created with a `GazeSettingsStore`.
+- User settings (dwell times, pointer style, sound, scroll factor, keyboard sizes, etc.) are one immutable `GazeSettings` (`lib/src/settings/`). `GazeSettingsController` holds the current value and saves changes through the `GazeSettingsStore`; `state.settings` (a `GazeSettingsNotifier` provider) follows it and the per-setting providers (`state.duration`, ...) select from it. `SharedPreferencesGazeSettingsStore` (the only file that imports shared_preferences) keeps the existing preference keys; `readOnly: true` is for secondary engines.
 - Generated files (`*.g.dart`, `*.freezed.dart`) are created by `build_runner`.
 
 ## Common Commands
@@ -62,7 +63,15 @@ flutter analyze
 - All public APIs are exported through `lib/api.dart` with explicit `show` clauses
 - File naming: snake_case with `.dart` extension; enums use `.enum.dart`, models use `.model.dart`, providers use `.provider.dart`
 - Widget files sometimes use dot-notation: e.g., `copy.button.dart`, `pointer_view.provider.dart`
-- Copyright header: `//  Gaze Interactive` / `//  Created by the eyeV app dev team.` / `//  Copyright eyeV GmbH. All rights reserved.`
+- Every Dart file (lib, test, example) starts with exactly this header - the copyright sign is wanted, the one deliberate exception to ASCII-only:
+  ```
+  //  Gaze Interactive
+  //
+  //  Created by the eyeV app dev team.
+  //  Copyright © eyeV GmbH. All rights reserved.
+  //
+  ```
+- Clean structure: simple classes and methods, one concept per file, clear file and folder names. Dartdoc on public classes, methods and fields, limited to the essentials.
 - Generated files are committed to the repo
 
 ## Git Workflow

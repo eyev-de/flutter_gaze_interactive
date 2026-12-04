@@ -17,7 +17,7 @@ The pointer view (`GazePointerView`) is added once as an overlay above the app. 
 - **Active**: Shows a progress ring animation when the user fixates on a point of the screen.
 - **History**: Leaves a fading trail of past positions, helpful for calibration and debugging.
 
-The look of the ring and the box is a `GazePointerStyle` (size, color, border width, opacity, optional center dot). By default it is derived from the pointer settings; a host can set its own with `GazeInteractiveState.pointerStyle` (null goes back to the derived style).
+The look of the ring and the box is a `GazePointerStyle` (size, color, border width, opacity, optional center dot). It is `GazeSettings.pointerStyle`; a host can also set it in memory only with `GazeInteractiveState.pointerStyle`.
 
 ### Snap to Item
 
@@ -35,7 +35,7 @@ Hosts whose gaze is snapped by an external driver (for example an OS-level overl
 
 Since you can't "click" with your eyes, this library uses **dwell time** - looking at an element long enough triggers selection. The interaction is **snap to item**: the pointer ring morphs into a highlight box on the element under the gaze and stays on it (with a little stickiness, so tracker jitter does not make it jump). While the user keeps looking, the box contracts onto the element; when it lands, the element is activated. If they look away before that, nothing happens and the dwell starts over on the next element.
 
-The dwell time is per element group (standard, keyboard) and can be overridden per element. The look of the ring and the box is a `GazePointerStyle` (`GazeInteractiveState.pointerStyle`, by default derived from the pointer settings). Hosts whose gaze is snapped by an external driver switch the in-app snap off with `GazeInteractiveState.snapActive = false`; the pointer is then the plain passive circle again.
+The dwell time is per element group (standard, keyboard) and can be overridden per element. The look of the ring and the box is a `GazePointerStyle` (`GazeSettings.pointerStyle`, in memory `GazeInteractiveState.pointerStyle`). Hosts whose gaze is snapped by an external driver switch the in-app snap off with `GazeInteractiveState.snapActive = false`; the pointer is then the plain passive circle again.
 
 **Reselection acceleration** makes repeated selections faster. For example, when typing on the keyboard, each consecutive letter selection requires slightly less dwell time than the last. This dramatically improves typing speed for experienced users.
 
@@ -85,7 +85,7 @@ A calendar-style date picker with large, gaze-friendly touch targets.
 
 ### Gaze Pointer View
 
-The pointer visualization itself, added as an overlay to the app. It draws the snap ring and highlight box (see "Snap to Item"); size, color and opacity come from the pointer settings or from a `GazePointerStyle`, the pointer type applies while the snap is off.
+The pointer visualization itself, added as an overlay to the app. It draws the snap ring and highlight box (see "Snap to Item"); size, color and opacity come from `GazeSettings.pointerStyle`, the pointer type applies while the snap is off.
 
 ## Sound Feedback
 
@@ -117,7 +117,7 @@ GazeContext                        <- Wraps the entire app, provides gaze state
 
 The eye tracker feeds gaze coordinates into `GazeInteractiveState`. On every update, the snap engine resolves the gaze onto one of the registered selectables of the current route, holds it and runs its dwell; the pointer view draws the highlight box. Other registered elements (scrollables, `GazeView`) are found by a hit-test sweep (accounting for shape, border radius, and the configurable overlap factor); they receive `onGazeEnter` / `onGazeLeave`.
 
-All settings - dwell time duration, pointer size, colors, sound volume, scroll speed - are persisted to device storage so users keep their preferences across sessions.
+All settings - dwell time duration, pointer style, sound volume, scroll speed - are one immutable `GazeSettings` value that a `GazeSettingsStore` loads and saves (`SharedPreferencesGazeSettingsStore` keeps them on the device, `InMemoryGazeSettingsStore` for tests).
 
 ## Getting Started
 
@@ -136,7 +136,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  final state = GazeInteractiveState(sharedPreferences: prefs);
+  final state = GazeInteractiveState(settingsStore: SharedPreferencesGazeSettingsStore(prefs));
   runApp(GazeContext(state: state, child: const MyApp()));
 }
 ```
@@ -215,7 +215,7 @@ GazePointerView(
   state: GazePointerState(type: GazePointerType.passive),
 )
 
-// Optional: a custom look of the ring and the box (null = derived from the pointer settings).
+// Optional: a custom look of the ring and the box (in memory only; edit the settings to persist it).
 state.pointerStyle = const GazePointerStyle(colorArgb: 0xFF00BCD4, size: 60, borderWidth: 4, centerDot: true);
 ```
 
@@ -223,8 +223,8 @@ state.pointerStyle = const GazePointerStyle(colorArgb: 0xFF00BCD4, size: 60, bor
 
 ```dart
 // Persisted dwell time of the standard elements and of the keyboard keys, in ms.
-ref.read(state.duration.notifier).update(1500);
-ref.read(state.keyboardDuration.notifier).update(1200);
+ref.read(state.settings.notifier).edit((s) => s.copyWith(duration: 1500, keyboardDuration: 1200));
+final dwell = ref.watch(state.duration); // derived provider of one setting
 
 // Per element override.
 GazeButtonProperties(route: '/', animationDuration: 800)

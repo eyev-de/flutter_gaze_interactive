@@ -1,3 +1,9 @@
+//  Gaze Interactive
+//
+//  Created by the eyeV app dev team.
+//  Copyright © eyeV GmbH. All rights reserved.
+//
+
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -8,7 +14,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  gazeInteractiveState = GazeInteractiveState(sharedPreferences: prefs);
+  gazeInteractiveState = GazeInteractiveState(
+    settingsStore: SharedPreferencesGazeSettingsStore(prefs),
+  );
   runApp(GazeContext(state: gazeInteractiveState, child: const MyApp()));
 }
 
@@ -24,27 +32,45 @@ class MyApp extends StatelessWidget {
       title: 'Gaze Keyboard Demo',
       theme: ThemeData.dark().copyWith(
         primaryColor: Colors.blue,
-        primaryTextTheme: const TextTheme(displayLarge: TextStyle(fontSize: 30, color: Colors.white)),
+        primaryTextTheme: const TextTheme(
+          displayLarge: TextStyle(fontSize: 30, color: Colors.white),
+        ),
         inputDecorationTheme: ThemeData.dark().inputDecorationTheme.copyWith(
           filled: true,
           fillColor: Colors.black,
           contentPadding: const EdgeInsets.all(20),
-          border: const OutlineInputBorder(borderSide: BorderSide.none, borderRadius: BorderRadius.all(Radius.circular(20.0))),
+          border: const OutlineInputBorder(
+            borderSide: BorderSide.none,
+            borderRadius: BorderRadius.all(Radius.circular(20.0)),
+          ),
         ),
       ),
     );
   }
 }
 
-final debugRRectsProvider = NotifierProvider<SimpleNotifier<DebugRRects?>, DebugRRects?>(() => SimpleNotifier(null));
-final debugButtonRadiusProvider = NotifierProvider<SimpleNotifier<BorderRadius>, BorderRadius>(() => SimpleNotifier(BorderRadius.zero));
-final debugGazePointerTypeProvider = NotifierProvider<SimpleNotifier<GazePointerType>, GazePointerType>(() => SimpleNotifier(GazePointerType.passive));
+final debugRRectsProvider =
+    NotifierProvider<SimpleNotifier<DebugRRects?>, DebugRRects?>(
+      () => SimpleNotifier(null),
+    );
+final debugButtonRadiusProvider =
+    NotifierProvider<SimpleNotifier<BorderRadius>, BorderRadius>(
+      () => SimpleNotifier(BorderRadius.zero),
+    );
+final debugGazePointerTypeProvider =
+    NotifierProvider<SimpleNotifier<GazePointerType>, GazePointerType>(
+      () => SimpleNotifier(GazePointerType.passive),
+    );
 
 /// Snap-to-item is the in-app interaction (on by default); switching it off draws the plain pointer and leaves the selectables to an external driver.
-final debugSnapActiveProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(true));
+final debugSnapActiveProvider = NotifierProvider<BoolNotifier, bool>(
+  () => BoolNotifier(true),
+);
 
 /// Index of the pointer style the example sets on the engine: 0 = derived from the pointer settings, 1 = teal ring with a center dot.
-final debugPointerStyleProvider = NotifierProvider<SimpleNotifier<int>, int>(() => SimpleNotifier(0));
+final debugPointerStyleProvider = NotifierProvider<SimpleNotifier<int>, int>(
+  () => SimpleNotifier(0),
+);
 
 class DebugRRects {
   final RRect element;
@@ -97,11 +123,18 @@ class _AppState extends ConsumerState<App> {
                     const _KeyboardSizeControls(),
                     DebugExampleButton(),
                     const SizedBox(height: 20),
-                    _SearchTextField(focusNode: _focusNode, controller: _controller, undoController: _undoHistoryController),
+                    _SearchTextField(
+                      focusNode: _focusNode,
+                      controller: _controller,
+                      undoController: _undoHistoryController,
+                    ),
                     ContentRow(
                       subtitle: 'Date',
                       title: _dateTime.toString(),
-                      child: _DateButton(selected: ({required DateTime value}) => setState(() => _dateTime = value)),
+                      child: _DateButton(
+                        selected: ({required DateTime value}) =>
+                            setState(() => _dateTime = value),
+                      ),
                     ),
                     ContentRow(
                       title: 'Example Switch Button',
@@ -110,7 +143,10 @@ class _AppState extends ConsumerState<App> {
                         route: '/',
                         value: true,
                         onChanged: (_) {},
-                        properties: GazeSwitchButtonProperties(gazeInteractive: true, labelTextStyle: const TextStyle(fontSize: 10)),
+                        properties: GazeSwitchButtonProperties(
+                          gazeInteractive: true,
+                          labelTextStyle: const TextStyle(fontSize: 10),
+                        ),
                       ),
                     ),
                   ],
@@ -125,16 +161,31 @@ class _AppState extends ConsumerState<App> {
     );
   }
 
-  PredicateReturnState gazeInteractionPredicate(GazeShape element, GazeShape gazePointer, String itemRoute, String currentRoute) {
+  PredicateReturnState gazeInteractionPredicate(
+    GazeShape element,
+    GazeShape gazePointer,
+    String itemRoute,
+    String currentRoute,
+  ) {
     // Route check
     if (itemRoute != currentRoute) return PredicateReturnState.none;
     // Debug: Check overlap with gaze pointer, using inner factor for more precise detection
     final factor = GazePointerUtil.computeFactor(size: gazePointer.rect.width);
-    final innerRect = Rect.fromCircle(center: gazePointer.rect.center, radius: gazePointer.rect.width / 2 * factor);
+    final innerRect = Rect.fromCircle(
+      center: gazePointer.rect.center,
+      radius: gazePointer.rect.width / 2 * factor,
+    );
     final innerRadius = Radius.circular(gazePointer.rect.width / 2 * factor);
     // Gaze if element intersects the inner area of the gaze pointer, which represents 30%-60% of the pointer size
     if (element.overlaps(gazePointer, factor: factor)) {
-      ref.read(debugRRectsProvider.notifier).set(DebugRRects(element: element.toRRect, gaze: RRect.fromRectAndRadius(innerRect, innerRadius)));
+      ref
+          .read(debugRRectsProvider.notifier)
+          .set(
+            DebugRRects(
+              element: element.toRRect,
+              gaze: RRect.fromRectAndRadius(innerRect, innerRadius),
+            ),
+          );
       return PredicateReturnState.gaze;
     }
     return PredicateReturnState.none;
@@ -151,7 +202,10 @@ class RRectIntersect extends ConsumerWidget {
     return Positioned.fill(
       child: IgnorePointer(
         child: CustomPaint(
-          painter: RRectIntersectionPainter(element: debug.element, gaze: debug.gaze),
+          painter: RRectIntersectionPainter(
+            element: debug.element,
+            gaze: debug.gaze,
+          ),
         ),
       ),
     );
@@ -204,7 +258,11 @@ class DebugExampleButton extends ConsumerWidget {
           height: height.toDouble(),
           child: GazeButton(
             color: Colors.black,
-            properties: GazeButtonProperties(route: '/', borderRadius: borderRadius, icon: const Icon(Icons.refresh)),
+            properties: GazeButtonProperties(
+              route: '/',
+              borderRadius: borderRadius,
+              icon: const Icon(Icons.refresh),
+            ),
             onTap: () {
               final borderRadius = randomBorderRadius(maxRadius: 200);
               ref.read(debugButtonRadiusProvider.notifier).set(borderRadius);
@@ -224,9 +282,15 @@ class DebugExampleButton extends ConsumerWidget {
         final radius = r();
         return BorderRadius.all(Radius.circular(radius));
       case 2:
-        return BorderRadius.horizontal(left: Radius.circular(r()), right: Radius.circular(r()));
+        return BorderRadius.horizontal(
+          left: Radius.circular(r()),
+          right: Radius.circular(r()),
+        );
       case 3:
-        return BorderRadius.vertical(top: Radius.circular(r()), bottom: Radius.circular(r()));
+        return BorderRadius.vertical(
+          top: Radius.circular(r()),
+          bottom: Radius.circular(r()),
+        );
       case 4:
         return BorderRadius.only(
           topLeft: _rnd.nextBool() ? Radius.circular(r()) : Radius.zero,
@@ -246,7 +310,12 @@ class DebugExampleButton extends ConsumerWidget {
 }
 
 class ContentRow extends StatelessWidget {
-  const ContentRow({super.key, required this.title, this.subtitle = '', required this.child});
+  const ContentRow({
+    super.key,
+    required this.title,
+    this.subtitle = '',
+    required this.child,
+  });
 
   final String title;
   final String subtitle;
@@ -263,7 +332,12 @@ class ContentRow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(title, style: Theme.of(context).textTheme.titleMedium),
-              Text(subtitle, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Colors.grey)),
+              Text(
+                subtitle,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelSmall?.copyWith(color: Colors.grey),
+              ),
             ],
           ),
         ),
@@ -274,7 +348,11 @@ class ContentRow extends StatelessWidget {
 }
 
 class _SearchTextField extends StatelessWidget {
-  const _SearchTextField({required this.focusNode, required this.controller, required this.undoController});
+  const _SearchTextField({
+    required this.focusNode,
+    required this.controller,
+    required this.undoController,
+  });
 
   final FocusNode focusNode;
   final TextEditingController controller;
@@ -292,7 +370,10 @@ class _SearchTextField extends StatelessWidget {
         properties: GazeTextFieldProperties(
           obscureText: true,
           style: const TextStyle(fontSize: 20, color: Colors.white),
-          inputDecoration: const InputDecoration(hintText: 'Search', prefixIcon: Icon(Icons.search_sharp)),
+          inputDecoration: const InputDecoration(
+            hintText: 'Search',
+            prefixIcon: Icon(Icons.search_sharp),
+          ),
         ),
         onFocus: () {
           GazeKeyboard().show(
@@ -329,7 +410,10 @@ class _DateButton extends StatelessWidget {
       height: 80,
       child: GazeButton(
         color: Colors.pink,
-        properties: GazeButtonProperties(text: const Text('Select'), route: '/'),
+        properties: GazeButtonProperties(
+          text: const Text('Select'),
+          route: '/',
+        ),
         onTap: () async {
           await showDialog(
             context: context,
@@ -364,9 +448,14 @@ class _PointerSizeButton extends ConsumerWidget {
     const minSize = gazeInteractiveMinPointerSize; // 10
     const maxSize = gazeInteractiveMaxPointerSize; // 70
     const step = (maxSize - minSize) / (length - 1);
-    final sizes = List.generate(length, (i) => double.parse((minSize + i * step).toStringAsFixed(1)).toDouble());
+    final sizes = List.generate(
+      length,
+      (i) => double.parse((minSize + i * step).toStringAsFixed(1)).toDouble(),
+    );
     final labels = ['XS', 'S', 'M', 'L', 'XL'];
-    final size = ref.watch(gazeInteractiveState.pointerSize);
+    final size = ref.watch(
+      gazeInteractiveState.pointerStyleSetting.select((style) => style.size),
+    );
     const buttonSize = 55.0;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -375,20 +464,37 @@ class _PointerSizeButton extends ConsumerWidget {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           child: GazeButton(
-            onTap: () => ref.read(gazeInteractiveState.pointerSize.notifier).update(s),
-            properties: GazeButtonProperties(route: route, borderRadius: BorderRadius.circular(buttonSize), gazeInteractive: s != size),
+            onTap: () => ref
+                .read(gazeInteractiveState.settings.notifier)
+                .edit(
+                  (current) => current.copyWith(
+                    pointerStyle: current.pointerStyle.copyWith(size: s),
+                  ),
+                ),
+            properties: GazeButtonProperties(
+              route: route,
+              borderRadius: BorderRadius.circular(buttonSize),
+              gazeInteractive: s != size,
+            ),
             child: Container(
               width: buttonSize,
               height: buttonSize,
               decoration: BoxDecoration(
-                color: s == size ? Colors.amber : Colors.amber.withValues(alpha: 0.7),
+                color: s == size
+                    ? Colors.amber
+                    : Colors.amber.withValues(alpha: 0.7),
                 borderRadius: BorderRadius.circular(buttonSize),
-                border: s == size ? Border.all(color: Colors.white, width: 3) : null,
+                border: s == size
+                    ? Border.all(color: Colors.white, width: 3)
+                    : null,
               ),
               child: Center(
                 child: Text(
                   labels[index],
-                  style: TextStyle(color: Colors.black, fontWeight: s == size ? FontWeight.bold : FontWeight.normal),
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: s == size ? FontWeight.bold : FontWeight.normal,
+                  ),
                 ),
               ),
             ),
@@ -421,7 +527,9 @@ class _KeyboardSizeControls extends ConsumerWidget {
         Text('Keyboard sizing', style: Theme.of(context).textTheme.titleLarge),
         Text(
           'Each control defaults to Auto (sized per key). Drag a slider to fix a size, or tap its Auto to reset.',
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Colors.grey),
+          style: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(color: Colors.grey),
         ),
         const SizedBox(height: 8),
         _KeyboardSizeSlider(
@@ -429,36 +537,76 @@ class _KeyboardSizeControls extends ConsumerWidget {
           value: ref.watch(state.keyboardFontSize),
           min: gazeInteractiveMinKeyboardFontSize,
           max: gazeInteractiveMaxKeyboardFontSize,
-          autoPreviewValue: GazeKeyboardKeySizing.optimalFontSize(const BoxConstraints(maxWidth: 64, maxHeight: 64)),
-          onChanged: (value) => ref.read(state.keyboardFontSize.notifier).update(value),
-          onAuto: () => ref.read(state.keyboardFontSize.notifier).update(gazeInteractiveKeyboardSizeAuto),
+          autoPreviewValue: GazeKeyboardKeySizing.optimalFontSize(
+            const BoxConstraints(maxWidth: 64, maxHeight: 64),
+          ),
+          onChanged: (value) => ref
+              .read(state.settings.notifier)
+              .edit((s) => s.copyWith(keyboardFontSize: value)),
+          onAuto: () => ref
+              .read(state.settings.notifier)
+              .edit(
+                (s) => s.copyWith(
+                  keyboardFontSize: gazeInteractiveKeyboardSizeAuto,
+                ),
+              ),
         ),
         _KeyboardSizeSlider(
           title: 'Key icon',
           value: ref.watch(state.keyboardIconSize),
           min: gazeInteractiveMinKeyboardIconSize,
           max: gazeInteractiveMaxKeyboardIconSize,
-          autoPreviewValue: GazeKeyboardKeySizing.optimalIconSize(const BoxConstraints(maxWidth: 64, maxHeight: 64)),
-          onChanged: (value) => ref.read(state.keyboardIconSize.notifier).update(value),
-          onAuto: () => ref.read(state.keyboardIconSize.notifier).update(gazeInteractiveKeyboardSizeAuto),
+          autoPreviewValue: GazeKeyboardKeySizing.optimalIconSize(
+            const BoxConstraints(maxWidth: 64, maxHeight: 64),
+          ),
+          onChanged: (value) => ref
+              .read(state.settings.notifier)
+              .edit((s) => s.copyWith(keyboardIconSize: value)),
+          onAuto: () => ref
+              .read(state.settings.notifier)
+              .edit(
+                (s) => s.copyWith(
+                  keyboardIconSize: gazeInteractiveKeyboardSizeAuto,
+                ),
+              ),
         ),
         _KeyboardSizeSlider(
           title: 'Utility font',
           value: ref.watch(state.keyboardUtilityFontSize),
           min: gazeInteractiveMinKeyboardUtilityFontSize,
           max: gazeInteractiveMaxKeyboardUtilityFontSize,
-          autoPreviewValue: GazeKeyboardKeySizing.optimalUtilityFontSize(const BoxConstraints(maxWidth: 90, maxHeight: 64)),
-          onChanged: (value) => ref.read(state.keyboardUtilityFontSize.notifier).update(value),
-          onAuto: () => ref.read(state.keyboardUtilityFontSize.notifier).update(gazeInteractiveKeyboardSizeAuto),
+          autoPreviewValue: GazeKeyboardKeySizing.optimalUtilityFontSize(
+            const BoxConstraints(maxWidth: 90, maxHeight: 64),
+          ),
+          onChanged: (value) => ref
+              .read(state.settings.notifier)
+              .edit((s) => s.copyWith(keyboardUtilityFontSize: value)),
+          onAuto: () => ref
+              .read(state.settings.notifier)
+              .edit(
+                (s) => s.copyWith(
+                  keyboardUtilityFontSize: gazeInteractiveKeyboardSizeAuto,
+                ),
+              ),
         ),
         _KeyboardSizeSlider(
           title: 'Utility icon',
           value: ref.watch(state.keyboardUtilityIconSize),
           min: gazeInteractiveMinKeyboardUtilityIconSize,
           max: gazeInteractiveMaxKeyboardUtilityIconSize,
-          autoPreviewValue: GazeKeyboardKeySizing.optimalUtilityIconSize(const BoxConstraints(maxWidth: 90, maxHeight: 64)),
-          onChanged: (value) => ref.read(state.keyboardUtilityIconSize.notifier).update(value),
-          onAuto: () => ref.read(state.keyboardUtilityIconSize.notifier).update(gazeInteractiveKeyboardSizeAuto),
+          autoPreviewValue: GazeKeyboardKeySizing.optimalUtilityIconSize(
+            const BoxConstraints(maxWidth: 90, maxHeight: 64),
+          ),
+          onChanged: (value) => ref
+              .read(state.settings.notifier)
+              .edit((s) => s.copyWith(keyboardUtilityIconSize: value)),
+          onAuto: () => ref
+              .read(state.settings.notifier)
+              .edit(
+                (s) => s.copyWith(
+                  keyboardUtilityIconSize: gazeInteractiveKeyboardSizeAuto,
+                ),
+              ),
         ),
         const SizedBox(height: 12),
         const _KeyboardSizePreview(),
@@ -561,7 +709,9 @@ class _KeyboardSizeSlider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isAuto = value <= gazeInteractiveKeyboardSizeAuto;
-    final sliderValue = (isAuto ? autoPreviewValue : value).clamp(min, max).toDouble();
+    final sliderValue = (isAuto ? autoPreviewValue : value)
+        .clamp(min, max)
+        .toDouble();
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Column(
@@ -569,8 +719,16 @@ class _KeyboardSizeSlider extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(isAuto ? '$title - Auto' : '$title - ${value.round()}', style: Theme.of(context).textTheme.titleMedium)),
-              TextButton(onPressed: isAuto ? null : onAuto, child: const Text('Auto')),
+              Expanded(
+                child: Text(
+                  isAuto ? '$title - Auto' : '$title - ${value.round()}',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              TextButton(
+                onPressed: isAuto ? null : onAuto,
+                child: const Text('Auto'),
+              ),
             ],
           ),
           Slider(
@@ -604,19 +762,35 @@ class _KeyboardSizePreview extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Preview', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Colors.grey)),
+        Text(
+          'Preview',
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(color: Colors.grey),
+        ),
         const SizedBox(height: 8),
         Row(
           children: [
             _PreviewKey(
               builder: (c) => Text(
                 'A',
-                style: TextStyle(color: Colors.black, fontSize: keyFont > 0 ? keyFont : GazeKeyboardKeySizing.optimalFontSize(c)),
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: keyFont > 0
+                      ? keyFont
+                      : GazeKeyboardKeySizing.optimalFontSize(c),
+                ),
               ),
             ),
             const SizedBox(width: 12),
             _PreviewKey(
-              builder: (c) => Icon(Icons.backspace_outlined, color: Colors.black, size: keyIcon > 0 ? keyIcon : GazeKeyboardKeySizing.optimalIconSize(c)),
+              builder: (c) => Icon(
+                Icons.backspace_outlined,
+                color: Colors.black,
+                size: keyIcon > 0
+                    ? keyIcon
+                    : GazeKeyboardKeySizing.optimalIconSize(c),
+              ),
             ),
             const SizedBox(width: 24),
             _PreviewUtilityButton(fontSize: utilFont, iconSize: utilIcon),
@@ -640,11 +814,18 @@ class _PreviewUtilityButton extends StatelessWidget {
     return Container(
       width: 90,
       height: 72,
-      decoration: BoxDecoration(color: tealColor, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(
+        color: tealColor,
+        borderRadius: BorderRadius.circular(20),
+      ),
       child: LayoutBuilder(
         builder: (context, c) {
-          final resolvedIcon = iconSize > 0 ? iconSize : GazeKeyboardKeySizing.optimalUtilityIconSize(c);
-          final resolvedFont = fontSize > 0 ? fontSize : GazeKeyboardKeySizing.optimalUtilityFontSize(c);
+          final resolvedIcon = iconSize > 0
+              ? iconSize
+              : GazeKeyboardKeySizing.optimalUtilityIconSize(c);
+          final resolvedFont = fontSize > 0
+              ? fontSize
+              : GazeKeyboardKeySizing.optimalUtilityFontSize(c);
           return Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -655,7 +836,10 @@ class _PreviewUtilityButton extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     'Copy',
-                    style: TextStyle(color: Colors.black, fontSize: resolvedFont),
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontSize: resolvedFont,
+                    ),
                   ),
                 ),
               ),
@@ -679,8 +863,13 @@ class _PreviewKey extends StatelessWidget {
     return Container(
       width: 72,
       height: 72,
-      decoration: BoxDecoration(color: Colors.amber, borderRadius: BorderRadius.circular(8)),
-      child: LayoutBuilder(builder: (context, constraints) => Center(child: builder(constraints))),
+      decoration: BoxDecoration(
+        color: Colors.amber,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) => Center(child: builder(constraints)),
+      ),
     );
   }
 }
@@ -701,17 +890,23 @@ class _PointerTypeButton extends ConsumerWidget {
           GazeToggleButton(
             active: type == GazePointerType.passive,
             label: const Text('Passive', style: TextStyle(color: Colors.white)),
-            onTap: () => ref.read(debugGazePointerTypeProvider.notifier).set(GazePointerType.passive),
+            onTap: () => ref
+                .read(debugGazePointerTypeProvider.notifier)
+                .set(GazePointerType.passive),
           ),
           GazeToggleButton(
             active: type == GazePointerType.active,
             label: const Text('Active', style: TextStyle(color: Colors.white)),
-            onTap: () => ref.read(debugGazePointerTypeProvider.notifier).set(GazePointerType.active),
+            onTap: () => ref
+                .read(debugGazePointerTypeProvider.notifier)
+                .set(GazePointerType.active),
           ),
           GazeToggleButton(
             active: type == GazePointerType.history,
             label: const Text('History', style: TextStyle(color: Colors.white)),
-            onTap: () => ref.read(debugGazePointerTypeProvider.notifier).set(GazePointerType.history),
+            onTap: () => ref
+                .read(debugGazePointerTypeProvider.notifier)
+                .set(GazePointerType.history),
           ),
         ],
       ),
@@ -762,7 +957,8 @@ class _SnapControls extends ConsumerWidget {
                 active: styleIndex == 0,
                 label: const Text('Default style'),
                 onTap: () {
-                  gazeInteractiveState.pointerStyle = null;
+                  gazeInteractiveState.pointerStyle =
+                      GazeSettings.defaultPointerStyle;
                   ref.read(debugPointerStyleProvider.notifier).set(0);
                 },
               ),
@@ -770,7 +966,12 @@ class _SnapControls extends ConsumerWidget {
                 active: styleIndex == 1,
                 label: const Text('Teal ring with dot'),
                 onTap: () {
-                  gazeInteractiveState.pointerStyle = const GazePointerStyle(colorArgb: 0xFF00BCD4, size: 60, borderWidth: 4, centerDot: true);
+                  gazeInteractiveState.pointerStyle = const GazePointerStyle(
+                    colorArgb: 0xFF00BCD4,
+                    size: 60,
+                    borderWidth: 4,
+                    centerDot: true,
+                  );
                   ref.read(debugPointerStyleProvider.notifier).set(1);
                 },
               ),
@@ -798,13 +999,23 @@ class _DwellControls extends ConsumerWidget {
           Text('Dwell time', style: Theme.of(context).textTheme.titleLarge),
           Text(
             'How long the highlight box needs to land on an element. The keyboard keys have their own dwell time.',
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Colors.grey),
+            style: Theme.of(
+              context,
+            ).textTheme.labelSmall?.copyWith(color: Colors.grey),
           ),
-          _DwellSlider(title: 'Buttons', value: ref.watch(state.duration), onChanged: (value) => ref.read(state.duration.notifier).update(value)),
+          _DwellSlider(
+            title: 'Buttons',
+            value: ref.watch(state.duration),
+            onChanged: (value) => ref
+                .read(state.settings.notifier)
+                .edit((s) => s.copyWith(duration: value)),
+          ),
           _DwellSlider(
             title: 'Keyboard',
             value: ref.watch(state.keyboardDuration),
-            onChanged: (value) => ref.read(state.keyboardDuration.notifier).update(value),
+            onChanged: (value) => ref
+                .read(state.settings.notifier)
+                .edit((s) => s.copyWith(keyboardDuration: value)),
           ),
         ],
       ),
@@ -813,7 +1024,11 @@ class _DwellControls extends ConsumerWidget {
 }
 
 class _DwellSlider extends StatelessWidget {
-  const _DwellSlider({required this.title, required this.value, required this.onChanged});
+  const _DwellSlider({
+    required this.title,
+    required this.value,
+    required this.onChanged,
+  });
 
   final String title;
   final int value;
@@ -824,12 +1039,18 @@ class _DwellSlider extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('$title: $value ms', style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          '$title: $value ms',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         Slider(
-          value: value.clamp(gazeInteractiveMinDuration, gazeInteractiveMaxDuration).toDouble(),
+          value: value
+              .clamp(gazeInteractiveMinDuration, gazeInteractiveMaxDuration)
+              .toDouble(),
           min: gazeInteractiveMinDuration.toDouble(),
           max: gazeInteractiveMaxDuration.toDouble(),
-          divisions: (gazeInteractiveMaxDuration - gazeInteractiveMinDuration) ~/ 100,
+          divisions:
+              (gazeInteractiveMaxDuration - gazeInteractiveMinDuration) ~/ 100,
           label: '$value ms',
           onChanged: (v) => onChanged(v.round()),
         ),

@@ -1,3 +1,9 @@
+//  Gaze Interactive
+//
+//  Created by the eyeV app dev team.
+//  Copyright © eyeV GmbH. All rights reserved.
+//
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -248,7 +254,7 @@ void main() {
       final scrollController = ScrollController();
       addTearDown(scrollController.dispose);
       SharedPreferences.setMockInitialValues({});
-      final gazeState = GazeInteractiveState(sharedPreferences: await SharedPreferences.getInstance());
+      final gazeState = GazeInteractiveState(settingsStore: SharedPreferencesGazeSettingsStore(await SharedPreferences.getInstance()));
       await tester.pumpWidget(
         ProviderScope(
           overrides: [gazeInteractiveProvider.overrideWithValue(gazeState)],

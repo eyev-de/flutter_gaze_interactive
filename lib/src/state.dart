@@ -15,12 +15,10 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../api.dart';
 import 'core/extensions.dart';
-import 'core/local_store_notifiers.dart';
 import 'core/sound_player.util.dart';
 import 'snap/gaze_in_app_snap.dart';
 
@@ -29,8 +27,11 @@ part 'state.g.dart';
 final gazeInteractiveProvider = Provider<GazeInteractiveState>((ref) => throw UnimplementedError());
 
 class GazeInteractiveState {
-  GazeInteractiveState({required this.sharedPreferences, this.logger, this.persistSettings = true}) {
+  /// Creates the state; the settings are loaded from [settingsStore] right away and changes are saved to it.
+  GazeInteractiveState({required this.settingsStore, this.logger}) : _settingsController = GazeSettingsController(settingsStore) {
     AudioCache.instance.prefix = '';
+    _pointerStyle = ValueNotifier(_settingsController.value.pointerStyle);
+    _settingsController.addListener(() => _pointerStyle.value = _settingsController.value.pointerStyle);
   }
 
   WidgetRef Function()? _refGetter;
@@ -53,11 +54,26 @@ class GazeInteractiveState {
   }
 
   final Logger? logger;
-  final SharedPreferences sharedPreferences;
 
-  /// When false, no persisted setting of this state ever writes [sharedPreferences]: updating a setting only changes its in-memory value.
-  /// For secondary engines (e.g. an overlay) that read the settings owned by the main engine.
-  final bool persistSettings;
+  /// Where the [settings] are loaded from and saved to.
+  final GazeSettingsStore settingsStore;
+
+  final GazeSettingsController _settingsController;
+
+  /// The current settings; usable before the first frame.
+  GazeSettings get currentSettings => _settingsController.value;
+
+  /// Notifies when the settings change.
+  ValueListenable<GazeSettings> get settingsListenable => _settingsController;
+
+  /// Replaces the settings. With [persist] false only the in-memory value changes (see [GazeSettingsController.update]).
+  Future<void> updateSettings(GazeSettings settings, {bool persist = true}) => _settingsController.update(settings, persist: persist);
+
+  /// Applies [change] to the current settings (see [updateSettings]).
+  Future<void> editSettings(GazeSettings Function(GazeSettings current) change, {bool persist = true}) => _settingsController.edit(change, persist: persist);
+
+  /// All settings as one watchable value; the per-setting providers below select from it. Change it with `notifier.update` / `notifier.edit`.
+  late final settings = NotifierProvider<GazeSettingsNotifier, GazeSettings>(() => GazeSettingsNotifier(_settingsController));
 
   PredicateReturnState Function(GazeShape element, GazeShape gazePointer, String itemRoute, String currentRoute)? predicate;
 
@@ -105,16 +121,16 @@ class GazeInteractiveState {
   /// Reselectable elements (keyboard keys) repeat regardless. Runtime flag, NOT persisted, default false.
   bool snapRepeat = false;
 
-  final ValueNotifier<GazePointerStyle?> _pointerStyle = ValueNotifier(null);
+  late final ValueNotifier<GazePointerStyle> _pointerStyle;
 
-  /// Notifies when the host-set pointer style changes; null = derived from the pointer settings.
-  ValueListenable<GazePointerStyle?> get pointerStyleListenable => _pointerStyle;
+  /// Notifies when the pointer style of the settings changes.
+  ValueListenable<GazePointerStyle> get pointerStyleListenable => _pointerStyle;
 
-  /// Look of the snap pointer (ring and highlight box). Defaults to a style derived from the library pointer settings (passive pointer color, pointer
-  /// size and pointer opacity). Set it to override; set it to null to go back to the derived one. Runtime only, NOT persisted.
-  GazePointerStyle get pointerStyle => _pointerStyle.value ?? derivedPointerStyle();
+  /// Look of the snap pointer (ring and highlight box): `currentSettings.pointerStyle`. Setting it changes the style in memory only (never
+  /// saved); change `settings` with persistence to save it.
+  GazePointerStyle get pointerStyle => _settingsController.value.pointerStyle;
 
-  set pointerStyle(GazePointerStyle? style) => _pointerStyle.value = style;
+  set pointerStyle(GazePointerStyle style) => unawaited(_settingsController.edit((current) => current.copyWith(pointerStyle: style), persist: false));
 
   /// Debug builds only: log (rate limited) why elements under the gaze were rejected as snap targets and which pointer view draws the highlight.
   static bool get debugLogSnap => GazeInAppSnap.debugLogRejections;
@@ -131,10 +147,6 @@ class GazeInteractiveState {
   GazePointerStyle? get freeRingStyle => _freeRingStyle.value;
 
   set freeRingStyle(GazePointerStyle? style) => _freeRingStyle.value = style;
-
-  /// The style derived from the pointer settings of this engine (what [pointerStyle] is while the host did not set one).
-  GazePointerStyle derivedPointerStyle() =>
-      GazePointerStyle(colorArgb: ref.read(pointerColorPassive).color.toARGB32(), size: ref.read(pointerSize), opacity: ref.read(pointerOpacity));
 
   /// What the pointer view draws of the snap: target rect, raw gaze (both global), dwell progress and fire counter.
   ValueListenable<GazeSnapViewState> get snapView => _snap.view;
@@ -280,9 +292,14 @@ class GazeInteractiveState {
       if (SchedulerBinding.instance.transientCallbackCount > 0) {
         state._animationsRunning = true;
       } else if (state._animationsRunning) {
-        state
-          .._animationsRunning = false
-          ..refreshBounds();
+        state._animationsRunning = false;
+        try {
+          state.refreshBounds();
+          // ignore: avoid_catching_errors, the bound ref's widget can be gone without ever being unbound (StateError of the ref)
+        } on StateError {
+          // Nothing to measure: drop the stale binding.
+          state._refGetter = null;
+        }
       }
     });
   }
@@ -345,56 +362,39 @@ class GazeInteractiveState {
 
   List<GazeElementData> get currentGazeViews => _currentGazeViews;
 
-  late final duration = NotifierProvider<GazeInteractiveDurationLocalNotifier, int>(
-    () => GazeInteractiveDurationLocalNotifier(sharedPreferences, persist: persistSettings),
-  );
+  late final duration = _select((s) => s.duration);
 
-  /// Dwell time of the keyboard group ([GazeDwellGroup.keyboard]) in ms. Initialised from [duration]'s stored value when it was never stored.
-  late final keyboardDuration = NotifierProvider<GazeInteractiveKeyboardDurationLocalNotifier, int>(
-    () => GazeInteractiveKeyboardDurationLocalNotifier(sharedPreferences, persist: persistSettings),
-  );
+  /// Dwell time of the keyboard group ([GazeDwellGroup.keyboard]) in ms.
+  late final keyboardDuration = _select((s) => s.keyboardDuration);
 
   /// Resolved dwell time in ms: [overrideMs] if set, else the group's setting ([keyboardDuration] or [duration]).
-  int dwellForGroup(GazeDwellGroup group, {int? overrideMs}) => overrideMs ?? ref.read(group == GazeDwellGroup.keyboard ? keyboardDuration : duration);
+  int dwellForGroup(GazeDwellGroup group, {int? overrideMs}) {
+    final current = _settingsController.value;
+    return overrideMs ?? (group == GazeDwellGroup.keyboard ? current.keyboardDuration : current.duration);
+  }
 
   /// Resolved dwell time in ms of [element]: its own override, else its group's setting.
   int dwellFor(GazeElementData element) => dwellForGroup(element.dwellGroup, overrideMs: element.dwellMs);
 
-  late final recoverTime = NotifierProvider<GazeInteractiveRecoverTimeLocalNotifier, int>(
-    () => GazeInteractiveRecoverTimeLocalNotifier(sharedPreferences, persist: persistSettings),
-  );
+  late final recoverTime = _select((s) => s.recoverTime);
 
-  late final clickSoundVolume = NotifierProvider<GazeInteractiveClickSoundVolumeLocalNotifier, int>(
-    () => GazeInteractiveClickSoundVolumeLocalNotifier(sharedPreferences, persist: persistSettings),
-  );
+  late final clickSoundVolume = _select((s) => s.clickSoundVolume);
 
-  late final clickSoundType = NotifierProvider<GazeInteractiveClickSoundTypeLocalNotifier, String>(
-    () => GazeInteractiveClickSoundTypeLocalNotifier(sharedPreferences, persist: persistSettings),
-  );
+  late final clickSoundType = _select((s) => s.clickSoundType);
 
-  late final reselectionAcceleration = NotifierProvider<GazeInteractiveReselectionAccelerationNotifier, double>(
-    () => GazeInteractiveReselectionAccelerationNotifier(sharedPreferences, persist: persistSettings),
-  );
+  late final reselectionAcceleration = _select((s) => s.reselectionAcceleration);
 
   // font size of the characters displayed on the keyboard keys
-  late final keyboardFontSize = NotifierProvider<GazeInteractiveKeyboardFontSizeLocalNotifier, double>(
-    () => GazeInteractiveKeyboardFontSizeLocalNotifier(sharedPreferences, persist: persistSettings),
-  );
+  late final keyboardFontSize = _select((s) => s.keyboardFontSize);
 
   // size of the icons displayed on the keyboard keys (shift, backspace, ...)
-  late final keyboardIconSize = NotifierProvider<GazeInteractiveKeyboardIconSizeLocalNotifier, double>(
-    () => GazeInteractiveKeyboardIconSizeLocalNotifier(sharedPreferences, persist: persistSettings),
-  );
+  late final keyboardIconSize = _select((s) => s.keyboardIconSize);
 
   // font size of the labels displayed on the keyboard utility buttons (copy, paste, ...)
-  late final keyboardUtilityFontSize = NotifierProvider<GazeInteractiveKeyboardUtilityFontSizeLocalNotifier, double>(
-    () => GazeInteractiveKeyboardUtilityFontSizeLocalNotifier(sharedPreferences, persist: persistSettings),
-  );
+  late final keyboardUtilityFontSize = _select((s) => s.keyboardUtilityFontSize);
 
   // size of the icons displayed on the keyboard utility buttons (copy, paste, ...)
-  late final keyboardUtilityIconSize = NotifierProvider<GazeInteractiveKeyboardUtilityIconSizeLocalNotifier, double>(
-    () => GazeInteractiveKeyboardUtilityIconSizeLocalNotifier(sharedPreferences, persist: persistSettings),
-  );
+  late final keyboardUtilityIconSize = _select((s) => s.keyboardUtilityIconSize);
 
   // Computed (runtime, NOT persisted) keyboard sizes: the size actually used to render the keys / utility buttons.
   // When the matching size variable above is "auto" (<= 0) the keyboard resolves an optimal size per box (see GazeKeyboardKeySizing)
@@ -409,35 +409,15 @@ class GazeInteractiveState {
     () => SimpleNotifier(gazeInteractiveDefaultKeyboardUtilityIconSize),
   );
 
-  late final scrollFactor = NotifierProvider<GazeInteractiveScrollFactorLocalNotifier, double>(
-    () => GazeInteractiveScrollFactorLocalNotifier(sharedPreferences, persist: persistSettings),
-  );
+  late final scrollFactor = _select((s) => s.scrollFactor);
 
-  /// Pointer Settings
+  late final fixationRadius = _select((s) => s.fixationRadius);
 
-  // GazePointerType: passive (static circle)
-  late final pointerColorPassive = NotifierProvider<GazeInteractivePointerColorPassiveLocalNotifier, String>(
-    () => GazeInteractivePointerColorPassiveLocalNotifier(sharedPreferences, persist: persistSettings),
-  );
+  /// The pointer style setting (see [pointerStyle]).
+  late final pointerStyleSetting = _select((s) => s.pointerStyle);
 
-  // GazePointerType: active (static circle)
-  late final pointerColorActive = NotifierProvider<GazeInteractivePointerColorActiveLocalNotifier, String>(
-    () => GazeInteractivePointerColorActiveLocalNotifier(sharedPreferences, persist: persistSettings),
-  );
-
-  // applied opacity of the circle in specified color
-  late final pointerOpacity = NotifierProvider<GazeInteractivePointerOpacityLocalNotifier, double>(
-    () => GazeInteractivePointerOpacityLocalNotifier(sharedPreferences, persist: persistSettings),
-  );
-
-  // size of gaze pointer circle (default: 50)
-  late final pointerSize = NotifierProvider<GazeInteractivePointerSizeLocalNotifier, double>(
-    () => GazeInteractivePointerSizeLocalNotifier(sharedPreferences, persist: persistSettings),
-  );
-
-  late final fixationRadius = NotifierProvider<GazeInteractiveFixationRadiusLocalNotifier, double>(
-    () => GazeInteractiveFixationRadiusLocalNotifier(sharedPreferences, persist: persistSettings),
-  );
+  /// A provider of one field of [settings].
+  Provider<T> _select<T>(T Function(GazeSettings settings) field) => Provider<T>((ref) => ref.watch(settings.select(field)));
 
   void register(GazeElementData data) {
     logger?.i('GazeInteractiveLib: Register GazeInteractive: ${data.type}:');
@@ -982,8 +962,9 @@ class KeyboardSpeechToTextLocale extends _$KeyboardSpeechToTextLocale {
 /// [read] is `ref.read` of a `WidgetRef`, `Ref` or `ProviderContainer` (all share the same shape).
 Future<void> maybePlayButtonClickSound(T Function<T>(ProviderListenable<T> provider) read, {bool defaultVolume = false}) async {
   final gaze = read(gazeInteractiveProvider);
-  final volume = SoundVolume.getByNumber(read(gaze.clickSoundVolume));
-  final type = SoundType.getByName(read(gaze.clickSoundType));
+  final settings = gaze.currentSettings;
+  final volume = SoundVolume.getByNumber(settings.clickSoundVolume);
+  final type = SoundType.getByName(settings.clickSoundType);
   await SoundPlayerUtil.playClickSound(defaultVolume ? SoundVolume.getDefault() : volume, type);
 }
 

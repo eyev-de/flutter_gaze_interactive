@@ -1,3 +1,9 @@
+//  Gaze Interactive
+//
+//  Created by the eyeV app dev team.
+//  Copyright © eyeV GmbH. All rights reserved.
+//
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Future<Widget> _app({required Axis axis, required int active, double? width}) async {
   SharedPreferences.setMockInitialValues({});
-  final state = GazeInteractiveState(sharedPreferences: await SharedPreferences.getInstance());
+  final state = GazeInteractiveState(settingsStore: SharedPreferencesGazeSettingsStore(await SharedPreferences.getInstance()));
   final widget = GazeToggleButtons(
     route: 'test',
     axis: axis,

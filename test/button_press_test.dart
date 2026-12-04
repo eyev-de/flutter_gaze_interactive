@@ -1,3 +1,9 @@
+//  Gaze Interactive
+//
+//  Created by the eyeV app dev team.
+//  Copyright © eyeV GmbH. All rights reserved.
+//
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Future<Widget> _app({required bool onDown, required VoidCallback onTap, GazeButtonTapTypes tapType = GazeButtonTapTypes.single, bool enabled = true}) async {
   SharedPreferences.setMockInitialValues({});
-  final state = GazeInteractiveState(sharedPreferences: await SharedPreferences.getInstance());
+  final state = GazeInteractiveState(settingsStore: SharedPreferencesGazeSettingsStore(await SharedPreferences.getInstance()));
   return ProviderScope(
     overrides: [gazeInteractiveProvider.overrideWithValue(state)],
     child: MaterialApp(

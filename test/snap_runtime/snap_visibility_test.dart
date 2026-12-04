@@ -1,7 +1,8 @@
 //  Gaze Interactive
 //
 //  Created by the eyeV app dev team.
-//  Copyright eyeV GmbH. All rights reserved.
+//  Copyright © eyeV GmbH. All rights reserved.
+//
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +37,7 @@ class _Run {
 
 Future<_Run> _mount(WidgetTester tester, Widget home) async {
   SharedPreferences.setMockInitialValues({});
-  final state = GazeInteractiveState(sharedPreferences: await SharedPreferences.getInstance());
+  final state = GazeInteractiveState(settingsStore: SharedPreferencesGazeSettingsStore(await SharedPreferences.getInstance()));
   final run = _Run(tester, state);
   state.diagnosticNowMs = () => run.now;
   await tester.pumpWidget(

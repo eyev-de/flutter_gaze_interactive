@@ -25,8 +25,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `GazeSnapResolver`, `RectSnapResolver`, `GazeSnapCandidate`, `GazeSnapFire`, the geometry / re-arm helpers, the visuals `GazePointerRing`,
   `GazePointerCenterDot`, `SnapMorph`, `SnapHighlightBox`, `GazeSnapHighlight` and `GazePointerStyle`.
 - `GazeInteractiveState.snapActive` (runtime flag, default true; false for engines whose gaze is snapped by an external driver: no engine, no highlight,
-  no gaze activation, the plain passive pointer), `pointerStyle` (host-set `GazePointerStyle`, null = derived from the pointer settings), `snapRepeat`,
-  `snapView` (`GazeSnapViewState`: target rect, raw gaze, progress, fire tick), `snapActiveListenable`, `pointerStyleListenable`, `derivedPointerStyle()`
+  no gaze activation, the plain passive pointer), `pointerStyle` (the pointer style of the settings; setting it changes it in memory only), `snapRepeat`,
+  `snapView` (`GazeSnapViewState`: target rect, raw gaze, progress, fire tick), `snapActiveListenable`, `pointerStyleListenable`
   and `resetSnap()`.
 - `GazeElementData.reselectable` / `GazeSelectableData(reselectable:)`: keyboard-key style repeat of the snap engine.
 - Per-element dwell time: `GazeElementData.dwellMs` (override, `null` = none) and `GazeElementData.dwellGroup`; `GazeTarget` registers
@@ -36,7 +36,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Persisted keyboard dwell setting `GazeInteractiveState.keyboardDuration` (key `gazeInteractiveKeyboardDuration`). When it was never stored it starts
   with the stored default dwell (`gazeInteractiveDuration`), so existing users keep their timing.
 - `GazeInteractiveState.dwellForGroup` / `dwellFor`: resolve the dwell time (element override, then keyboard dwell for the keyboard group, then default dwell).
-- `GazeInteractiveState(persistSettings: false)` for read-only settings (secondary overlay engines): no setting ever writes `SharedPreferences`.
+- Settings layer `lib/src/settings/`: the immutable value object `GazeSettings` (every setting as a typed field with its default, `copyWith`, `==`), the interface `GazeSettingsStore` (`load()` / `save()`), `SharedPreferencesGazeSettingsStore(prefs, {readOnly})` (reads and writes exactly the preference keys used so far, keeps the keyboard dwell migration, never rewrites a stored value on load, saves only changed keys, `readOnly` never writes: for secondary overlay engines) and `InMemoryGazeSettingsStore` (tests, examples). `GazeSettingsController` (holds the value, saves through the store, `persist: false` for in-memory changes) and `GazeSettingsNotifier` are exported as well.
+- `GazeInteractiveState.settings` (`NotifierProvider<GazeSettingsNotifier, GazeSettings>`, change it with `notifier.update` / `notifier.edit`), `currentSettings`, `settingsListenable`, `updateSettings` / `editSettings` (usable before the first frame) and `pointerStyleSetting`.
+- `GazeSettings.pointerStyle` (a `GazePointerStyle`): the source of the snap pointer look. It maps onto the preference keys `gazeInteractiveGazePointerColorPassive` / `...Size` / `...Opacity`; border width and center dot are not persisted.
 
 ### Changed
 
@@ -51,8 +53,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - BREAKING: `GazeSelectionAnimation` and `GazeSelectionAnimationProperties` are renamed to `GazeTarget` and `GazeTargetProperties` (file
   `lib/src/widgets/target/gaze_target.dart`, no deprecated aliases): the widget only registers its child as a snap target and paints the static
   background now. `GazeTarget` is exported from `api.dart` as before.
-- `LocalStoreNotifier` no longer rewrites an existing preference on build; a value is written back only when its key is absent (defaults and migrated
-  values are stored once).
+- BREAKING: `GazeInteractiveState({required GazeSettingsStore settingsStore, Logger? logger})` replaces `sharedPreferences` and `persistSettings`; no code outside `SharedPreferencesGazeSettingsStore` touches `SharedPreferences`. Migrate with `SharedPreferencesGazeSettingsStore(prefs)` (`readOnly: true` instead of `persistSettings: false`). Defaults are no longer written to the preferences on first read; only the migrated keyboard dwell is stored once.
+- BREAKING: the per-setting providers (`duration`, `keyboardDuration`, `recoverTime`, `scrollFactor`, `fixationRadius`, `clickSoundVolume`, `clickSoundType`, `reselectionAcceleration`, `keyboardFontSize`, `keyboardIconSize`, `keyboardUtilityFontSize`, `keyboardUtilityIconSize`) are read-only `Provider`s that select from `settings`; there is no `.notifier.update` any more, use `ref.read(state.settings.notifier).edit((s) => s.copyWith(duration: 1500))`.
+- BREAKING: the pointer settings `pointerColorPassive`, `pointerSize` and `pointerOpacity` (providers and notifiers) are replaced by `GazeSettings.pointerStyle` (provider `pointerStyleSetting`). The pointer view, `pointerColorProvider`, `pointerSizeProvider` and `pointerOpacityProvider` read it; the active and history pointer types now use the style color as well.
+- BREAKING: `GazeInteractiveState.pointerStyle` and `pointerStyleListenable` are no longer nullable (the style of the settings, never "derived").
+- The click sound reads `GazeInteractiveState.currentSettings` instead of providers; `dwellForGroup` / `dwellFor` need no `ref`.
 
 ### Fixed
 
@@ -65,6 +70,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Removed
 
+- BREAKING: `LocalStoreNotifier`, all `GazeInteractive...LocalNotifier` classes, `GazeInteractiveState.sharedPreferences`, `persistSettings`, `derivedPointerStyle()` and the pointer setting `pointerColorActive` (with the constant `gazeInteractiveDefaultPointerColorActive`): the active pointer type draws in the style color. The preference key `gazeInteractiveGazePointerColorActive` is ignored.
 - BREAKING: `GazeElementData.snappable` (and `GazeSelectableData` / `GazeScrollableData` `snappable`) and every `snappable` parameter of the widgets and
   properties: `GazeButtonProperties`, `GazeTargetProperties`, `GazeTextFieldProperties`, `GazeView` and `GazeViewImpl`. They were unused since the legacy
   snap is gone; the in-app snap decides by visibility, route and `gazeInteractive`.

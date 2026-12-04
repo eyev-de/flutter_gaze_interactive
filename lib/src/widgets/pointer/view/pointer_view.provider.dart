@@ -1,11 +1,17 @@
+//  Gaze Interactive
+//
+//  Created by the eyeV app dev team.
+//  Copyright © eyeV GmbH. All rights reserved.
+//
+
 import 'dart:async';
 import 'dart:collection';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../api.dart';
-import '../../../core/extensions.dart';
 import '../../../core/limited_queue.dart';
 
 part 'pointer_view.provider.g.dart';
@@ -58,7 +64,7 @@ class PointerIsMoving extends _$PointerIsMoving {
 class PointerOpacity extends _$PointerOpacity {
   @override
   double build() {
-    final defaultOpacity = ref.watch(ref.read(gazeInteractiveProvider).pointerOpacity);
+    final defaultOpacity = ref.watch(ref.read(gazeInteractiveProvider).pointerStyleSetting.select((style) => style.opacity));
     final isMoving = ref.watch(pointerIsMovingProvider);
     final pointerAlwaysVisible = ref.watch(gazePointerAlwaysVisibleProvider);
 
@@ -72,15 +78,11 @@ class PointerOpacity extends _$PointerOpacity {
   void reset() => ref.invalidateSelf();
 }
 
+/// Gaze Pointer Color: the color of the pointer style, for every [GazePointerType].
 @riverpod
 class PointerColor extends _$PointerColor {
   @override
-  Color build({required GazePointerType type}) {
-    return switch (type) {
-      GazePointerType.active => ref.watch(ref.read(gazeInteractiveProvider).pointerColorActive).color,
-      _ => ref.watch(ref.read(gazeInteractiveProvider).pointerColorPassive).color,
-    };
-  }
+  Color build({required GazePointerType type}) => ref.watch(ref.read(gazeInteractiveProvider).pointerStyleSetting.select((style) => style.color));
 }
 
 /// Gaze Pointer Circle Size
@@ -88,7 +90,7 @@ class PointerColor extends _$PointerColor {
 class PointerSize extends _$PointerSize {
   @override
   double build({required GazePointerType type}) {
-    final double _size = ref.watch(ref.read(gazeInteractiveProvider).pointerSize);
+    final double _size = ref.watch(ref.read(gazeInteractiveProvider).pointerStyleSetting.select((style) => style.size));
     return switch (type) {
       GazePointerType.active => _size / 1.5,
       GazePointerType.history => _size / 2,

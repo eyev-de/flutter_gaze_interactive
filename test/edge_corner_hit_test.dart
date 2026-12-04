@@ -1,7 +1,7 @@
 //  Gaze Interactive
 //
 //  Created by the eyeV app dev team.
-//  Copyright eyeV GmbH. All rights reserved.
+//  Copyright © eyeV GmbH. All rights reserved.
 //
 
 import 'package:flutter/material.dart';
@@ -24,7 +24,7 @@ Future<GazeInteractiveState> _mount(
   bool snap = true,
 }) async {
   SharedPreferences.setMockInitialValues({'gazeInteractiveGazePointerSize': _pointerSizePref});
-  final state = GazeInteractiveState(sharedPreferences: await SharedPreferences.getInstance())..snapActive = snap;
+  final state = GazeInteractiveState(settingsStore: SharedPreferencesGazeSettingsStore(await SharedPreferences.getInstance()))..snapActive = snap;
   if (useOverlapPredicate) {
     // Same shape of predicate the Skyle app uses: the element must overlap a scaled-down pointer circle.
     state.predicate = (element, pointer, itemRoute, currentRoute) =>

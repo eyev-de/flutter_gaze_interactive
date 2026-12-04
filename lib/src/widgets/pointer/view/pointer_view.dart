@@ -219,19 +219,15 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
     final calculatedOpacity = widget.state.absoluteOpacityValue != null ? widget.state.absoluteOpacityValue! : _opacity;
     ref.watch(pointerAnimationControllerProvider(vsync: this));
     final _animation = ref.watch(pointerAnimationProvider(vsync: this));
-    // The style of the snap pointer: the host's, else derived from the pointer settings (watched, so a settings change redraws).
-    final derivedStyle = GazePointerStyle(
-      colorArgb: ref.watch(pointerColorProvider(type: GazePointerType.passive)).toARGB32(),
-      size: ref.watch(pointerSizeProvider(type: GazePointerType.passive)),
-      opacity: ref.watch(_gazeState.pointerOpacity),
-    );
+    // The style of the snap pointer: the pointer style of the settings (watched, so a settings change redraws).
+    final baseStyle = ref.watch(_gazeState.pointerStyleSetting);
     // The fade of the free ring: the passive pointer's fade factor (1 while the gaze moves, faded out / dim afterwards).
     final isMoving = ref.watch(pointerIsMovingProvider);
     final alwaysVisible = ref.watch(gazePointerAlwaysVisibleProvider);
     final absolute = widget.state.absoluteOpacityValue;
     final freeOpacity = absolute != null || isMoving ? 1.0 : (alwaysVisible ? 0.2 : 0.0);
     return ListenableBuilder(
-      listenable: Listenable.merge([_gazeState.snapActiveListenable, _gazeState.pointerStyleListenable, _gazeState.freeRingStyleListenable]),
+      listenable: Listenable.merge([_gazeState.snapActiveListenable, _gazeState.freeRingStyleListenable]),
       builder: (context, _) {
         // An absolute opacity of 0 builds an invisible view that only feeds the gaze (the Skyle overlay engines draw the box with their own layer).
         // App-level views (the app's own pointer above the navigator) always draw the snapped box, an absolute opacity of 0 only hides their ring.
@@ -239,7 +235,6 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
         final snap = _gazeState.snapActive;
         final drawLayer = snap && !hidden;
         gazePointerData.drawsSnapHighlight = drawLayer;
-        final baseStyle = _gazeState.pointerStyleListenable.value ?? derivedStyle;
         // The absolute opacity dims the free ring only, a snapped box always uses the full style (see _snapLayer).
         final ringBase = _gazeState.freeRingStyleListenable.value ?? baseStyle;
         final ringStyle = absolute != null ? ringBase.copyWith(opacity: absolute) : ringBase;
