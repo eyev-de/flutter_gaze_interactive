@@ -54,6 +54,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `LocalStoreNotifier` no longer rewrites an existing preference on build; a value is written back only when its key is absent (defaults and migrated
   values are stored once).
 
+### Fixed
+
+- The in-app snap used stale element bounds after a transform moved elements without repainting them: a page that first painted while its route
+  slid in (or an element inside a scale / slide animation behind a `RepaintBoundary`) kept the mid-animation rect, so the snap box landed on shifted
+  positions until something repainted the element (e.g. a touch). `GazeInteractiveState.refreshBounds()` now re-measures the registered elements of
+  the current route while any animation runs (throttled to 50 ms, driven by the gaze samples), once in the frame in which the last animation settled
+  and once after a route change. `GazeBoundsReporter` now reports on every paint, so a cache that was cleared or overwritten from outside is refilled
+  even when the element paints at the same rect.
+
 ### Removed
 
 - BREAKING: `GazeElementData.snappable` (and `GazeSelectableData` / `GazeScrollableData` `snappable`) and every `snappable` parameter of the widgets and

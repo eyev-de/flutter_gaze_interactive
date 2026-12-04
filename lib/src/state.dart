@@ -11,6 +11,7 @@ import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -44,6 +45,7 @@ class GazeInteractiveState {
 
   void bindRef(WidgetRef Function() getter) {
     _refGetter = getter;
+    _watchAnimationSettle();
   }
 
   void unbindRef() {
@@ -227,6 +229,62 @@ class GazeInteractiveState {
     // Scrolling moves elements under a potentially still gaze -- bypass the
     // movement gate so the next sample re-sweeps against the fresh bounds.
     _lastSweepPosition = null;
+  }
+
+  /// Re-measures every registered element on the current route from the render tree and stores the result in `cachedBounds`.
+  ///
+  /// GazeBoundsReporter only reports when an element paints. An ancestor transform that animates (a route's slide transition, a scale / slide /
+  /// scroll animation) moves the element WITHOUT repainting it whenever a RepaintBoundary sits in between (every route has one): the boundary's
+  /// retained layer is just re-offset. An element that first painted mid-animation therefore kept its mid-animation rect forever. This is the
+  /// remedy: it runs while anything animates (throttled, driven by the gaze samples), once when the last animation settled (driven by the frame
+  /// loop, see [_watchAnimationSettle]) and once after a route change (GazeContext). Elements of other routes are skipped (their page is either
+  /// offstage or re-measured by the route change refresh), and an element that cannot be measured keeps its previous bounds.
+  void refreshBounds() {
+    final route = currentRoute;
+    final filter = routeFilter;
+    for (final element in _registeredGazeViews) {
+      final itemRoute = element.route;
+      if (filter != null ? !filter(itemRoute, route) : (itemRoute != null && itemRoute != route)) continue;
+      element.cachedBounds = element.key.globalPaintBounds ?? element.cachedBounds;
+    }
+    // The elements may have moved under a still gaze: bypass the movement gate so the next sample re-sweeps.
+    _lastSweepPosition = null;
+  }
+
+  /// Minimum gap between two in-flight [refreshBounds] runs while something animates.
+  static const _boundsRefreshWhileAnimatingMs = 50;
+  int _lastBoundsRefreshMs = -1000000;
+  bool _animationsRunning = false;
+  bool _animationWatcherRegistered = false;
+
+  /// Called per gaze sample: while any animation is running (`SchedulerBinding.transientCallbackCount`, an O(1) read), cached bounds can be stale
+  /// even though nothing repainted, so they are re-measured at most every [_boundsRefreshWhileAnimatingMs]. Costs nothing while the UI is still.
+  void _refreshBoundsWhileAnimating() {
+    if (SchedulerBinding.instance.transientCallbackCount == 0) return;
+    final now = diagnosticNowMs();
+    if (now - _lastBoundsRefreshMs < _boundsRefreshWhileAnimatingMs) return;
+    _lastBoundsRefreshMs = now;
+    refreshBounds();
+  }
+
+  /// Registers (once) a persistent frame callback that re-measures all bounds in the frame in which the last running animation ended: the settled
+  /// geometry is what the gaze must hit, and it is exactly the state a RepaintBoundary hides from GazeBoundsReporter. Frame driven, so it also
+  /// works when no gaze sample arrives during the animation. Holds the state weakly (persistent frame callbacks can not be removed).
+  void _watchAnimationSettle() {
+    if (_animationWatcherRegistered) return;
+    _animationWatcherRegistered = true;
+    final weak = WeakReference<GazeInteractiveState>(this);
+    SchedulerBinding.instance.addPersistentFrameCallback((_) {
+      final state = weak.target;
+      if (state == null || state._refGetter == null) return;
+      if (SchedulerBinding.instance.transientCallbackCount > 0) {
+        state._animationsRunning = true;
+      } else if (state._animationsRunning) {
+        state
+          .._animationsRunning = false
+          ..refreshBounds();
+      }
+    });
   }
 
   final ListQueue<GazePointerData> _listOfGazePointerViews = ListQueue<GazePointerData>();
@@ -414,6 +472,7 @@ class GazeInteractiveState {
     final active = ref.read(activeStateProvider);
     if (!active) return;
     _resetCursorIdleTimer();
+    _refreshBoundsWhileAnimating();
     // Ensure pointer is set up - this will trigger onPointerMove callback
     final pointerView = _currentGazePointerView;
     pointerView?.onPointerMove = onPointerMove;
@@ -507,6 +566,7 @@ class GazeInteractiveState {
   void onPointerMove(Offset position, Size size) {
     final active = ref.read(activeStateProvider);
     if (!active) return;
+    _refreshBoundsWhileAnimating();
     final rect = Rect.fromCenter(center: position, width: size.width, height: size.height);
     // Keep this every frame — it drives gaze-scroll, which relies on the rect changing.
     ref.read(currentRectStateProvider.notifier).set(rect);

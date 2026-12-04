@@ -18,6 +18,12 @@ import 'package:flutter/widgets.dart';
 /// (`getTransformTo`) for every registered element on every frame. A keyboard
 /// sitting still does zero measuring; only elements that relayout or repaint
 /// (scroll, resize, ancestor animations) recompute their bounds.
+///
+/// Paint is NOT a complete signal: an ancestor transform that animates behind a
+/// RepaintBoundary (a route's slide transition, every route has such a
+/// boundary) moves this element without repainting it. Those cases are covered
+/// by `GazeInteractiveState.refreshBounds`, which re-measures while anything
+/// animates, once when the animation settled and after a route change.
 class GazeBoundsReporter extends SingleChildRenderObjectWidget {
   const GazeBoundsReporter({
     super.key,
@@ -45,15 +51,12 @@ class _RenderGazeBoundsReporter extends RenderProxyBox {
   _RenderGazeBoundsReporter(this.onBounds);
 
   ValueChanged<Rect?> onBounds;
-  Rect? _lastReported;
 
   void _report() {
     if (!attached || !hasSize) return;
-    final rect = localToGlobal(Offset.zero) & size;
-    if (rect != _lastReported) {
-      _lastReported = rect;
-      onBounds(rect);
-    }
+    // Reported on every paint, not only when the rect differs from the last report: the cache this feeds is also written and cleared from
+    // outside (GazeInteractiveState.invalidateBounds / refreshBounds), so "same as last time" does not mean "the cache holds it".
+    onBounds(localToGlobal(Offset.zero) & size);
   }
 
   @override
