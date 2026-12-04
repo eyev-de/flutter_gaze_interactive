@@ -6,6 +6,7 @@
 
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../gaze_interactive_provider.dart';
@@ -35,7 +36,10 @@ class KeyboardSpeechToTextLocales extends _$KeyboardSpeechToTextLocales {
 
   Future<void> _load() async {
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() => ref.read(gazeInteractiveProvider).speechInput.locales());
+    state = await AsyncValue.guard(() async {
+      if (await _blockedInMacOSDebug(ref)) return const <GazeSpeechLocale>[];
+      return ref.read(gazeInteractiveProvider).speechInput.locales();
+    });
   }
 }
 
@@ -55,8 +59,16 @@ class KeyboardSpeechToTextAvailable extends _$KeyboardSpeechToTextAvailable {
   }
 
   Future<bool> _initialize() async {
+    if (await _blockedInMacOSDebug(ref)) return false;
     final locale = ref.read(keyboardSpeechToTextLocaleProvider);
     final available = await ref.read(gazeInteractiveProvider).speechInput.initialize(localeId: locale == 'en-UK' ? 'en-GB' : locale);
     return ref.mounted && available;
   }
+}
+
+/// macOS debug builds started via `flutter run` must not ask for the speech permission: macOS attributes the request to the terminal and kills
+/// the app. Without a permission granted earlier the speech input is treated as unavailable there (see the microphone button).
+Future<bool> _blockedInMacOSDebug(Ref ref) async {
+  if (!kDebugMode || !Platform.isMacOS) return false;
+  return !await ref.read(gazeInteractiveProvider).speechInput.hasPermission();
 }
