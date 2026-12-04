@@ -157,14 +157,11 @@ class GazeKey extends ConsumerWidget {
             animationDuration: dwellMs,
             dwellGroup: GazeDwellGroup.keyboard,
             reselectable: true,
-            reselectableCount: type == GazeKeyType.none ? ref.read(ref.read(gazeInteractiveProvider).reselectionNumberOfLetterKeys) : null,
             gazeInteractive: disabled == false,
             withSound: type != GazeKeyType.close,
             // Fire on pointer-down so fast typing (pointer already moving to the next key) never loses a press. Close pops the keyboard, firing it
             // on down would deliver the pointer-up to whatever lies underneath.
             activateOnPointerDown: type != GazeKeyType.close,
-            // All keyboard keys should not be snapped to
-            snappable: false,
           ),
           onTap: disabled
               ? null

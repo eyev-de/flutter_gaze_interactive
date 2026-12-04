@@ -30,8 +30,6 @@ class GazeTextFieldProperties {
     this.enableSuggestions = true,
     this.expands = false,
     this.obscureText = false,
-    // Textfields are snappable by default
-    this.snappable = true,
     this.inputFormatters = const [],
     this.dwellMs,
   });
@@ -52,7 +50,6 @@ class GazeTextFieldProperties {
   final bool enableSuggestions;
   final bool expands;
   final bool obscureText;
-  final bool snappable;
   final List<TextInputFormatter> inputFormatters;
 
   /// Dwell time override in ms (text field and obscure button); `null` = the default dwell time applies.
@@ -85,7 +82,7 @@ class GazeTextField extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _GazeTextField(
-              textField: _TextFieldGazeAnimation(
+              textField: _TextFieldGazeTarget(
                 route: route,
                 onTap: onFocus?.call,
                 properties: properties,
@@ -113,7 +110,7 @@ class GazeTextField extends ConsumerWidget {
 class _GazeTextField extends StatelessWidget {
   const _GazeTextField({required this.textField, required this.obscureText, required this.obscureButton});
 
-  final _TextFieldGazeAnimation textField;
+  final _TextFieldGazeTarget textField;
   final bool obscureText;
   final _TextFieldObscureTextGazeButton obscureButton;
 
@@ -129,8 +126,8 @@ class _GazeTextField extends StatelessWidget {
   }
 }
 
-class _TextFieldGazeAnimation extends StatelessWidget {
-  const _TextFieldGazeAnimation({
+class _TextFieldGazeTarget extends StatelessWidget {
+  const _TextFieldGazeTarget({
     required this.route,
     required this.properties,
     required this.controller,
@@ -149,13 +146,12 @@ class _TextFieldGazeAnimation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Flexible(
-      child: GazeSelectionAnimation(
+      child: GazeTarget(
         onGazed: onTap,
         wrappedKey: GlobalKey(),
-        properties: GazeSelectionAnimationProperties(
+        properties: GazeTargetProperties(
           route: route,
           gazeInteractive: properties.enabled,
-          snappable: properties.snappable,
           durationMs: properties.dwellMs,
         ),
         wrappedWidget: Positioned.directional(

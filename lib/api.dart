@@ -28,7 +28,6 @@ export 'src/snap/gaze_snap_resolver.dart' show GazeSnapCandidate, GazeSnapResolv
 export 'src/snap/gaze_snap_target.dart' show GazeSnapTarget;
 export 'src/state.dart';
 export 'src/widgets/button/button.dart' show GazeButton, GazeButtonProperties, GazeButtonTapTypes;
-export 'src/widgets/button/button_selection_animation.dart' show GazeSelectionAnimation, GazeSelectionAnimationProperties;
 export 'src/widgets/date_picker/date_picker.dart' show GazeDatePicker;
 export 'src/widgets/keyboard/keyboard.dart' show GazeKeyboard, GazeKeyboardWidget;
 export 'src/widgets/keyboard/keyboard_hardware_keys.dart' show GazeKeyboardHardwareKeys;
@@ -65,6 +64,7 @@ export 'src/widgets/snap/gaze_snap_highlight.dart' show GazeSnapHighlight;
 export 'src/widgets/snap/snap_highlight_box.dart' show SnapHighlightBox, SnapMorph, snapHopDuration, snapMorphDuration, snapMorphEased;
 export 'src/widgets/switch_button/switch_button.dart' show GazeSwitchButton, GazeSwitchButtonProperties;
 export 'src/widgets/switch_button/switch_button_state.model.dart' show GazeSwitchButtonState;
+export 'src/widgets/target/gaze_target.dart' show GazeTarget, GazeTargetProperties;
 export 'src/widgets/text_field.dart' show GazeTextField, GazeTextFieldProperties;
 export 'src/widgets/toggle_buttons/toggle_button.dart' show GazeToggleButtons, GazeToggleButton;
 export 'src/widgets/view.dart' show GazeView;

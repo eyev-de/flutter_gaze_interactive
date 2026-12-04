@@ -13,8 +13,8 @@ import '../../core/element_type.dart';
 import '../../core/gaze_bounds_reporter.dart';
 import '../../state.dart';
 
-class GazeSelectionAnimationProperties {
-  GazeSelectionAnimationProperties({
+class GazeTargetProperties {
+  GazeTargetProperties({
     required this.route,
     this.borderRadius = const BorderRadius.all(Radius.circular(20)),
     this.gazeHitInsets = EdgeInsets.zero,
@@ -25,8 +25,6 @@ class GazeSelectionAnimationProperties {
     this.dwellGroup = GazeDwellGroup.standard,
     this.gazeInteractive = true,
     this.reselectable = false,
-    this.reselectableCount,
-    this.snappable = true,
   });
 
   final String route;
@@ -57,29 +55,25 @@ class GazeSelectionAnimationProperties {
 
   /// Keyboard-key style repeat: the element fires again and again while the gaze stays on it, each time after a shorter dwell.
   final bool reselectable;
-
-  /// Currently unused: the snap engine has no limit for a reselection series. Kept so existing call sites keep compiling.
-  final int? reselectableCount;
-  final bool snappable;
 }
 
-/// Registers its [wrappedWidget] as a gaze selectable: the snap runtime of `GazeInteractiveState` snaps onto it and calls [onGazed] once the dwell
-/// completed. Paints the static [GazeSelectionAnimationProperties.backgroundColor]; the dwell feedback is the snap highlight drawn by the pointer
-/// view, not by the element.
-class GazeSelectionAnimation extends ConsumerStatefulWidget {
-  GazeSelectionAnimation({required this.wrappedKey, required this.properties, required this.wrappedWidget, this.onGazed}) : super(key: wrappedKey);
+/// Registers its [wrappedWidget] as a snap target (a gaze selectable): the snap runtime of `GazeInteractiveState` snaps onto it and calls [onGazed] once
+/// the dwell completed. Paints the static [GazeTargetProperties.backgroundColor]; the dwell feedback is the snap highlight drawn by the pointer view,
+/// not by the element.
+class GazeTarget extends ConsumerStatefulWidget {
+  GazeTarget({required this.wrappedKey, required this.properties, required this.wrappedWidget, this.onGazed}) : super(key: wrappedKey);
 
-  final GazeSelectionAnimationProperties properties;
+  final GazeTargetProperties properties;
   final GlobalKey wrappedKey;
   final Widget wrappedWidget;
   final void Function()? onGazed;
 
   @override
-  _GazeSelectionAnimationState createState() => _GazeSelectionAnimationState();
+  _GazeTargetState createState() => _GazeTargetState();
 }
 
-class _GazeSelectionAnimationState extends ConsumerState<GazeSelectionAnimation> {
-  _GazeSelectionAnimationState();
+class _GazeTargetState extends ConsumerState<GazeTarget> {
+  _GazeTargetState();
 
   @override
   void initState() {
@@ -88,12 +82,11 @@ class _GazeSelectionAnimationState extends ConsumerState<GazeSelectionAnimation>
   }
 
   @override
-  void didUpdateWidget(covariant GazeSelectionAnimation oldWidget) {
+  void didUpdateWidget(covariant GazeTarget oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.properties.durationMs != widget.properties.durationMs ||
         oldWidget.properties.dwellGroup != widget.properties.dwellGroup ||
         oldWidget.properties.reselectable != widget.properties.reselectable ||
-        oldWidget.properties.snappable != widget.properties.snappable ||
         oldWidget.properties.borderRadius != widget.properties.borderRadius ||
         oldWidget.properties.route != widget.properties.route) {
       // The registered element data carries these as final fields: re-register it with the new values.
@@ -164,7 +157,6 @@ class _GazeSelectionAnimationState extends ConsumerState<GazeSelectionAnimation>
   GazeSelectableData _createData() => GazeSelectableData(
     key: widget.wrappedKey,
     route: widget.properties.route,
-    snappable: widget.properties.snappable,
     dwellMs: widget.properties.durationMs,
     dwellGroup: widget.properties.dwellGroup,
     reselectable: widget.properties.reselectable,

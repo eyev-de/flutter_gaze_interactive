@@ -12,7 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/dwell_group.dart';
 import '../../state.dart';
-import 'button_selection_animation.dart';
+import '../target/gaze_target.dart';
 
 enum GazeButtonTapTypes { single, double }
 
@@ -38,10 +38,8 @@ class GazeButtonProperties {
     this.crossAxisAlignment = CrossAxisAlignment.center,
     this.gazeInteractive = true,
     this.tapType = GazeButtonTapTypes.single,
-    this.reselectableCount,
     this.reselectable = false,
     this.withSound = false,
-    this.snappable = true,
     this.activateOnPointerDown = false,
   });
 
@@ -53,7 +51,7 @@ class GazeButtonProperties {
   final double borderWidth;
 
   /// Picks a readable text and icon color (white on dark, dark on bright) for the button color; see
-  /// [GazeSelectionAnimationProperties.adaptiveForeground]. Children that set an explicit color keep it.
+  /// [GazeTargetProperties.adaptiveForeground]. Children that set an explicit color keep it.
   final bool adaptiveForeground;
 
   /// Dwell time override of this button in ms; `null` = the dwell time of [dwellGroup] applies.
@@ -83,9 +81,6 @@ class GazeButtonProperties {
   /// acceleration setting of `GazeInteractiveState`).
   final bool reselectable;
 
-  /// Currently unused: the snap engine has no limit for a reselection series. Kept so existing call sites keep compiling.
-  final int? reselectableCount;
-  final bool snappable;
   final bool withSound;
 
   /// Fires the tap on pointer-down instead of pointer-up (touch, stylus and the primary mouse button; not trackpad). Only applies to enabled
@@ -112,7 +107,7 @@ class GazeButton extends ConsumerStatefulWidget {
 }
 
 class _GazeButtonState extends ConsumerState<GazeButton> {
-  // Created once and kept stable across rebuilds. GazeSelectionAnimation uses
+  // Created once and kept stable across rebuilds. GazeTarget uses
   // this as its widget key, so a stable key lets it preserve its State
   // (gaze registration) instead of being torn down and
   // re-registered every time this button rebuilds (e.g. on shift/caps toggle).
@@ -132,11 +127,11 @@ class _GazeButtonState extends ConsumerState<GazeButton> {
     final color = widget.color;
     final onTap = widget.onTap;
     final disabledColor = color == Colors.transparent ? color : color.withValues(alpha: 0.3);
-    return GazeSelectionAnimation(
+    return GazeTarget(
       onGazed: onTap != null ? _handleTap : null,
       wrappedKey: _wrappedKey,
       wrappedWidget: _Button(properties: properties, onTap: onTap != null ? _handleTap : null, child: widget.child),
-      properties: GazeSelectionAnimationProperties(
+      properties: GazeTargetProperties(
         backgroundColor: onTap != null ? color : disabledColor,
         adaptiveForeground: properties.adaptiveForeground,
         route: properties.route,
@@ -147,8 +142,6 @@ class _GazeButtonState extends ConsumerState<GazeButton> {
         durationMs: properties.animationDuration,
         dwellGroup: properties.dwellGroup,
         reselectable: properties.reselectable,
-        reselectableCount: properties.reselectableCount,
-        snappable: properties.snappable,
       ),
     );
   }
@@ -264,7 +257,7 @@ class _ButtonChild extends StatelessWidget {
             Flexible(
               child: DefaultTextStyle.merge(
                 style: Theme.of(context).primaryTextTheme.bodyLarge?.copyWith(
-                  // Adaptive: take over the foreground the selection animation merged into the DefaultTextStyle instead of forcing white.
+                  // Adaptive: take over the foreground the gaze target merged into the DefaultTextStyle instead of forcing white.
                   color: properties.adaptiveForeground ? DefaultTextStyle.of(context).style.color : Colors.white,
                 ),
                 textAlign: TextAlign.center,
