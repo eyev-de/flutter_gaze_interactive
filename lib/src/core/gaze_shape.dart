@@ -1,3 +1,9 @@
+//  Gaze Interactive
+//
+//  Created by the eyeV app dev team.
+//  Copyright © eyeV GmbH. All rights reserved.
+//
+
 import 'package:flutter/material.dart';
 
 /// A class that represents a shape that can be interacted with using gaze.

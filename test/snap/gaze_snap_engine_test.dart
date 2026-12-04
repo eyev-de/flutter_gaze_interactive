@@ -1,3 +1,9 @@
+//  Gaze Interactive
+//
+//  Created by the eyeV app dev team.
+//  Copyright © eyeV GmbH. All rights reserved.
+//
+
 import 'dart:ui';
 
 import 'package:flutter/painting.dart' show BorderRadius;

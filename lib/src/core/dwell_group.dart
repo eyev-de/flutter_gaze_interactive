@@ -1,7 +1,7 @@
 //  Gaze Interactive
 //
 //  Created by the eyeV app dev team.
-//  Copyright eyeV GmbH. All rights reserved.
+//  Copyright © eyeV GmbH. All rights reserved.
 //
 
 /// Which persisted dwell time an element uses when it has no dwell time of its own.

@@ -1,7 +1,7 @@
-//  Gaze Widgets Lib
+//  Gaze Interactive
 //
 //  Created by the eyeV app dev team.
-//  Copyright (c) eyeV GmbH. All rights reserved.
+//  Copyright © eyeV GmbH. All rights reserved.
 //
 
 import 'dart:async';
