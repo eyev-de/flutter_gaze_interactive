@@ -32,6 +32,9 @@ class GazeRadioButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The gaze target is round like the radio itself: the snap box follows the button's border radius, so a fixed rounded-rect radius drew a
+    // rectangular box around a round control. Half the outer extent makes the hit area a circle (a stadium if the padding is uneven).
+    final outer = size + innerPadding.horizontal > size + innerPadding.vertical ? size + innerPadding.horizontal : size + innerPadding.vertical;
     return GazeButton(
       onTap: selected ? null : onTap,
       properties: GazeButtonProperties(
@@ -39,11 +42,12 @@ class GazeRadioButton extends StatelessWidget {
         animationDuration: dwellMs,
         direction: Axis.horizontal,
         gazeInteractive: !selected,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(outer / 2),
       ),
       child: Padding(
         padding: innerPadding,
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             IgnorePointer(
