@@ -18,7 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   app-level view outside any route wins, else the topmost one on an active route); while a custom pointer page is current it draws only the box.
 - The snap box of the pointer view is always drawn at the full style opacity while an element is snapped: `GazePointerState.absoluteOpacityValue` dims
   the free ring only (and 0 builds an invisible view that draws nothing but still feeds the gaze).
-- Snap highlight takes the shape of the snapped element: new optional `borderRadius` on `GazeSnapTarget`, `visualBorderRadius` on `GazeElementData` (set from `GazeSelectionAnimationProperties.borderRadius`), `targetBorderRadius` on `GazeSnapViewState` / `GazeSnapHighlight` and `borderRadius` + `outset` on `SnapMorph` / `SnapHighlightBox`; the box is concentric to the element (element radius plus the dwell outset), null keeps the fixed radius.
+- Snap highlight takes the shape of the snapped element: new optional `borderRadius` on `GazeSnapTarget`, `visualBorderRadius` on `GazeElementData` (set from `GazeTargetProperties.borderRadius`), `targetBorderRadius` on `GazeSnapViewState` / `GazeSnapHighlight` and `borderRadius` + `outset` on `SnapMorph` / `SnapHighlightBox`; the box is concentric to the element (element radius plus the dwell outset), null keeps the fixed radius.
 - In-app snap-to-item: `GazeInteractiveState` runs a `GazeSnapEngine` over the registered gaze selectables of the current route. The pointer view morphs
   the pointer ring into a highlight box on the element under the gaze and the element is activated through `GazeElementData.onActivate` once its
   dwell completed (click sound and `onTap` as before). New public API: `GazeSnapEngine`, `GazeSnapConfig`, `GazeSnapUpdate`, `GazeSnapTarget`,
@@ -29,9 +29,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `snapView` (`GazeSnapViewState`: target rect, raw gaze, progress, fire tick), `snapActiveListenable`, `pointerStyleListenable`, `derivedPointerStyle()`
   and `resetSnap()`.
 - `GazeElementData.reselectable` / `GazeSelectableData(reselectable:)`: keyboard-key style repeat of the snap engine.
-- Per-element dwell time: `GazeElementData.dwellMs` (override, `null` = none) and `GazeElementData.dwellGroup`; the selection animation registers
+- Per-element dwell time: `GazeElementData.dwellMs` (override, `null` = none) and `GazeElementData.dwellGroup`; `GazeTarget` registers
   both. Widget-level `dwellMs` overrides on `GazeTextField`, `GazeSwitchButton`, `GazeToggleButton(s)`, `GazeRadioButton`, `GazeDatePicker`, `GazeKey`
-  and `GazeKeyboardUtilityBaseButton`; `GazeButtonProperties.dwellGroup` and `GazeSelectionAnimationProperties.dwellGroup`.
+  and `GazeKeyboardUtilityBaseButton`; `GazeButtonProperties.dwellGroup` and `GazeTargetProperties.dwellGroup`.
 - `GazeDwellGroup` (`standard`, `keyboard`). The keyboard keys and utility buttons use the keyboard group.
 - Persisted keyboard dwell setting `GazeInteractiveState.keyboardDuration` (key `gazeInteractiveKeyboardDuration`). When it was never stored it starts
   with the stored default dwell (`gazeInteractiveDuration`), so existing users keep their timing.
@@ -43,24 +43,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Gaze selectables (`GazeButton`, keyboard keys, toggle buttons, text field, switch, radio, date picker) are driven by the snap engine instead of the
   hit-test sweep. The sweep still enters all other elements (`GazeView`, scrollables, non-interactive selectables); while `snapActive` is on it does not
   enter gaze-interactive selectables and a custom `predicate` is not asked about them. The snap targets use the element bounds grown by `gazeHitInsets`
-  (the hit shape corner radius `gazeHitBorderRadius` only applies while `snapActive` is off). `GazeElementData.snappable` is not read by the snap engine.
+  (the hit shape corner radius `gazeHitBorderRadius` only applies while `snapActive` is off).
 - The idle timer (no gaze for 100 ms) drops the held snap target; a route change or `active == false` resets the engine.
 - `GazePointerView` draws the snap highlight instead of the passive circle while `snapActive` is on; `GazeToggleButtons` segments pick a readable content
   color themselves.
 - `GazeSelectableData.onGazeEnter` / `onGazeLeave` are optional.
-- `GazeButtonProperties.reselectableCount`, `GazeSelectionAnimationProperties.reselectableCount` and the persisted `reselectionNumberOfLetterKeys`
-  setting have no effect any more (the engine has no limit for a reselection series).
+- BREAKING: `GazeSelectionAnimation` and `GazeSelectionAnimationProperties` are renamed to `GazeTarget` and `GazeTargetProperties` (file
+  `lib/src/widgets/target/gaze_target.dart`, no deprecated aliases): the widget only registers its child as a snap target and paints the static
+  background now. `GazeTarget` is exported from `api.dart` as before.
 - `LocalStoreNotifier` no longer rewrites an existing preference on build; a value is written back only when its key is absent (defaults and migrated
   values are stored once).
 
 ### Removed
 
-- BREAKING: The per-button dwell fill animation of the selection animation: `GazeSelectionAnimationType` (`progress`, `rise`, `fade`) and the
+- BREAKING: `GazeElementData.snappable` (and `GazeSelectableData` / `GazeScrollableData` `snappable`) and every `snappable` parameter of the widgets and
+  properties: `GazeButtonProperties`, `GazeTargetProperties`, `GazeTextFieldProperties`, `GazeView` and `GazeViewImpl`. They were unused since the legacy
+  snap is gone; the in-app snap decides by visibility, route and `gazeInteractive`.
+- BREAKING: `GazeButtonProperties.reselectableCount`, `GazeTargetProperties.reselectableCount` and the persisted `reselectionNumberOfLetterKeys` setting
+  (`GazeInteractiveState.reselectionNumberOfLetterKeys`, `GazeInteractiveReselectionNumberOfLetterKeysNotifier` and the constants
+  `gazeInteractiveDefault/Min/MaxReselectionNumberOfLetterKeys`) - the engine has no limit for a reselection series. The preference key
+  `gazeInteractiveReselectionNumberOfLetterKeys` is dropped (an existing stored value is simply ignored). `reselectable` and the
+  `reselectionAcceleration` setting stay.
+- BREAKING: The per-button dwell fill animation of the former `GazeSelectionAnimation`: `GazeSelectionAnimationType` (`progress`, `rise`, `fade`) and the
   `type` property of `GazeSelectionAnimationProperties`, `GazeButtonProperties.gazeSelectionAnimationType`, `GazeButtonProperties.animationColor`,
   `GazeButtonProperties.recoverDuration`, and `GazeSelectionAnimationProperties.animationColor`, `.recoverMs`, `.color` and `.borderWidth` (the gaze
   border). The button no longer paints progress, gaze border or fade; the highlight box of the pointer view is the dwell feedback.
   `adaptiveForeground` stays and now applies to the static button color. `GazeButtonProperties.borderWidth` stays (static border width).
-- BREAKING: The dwell logic of the selection animation (`onGazeEnter` / `onGazeLeave` of selectables, the reverse / recover animation); the `recoverTime`
+- BREAKING: The dwell logic of the former `GazeSelectionAnimation` (`onGazeEnter` / `onGazeLeave` of selectables, the reverse / recover animation); the `recoverTime`
   setting is now the recovery wait of the snap engine for repeats.
 
 ## [0.1.0] - 2026-12-03

@@ -18,8 +18,10 @@ lib/
     state.dart          # Core GazeInteractiveState + Riverpod providers
     context.dart        # GazeContext widget
     core/               # Core utilities, models, extensions, constants
+    snap/               # Snap-to-item engine (GazeSnapEngine), in-app snap runtime, targets, resolver
     widgets/
-      button/           # GazeButton with selection animation
+      button/           # GazeButton
+      target/           # GazeTarget: registers an element as a snap target, static background
       keyboard/         # Full gaze keyboard with utility buttons, layouts, speech-to-text
       pointer/          # Gaze pointer view and state
       scrollable/       # Gaze-controlled scrolling

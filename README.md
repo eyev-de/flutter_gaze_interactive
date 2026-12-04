@@ -10,14 +10,26 @@ The core challenge is that eye gaze is inherently imprecise compared to a finger
 
 ### The Gaze Pointer
 
-A visible circle follows the user's gaze on screen. This gives the user direct feedback about where the system thinks they're looking - essential because, unlike a mouse cursor, you can't feel where your eyes are pointing.
+A visible ring follows the user's gaze on screen. This gives the user direct feedback about where the system thinks they're looking - essential because, unlike a mouse cursor, you can't feel where your eyes are pointing.
 
-The pointer comes in three modes:
-- **Passive**: A ring that follows gaze position and morphs into a highlight box on the element being looked at (see "Snap to Item" below).
+The pointer view (`GazePointerView`) is added once as an overlay above the app. While the in-app snap is on (the default, `GazeInteractiveState.snapActive`), it draws the **snap ring and highlight box** (see "Snap to Item" below). The pointer type of `GazePointerState` only applies to the plain pointer that is drawn while the snap is off (for hosts whose gaze is snapped by an external driver):
+- **Passive**: A static circle that follows the gaze position.
 - **Active**: Shows a progress ring animation when the user fixates on a point of the screen.
 - **History**: Leaves a fading trail of past positions, helpful for calibration and debugging.
 
-The pointer automatically fades out after a brief period of no movement to avoid cluttering the view.
+The look of the ring and the box is a `GazePointerStyle` (size, color, border width, opacity, optional center dot). By default it is derived from the pointer settings; a host can set its own with `GazeInteractiveState.pointerStyle` (null goes back to the derived style).
+
+### Snap to Item
+
+Since you can't "click" with your eyes, this library uses **dwell time** - looking at an element long enough triggers selection. The interaction is **snap to item**:
+
+- **Targets are the registered elements.** Every gaze selectable (`GazeButton`, keyboard keys, toggle buttons, text field, switch, radio button, date picker) registers itself as a snap target through `GazeTarget` with its bounds, route, dwell time and corner radius. Only targets of the current route that are really on screen (painted, `TickerMode` enabled, not in an `Offstage` subtree or below an opaque route) are considered.
+- **The pointer snaps onto the target under the gaze.** The `GazeSnapEngine` resolves the gaze onto one target, holds it with a little stickiness (an exit radius and a few confirming samples before another target steals it), so tracker jitter does not make the highlight jump.
+- **The highlight box is the dwell feedback.** `GazePointerView` morphs the pointer ring into a highlight box that follows the shape of the element, and the box contracts onto it while the user keeps looking. The element itself paints nothing but its static background. When the dwell completes, the element is activated (click sound and `onTap`). If the user looks away before that, nothing happens and the dwell starts over on the next element.
+- **Dwell time per element or group.** An element has a dwell override (`dwellMs`, `GazeButtonProperties.animationDuration`) or belongs to a `GazeDwellGroup` (`standard`, `keyboard`) with its own persisted setting (`GazeInteractiveState.duration`, `keyboardDuration`). `GazeInteractiveState.dwellFor` resolves it.
+- **Repeats.** Elements marked `reselectable` (keyboard keys, cursor and delete buttons) fire again and again while the gaze stays on them, each time after a shorter dwell (**reselection acceleration**). `GazeInteractiveState.snapRepeat` makes every other target repeat after the recovery time (`recoverTime`), too.
+
+Hosts whose gaze is snapped by an external driver (for example an OS-level overlay that snaps onto targets of another window) switch the in-app snap off with `GazeInteractiveState.snapActive = false`; the pointer is then the plain pointer of `GazePointerState` again and the selectables are activated by the host through `GazeElementData.onActivate`. Such a host can reuse the pure `GazeSnapEngine` (with `GazeSnapConfig`, `GazeSnapTarget` and a `GazeSnapResolver`) on its own target list: it has no timers, clocks or platform code, the caller passes the time and the targets with every gaze sample and acts on the `GazeSnapUpdate`.
 
 ### Snap to Item
 
@@ -31,13 +43,13 @@ The dwell time is per element group (standard, keyboard) and can be overridden p
 
 In any app with multiple screens, you don't want gaze accidentally activating buttons on a screen that's hidden behind a dialog or another page. Every interactive element registers with a **route** identifier (a simple string like `"home"` or `"settings"`). The system only considers elements whose route matches the currently active route. When the route changes - say, a keyboard dialog opens on top of the main screen - elements on the main screen become inert until the user navigates back.
 
-This keeps the interaction model clean without requiring complex visibility tracking.
+On top of the route, the snap only considers elements that are really on screen (see "Snap to Item"), so an `Offstage` subtree or a hidden `IndexedStack` child is never selected.
 
 ## Components
 
 ### Button
 
-A button that the gaze snaps onto. The user looks at it, the highlight box lands on it, and the action triggers on completion of the dwell. Supports border radius, icons, text labels, and sound feedback.
+A button that the gaze snaps onto. The user looks at it, the highlight box lands on it, and the action triggers on completion of the dwell. Supports border radius, icons, text labels, an optional gaze hit area larger than the visual (`gazeHitInsets`), a dwell time override, and sound feedback.
 
 ### Keyboard
 
@@ -45,7 +57,8 @@ A full on-screen keyboard designed for eye gaze input. It opens as an overlay wh
 
 Key design choices for gaze usability:
 - **Large key targets** with generous spacing to reduce mis-selections.
-- **Reselectable keys** with acceleration - typing gets faster the more you type in a session.
+- **Reselectable keys** with acceleration - the gaze can stay on a key to repeat it, each repeat after a shorter dwell.
+- **Own dwell time**: the keys and utility buttons use the keyboard dwell time (`GazeInteractiveState.keyboardDuration`), independent of the dwell time of the other elements.
 - **Utility buttons** for common text operations: delete word, move cursor, select, copy, cut, paste, undo, redo.
 - **Multiple layouts** supporting different languages (e.g., German, English) and modes (standard, email, symbols).
 - **Speech-to-text** as an alternative input method for longer text.
@@ -72,7 +85,7 @@ A calendar-style date picker with large, gaze-friendly touch targets.
 
 ### Gaze Pointer View
 
-The pointer visualization itself, added as an overlay to the app. Configurable in size, color, opacity, and pointer type.
+The pointer visualization itself, added as an overlay to the app. It draws the snap ring and highlight box (see "Snap to Item"); size, color and opacity come from the pointer settings or from a `GazePointerStyle`, the pointer type applies while the snap is off.
 
 ## Sound Feedback
 
@@ -85,31 +98,30 @@ GazeContext                        <- Wraps the entire app, provides gaze state
   |
   +-- GazeInteractiveState         <- Central coordinator
   |     |
-  |     +-- Registered elements    <- All interactive widgets register here
-  |     +-- Active elements        <- Currently gazed-at widgets
-  |     +-- Settings               <- Dwell time, pointer size, sounds, etc.
-  |     +-- Predicate function     <- Determines if gaze overlaps an element
+  |     +-- Registered elements    <- All interactive widgets register here (snap targets and others)
+  |     +-- Snap runtime           <- GazeSnapEngine over the targets of the current route
+  |     +-- Settings               <- Dwell times, pointer, sounds, scroll speed, etc.
+  |     +-- Predicate function     <- Hit-test decision for the non-snap elements
   |
-  +-- GazePointerView              <- Renders the pointer circle
+  +-- GazePointerView              <- Draws the snap ring and highlight box
   |     |
   |     +-- Receives gaze data from eye tracker
-  |     +-- Updates pointer position
-  |     +-- Detects fixation
+  |     +-- Feeds the snap runtime, detects fixation
   |
   +-- Interactive Widgets           <- Buttons, keyboard keys, switches, etc.
         |
-        +-- GazeSelectionAnimation  <- Registers each widget as a snap target
+        +-- GazeTarget              <- Registers each selectable as a snap target, paints its static background
         +-- Register/unregister with GazeInteractiveState on lifecycle
         +-- Activated through onActivate once its dwell completed
 ```
 
-The eye tracker feeds gaze coordinates into `GazeInteractiveState`. On every update, a snap engine resolves the gaze onto one of the registered buttons (selectables) of the current route, holds it and runs its dwell; the pointer view draws the snap highlight. Other registered elements (scrollables, `GazeView`) are found by a hit-test sweep (accounting for shape, border radius, and the configurable overlap factor); they receive `onGazeEnter` / `onGazeLeave`.
+The eye tracker feeds gaze coordinates into `GazeInteractiveState`. On every update, the snap engine resolves the gaze onto one of the registered selectables of the current route, holds it and runs its dwell; the pointer view draws the highlight box. Other registered elements (scrollables, `GazeView`) are found by a hit-test sweep (accounting for shape, border radius, and the configurable overlap factor); they receive `onGazeEnter` / `onGazeLeave`.
 
 All settings - dwell time duration, pointer size, colors, sound volume, scroll speed - are persisted to device storage so users keep their preferences across sessions.
 
 ## Getting Started
 
-Wrap your app with `GazeContext`, then use the provided widgets (`GazeButton`, `GazeTextField`, `GazeScrollable`, etc.) in place of standard Flutter widgets. Set `state.currentRoute` when navigating between screens. Add a `GazePointerView` overlay to visualize the pointer.
+Wrap your app with `GazeContext`, then use the provided widgets (`GazeButton`, `GazeTextField`, `GazeScrollable`, etc.) in place of standard Flutter widgets. Set `state.currentRoute` when navigating between screens. Add a `GazePointerView` overlay above the app: it draws the snap highlight and feeds the gaze to the snap runtime.
 
 Feed gaze data from your eye tracker by calling `state.onGaze(Offset)` with screen coordinates.
 
@@ -195,12 +207,27 @@ GazeScrollable(
 )
 ```
 
-### GazePointerView
+### GazePointerView and pointer style
 
 ```dart
+// Overlay above the app: draws the snap ring and highlight box.
 GazePointerView(
   state: GazePointerState(type: GazePointerType.passive),
 )
+
+// Optional: a custom look of the ring and the box (null = derived from the pointer settings).
+state.pointerStyle = const GazePointerStyle(colorArgb: 0xFF00BCD4, size: 60, borderWidth: 4, centerDot: true);
+```
+
+### Dwell time
+
+```dart
+// Persisted dwell time of the standard elements and of the keyboard keys, in ms.
+ref.read(state.duration.notifier).update(1500);
+ref.read(state.keyboardDuration.notifier).update(1200);
+
+// Per element override.
+GazeButtonProperties(route: '/', animationDuration: 800)
 ```
 
 ## Requirements

@@ -92,6 +92,7 @@ class _AppState extends ConsumerState<App> {
                   children: [
                     _PointerTypeButton(route: '/', type: type),
                     const _SnapControls(route: '/'),
+                    const _DwellControls(),
                     const _PointerSizeButton(route: '/'),
                     const _KeyboardSizeControls(),
                     DebugExampleButton(),
@@ -131,7 +132,7 @@ class _AppState extends ConsumerState<App> {
     final factor = GazePointerUtil.computeFactor(size: gazePointer.rect.width);
     final innerRect = Rect.fromCircle(center: gazePointer.rect.center, radius: gazePointer.rect.width / 2 * factor);
     final innerRadius = Radius.circular(gazePointer.rect.width / 2 * factor);
-    // Gaze if element intersects the inner area of the gaze pointer, which represents 30%–60% of the pointer size
+    // Gaze if element intersects the inner area of the gaze pointer, which represents 30%-60% of the pointer size
     if (element.overlaps(gazePointer, factor: factor)) {
       ref.read(debugRRectsProvider.notifier).set(DebugRRects(element: element.toRRect, gaze: RRect.fromRectAndRadius(innerRect, innerRadius)));
       return PredicateReturnState.gaze;
@@ -399,8 +400,8 @@ class _PointerSizeButton extends ConsumerWidget {
 }
 
 /// The keyboard sizing controls: four independent, persisted size settings on
-/// [GazeInteractiveState] — the key font, the key icon, the utility-button font
-/// and the utility-button icon — each with its own slider.
+/// [GazeInteractiveState] - the key font, the key icon, the utility-button font
+/// and the utility-button icon - each with its own slider.
 ///
 /// Every setting defaults to "auto" (a stored value of
 /// [gazeInteractiveKeyboardSizeAuto]): the keyboard then sizes that content to
@@ -568,7 +569,7 @@ class _KeyboardSizeSlider extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(isAuto ? '$title — Auto' : '$title — ${value.round()}', style: Theme.of(context).textTheme.titleMedium)),
+              Expanded(child: Text(isAuto ? '$title - Auto' : '$title - ${value.round()}', style: Theme.of(context).textTheme.titleMedium)),
               TextButton(onPressed: isAuto ? null : onAuto, child: const Text('Auto')),
             ],
           ),
@@ -777,6 +778,62 @@ class _SnapControls extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Dwell time per element group: the standard dwell of buttons, switches and the like and the keyboard dwell of the keyboard keys and utility buttons.
+/// Every element can still override its group with its own `dwellMs` / `animationDuration`.
+class _DwellControls extends ConsumerWidget {
+  const _DwellControls();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = gazeInteractiveState;
+    return SizedBox(
+      width: MediaQuery.of(context).size.width / 1.8,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Dwell time', style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            'How long the highlight box needs to land on an element. The keyboard keys have their own dwell time.',
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Colors.grey),
+          ),
+          _DwellSlider(title: 'Buttons', value: ref.watch(state.duration), onChanged: (value) => ref.read(state.duration.notifier).update(value)),
+          _DwellSlider(
+            title: 'Keyboard',
+            value: ref.watch(state.keyboardDuration),
+            onChanged: (value) => ref.read(state.keyboardDuration.notifier).update(value),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DwellSlider extends StatelessWidget {
+  const _DwellSlider({required this.title, required this.value, required this.onChanged});
+
+  final String title;
+  final int value;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('$title: $value ms', style: Theme.of(context).textTheme.titleMedium),
+        Slider(
+          value: value.clamp(gazeInteractiveMinDuration, gazeInteractiveMaxDuration).toDouble(),
+          min: gazeInteractiveMinDuration.toDouble(),
+          max: gazeInteractiveMaxDuration.toDouble(),
+          divisions: (gazeInteractiveMaxDuration - gazeInteractiveMinDuration) ~/ 100,
+          label: '$value ms',
+          onChanged: (v) => onChanged(v.round()),
+        ),
+      ],
     );
   }
 }
