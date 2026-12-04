@@ -112,7 +112,7 @@ final class KeyboardSpeechToTextLocalesProvider
 }
 
 String _$keyboardSpeechToTextLocalesHash() =>
-    r'60e871f3700af204168212c0760ccfa4352888c5';
+    r'b1251950ce4989617a9322f574cbdc6d91edfa23';
 
 /// The languages the speech input offers.
 
@@ -182,7 +182,7 @@ final class KeyboardSpeechToTextAvailableProvider
 }
 
 String _$keyboardSpeechToTextAvailableHash() =>
-    r'6c0bb16a18794094ac38c2b13b30a4c1ed9d5e7f';
+    r'c0d73c9d1e8f1fc486a8243c82bb531bdbd844f9';
 
 /// Whether the speech input works and offers the dictation locale: null before the first check.
 
