@@ -69,8 +69,11 @@ Future<_Harness> _mount(WidgetTester tester, {Widget? child, String route = 'a'}
   return harness;
 }
 
-PredicateReturnState _defaultPredicate(GazeShape element, GazeShape pointer, String itemRoute, String currentRoute) =>
-    itemRoute == currentRoute && element.rect.contains(pointer.rect.center) ? PredicateReturnState.gaze : PredicateReturnState.none;
+/// A route filter that throws for the route 'broken': stands for any element that throws while the sweep evaluates it.
+bool _throwingFilter(String? itemRoute, String currentRoute) {
+  if (itemRoute == 'broken') throw StateError('boom');
+  return itemRoute == currentRoute;
+}
 
 void main() {
   group('element errors in the sweep', () {
@@ -79,10 +82,7 @@ void main() {
       var healthyEntered = 0;
       h.element('broken');
       h.element('a', onEnter: () => healthyEntered++);
-      h.state.predicate = (element, pointer, itemRoute, currentRoute) {
-        if (itemRoute == 'broken') throw StateError('boom');
-        return _defaultPredicate(element, pointer, itemRoute, currentRoute);
-      };
+      h.state.routeFilter = _throwingFilter;
 
       h.sweepAt(0);
       expect(healthyEntered, 1, reason: 'the healthy element is entered although the sweep visited a throwing one first');
@@ -109,10 +109,7 @@ void main() {
       for (var i = 0; i < 8; i++) {
         h.element('broken');
       }
-      h.state.predicate = (element, pointer, itemRoute, currentRoute) {
-        if (itemRoute == 'broken') throw StateError('boom');
-        return _defaultPredicate(element, pointer, itemRoute, currentRoute);
-      };
+      h.state.routeFilter = _throwingFilter;
       h.sweepAt(0);
       expect(h.diagnostics, hasLength(3), reason: '8 new broken elements in one sweep: only 3 stack traces');
       h.sweepAt(5000);
@@ -151,31 +148,24 @@ void main() {
       final h = await _mount(tester);
       h.state.onDiagnostic = null;
       h.element('broken');
-      h.state.predicate = (element, pointer, itemRoute, currentRoute) => throw StateError('boom');
+      h.state.routeFilter = (itemRoute, currentRoute) => throw StateError('boom');
       expect(h.sweep, returnsNormally);
     });
   });
 
   group('routeFilter', () {
-    testWidgets('skips an element before any bounds / predicate work', (tester) async {
+    testWidgets('skips an element of another route and never measures it', (tester) async {
       final h = await _mount(tester);
       var healthyEntered = 0;
-      final measured = <String>[];
-      h.element('broken');
+      var otherEntered = 0;
+      h.element('other', onEnter: () => otherEntered++);
       h.element('a', onEnter: () => healthyEntered++);
-      h.state
-        ..routeFilter = ((itemRoute, currentRoute) => itemRoute == currentRoute)
-        ..predicate = (element, pointer, itemRoute, currentRoute) {
-          // The predicate receives the measured rect, so it must never see a filtered element.
-          measured.add(itemRoute);
-          if (itemRoute == 'broken') throw StateError('would throw when measured');
-          return _defaultPredicate(element, pointer, itemRoute, currentRoute);
-        };
+      h.state.routeFilter = (itemRoute, currentRoute) => itemRoute == currentRoute;
       h.sweepAt(0);
       h.sweepAt(1000);
-      expect(measured.toSet(), {'a'});
-      expect(h.diagnostics, isEmpty);
+      expect(otherEntered, 0);
       expect(healthyEntered, 1);
+      expect(h.diagnostics, isEmpty);
     });
 
     testWidgets('an entered element is left once the filter rejects it', (tester) async {

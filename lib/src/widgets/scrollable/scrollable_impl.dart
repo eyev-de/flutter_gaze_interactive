@@ -12,7 +12,7 @@ import '../../core/element_data.dart';
 import '../../core/element_type.dart';
 import '../../core/extensions.dart';
 import '../../core/simple_notifiers.dart';
-import '../../state.dart';
+import '../../gaze_interactive_provider.dart';
 import '../button/button.dart';
 
 enum GazeScrollableIndicatorState {

@@ -280,8 +280,8 @@ void main() {
       expect(h.state.snapView.value.targetRect, isNull);
       expect(find.byType(PointerCircle), findsOneWidget);
       expect(find.byType(GazeSnapHighlight), findsNothing);
-      // The hit-test sweep enters the (non-snapped) button like it did before: an external driver can rely on currentGazeViews.
-      expect(h.state.currentGazeViews.where((e) => e.type == GazeElementType.selectable), isNotEmpty);
+      // The hit-test sweep never enters selectables: an external driver activates them through onActivate.
+      expect(h.state.currentGazeViews.where((e) => e.type == GazeElementType.selectable), isEmpty);
       final element = h.state.registeredElements.singleWhere((e) => e.type == GazeElementType.selectable);
       element.onActivate!();
       expect(taps, 1);

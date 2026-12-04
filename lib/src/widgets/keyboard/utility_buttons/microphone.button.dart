@@ -11,14 +11,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pulsator/pulsator.dart';
 
-import '../../../../api.dart';
+import '../../../core/constants.dart';
+import '../../../core/dwell_group.dart';
 import '../../../core/text_editing_controller_notifier.dart';
+import '../../button/button.dart';
+import '../keyboard_utility_buttons.dart';
+import '../speech/keyboard_speech_locale.provider.dart';
+import '../speech/keyboard_speech_session.provider.dart';
+import '../speech/keyboard_text_field_status.dart';
 
 /// Safe permission probe for macOS debug. `SpeechToText.hasPermission` maps to a pure status read (`SFSpeechRecognizer.authorizationStatus()` +
 /// `AVCaptureDevice.authorizationStatus`) and never calls `requestAuthorization`, so it cannot crash. If it returns true the responsible process
 /// (terminal/IDE) is already authorized, so `initialize()` reads `.authorized` and skips the crashing prompt - the real mic can then be used even
 /// under `flutter run`. If false (the usual case, since VS Code/terminal has no speech usage description) we fall back to the info button.
-final _macOSDebugSpeechAvailableProvider = FutureProvider.autoDispose<bool>((ref) async => ref.read(keyboardSpeechToTextProvider).hasPermission);
+final _macOSDebugSpeechAvailableProvider = FutureProvider.autoDispose<bool>((ref) async => ref.read(keyboardSpeechToTextProvider).hasPermission());
 
 class MicrophoneButton extends GazeKeyboardUtilityButton {
   MicrophoneButton({

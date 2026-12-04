@@ -8,218 +8,15 @@ part of 'pointer_view.provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Animation Controller
-
-@ProviderFor(PointerAnimationController)
-final pointerAnimationControllerProvider = PointerAnimationControllerFamily._();
-
-/// Animation Controller
-final class PointerAnimationControllerProvider
-    extends $NotifierProvider<PointerAnimationController, AnimationController> {
-  /// Animation Controller
-  PointerAnimationControllerProvider._({
-    required PointerAnimationControllerFamily super.from,
-    required TickerProvider super.argument,
-  }) : super(
-         retry: null,
-         name: r'pointerAnimationControllerProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
-
-  @override
-  String debugGetCreateSourceHash() => _$pointerAnimationControllerHash();
-
-  @override
-  String toString() {
-    return r'pointerAnimationControllerProvider'
-        ''
-        '($argument)';
-  }
-
-  @$internal
-  @override
-  PointerAnimationController create() => PointerAnimationController();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(AnimationController value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<AnimationController>(value),
-    );
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is PointerAnimationControllerProvider &&
-        other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
-  }
-}
-
-String _$pointerAnimationControllerHash() =>
-    r'6e071f419b81615ab7f6403e91282cf6b658bd32';
-
-/// Animation Controller
-
-final class PointerAnimationControllerFamily extends $Family
-    with
-        $ClassFamilyOverride<
-          PointerAnimationController,
-          AnimationController,
-          AnimationController,
-          AnimationController,
-          TickerProvider
-        > {
-  PointerAnimationControllerFamily._()
-    : super(
-        retry: null,
-        name: r'pointerAnimationControllerProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  /// Animation Controller
-
-  PointerAnimationControllerProvider call({required TickerProvider vsync}) =>
-      PointerAnimationControllerProvider._(argument: vsync, from: this);
-
-  @override
-  String toString() => r'pointerAnimationControllerProvider';
-}
-
-/// Animation Controller
-
-abstract class _$PointerAnimationController
-    extends $Notifier<AnimationController> {
-  late final _$args = ref.$arg as TickerProvider;
-  TickerProvider get vsync => _$args;
-
-  AnimationController build({required TickerProvider vsync});
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AnimationController, AnimationController>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<AnimationController, AnimationController>,
-              AnimationController,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, () => build(vsync: _$args));
-  }
-}
-
-@ProviderFor(PointerAnimation)
-final pointerAnimationProvider = PointerAnimationFamily._();
-
-final class PointerAnimationProvider
-    extends $NotifierProvider<PointerAnimation, Animation<double>> {
-  PointerAnimationProvider._({
-    required PointerAnimationFamily super.from,
-    required TickerProvider super.argument,
-  }) : super(
-         retry: null,
-         name: r'pointerAnimationProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
-
-  @override
-  String debugGetCreateSourceHash() => _$pointerAnimationHash();
-
-  @override
-  String toString() {
-    return r'pointerAnimationProvider'
-        ''
-        '($argument)';
-  }
-
-  @$internal
-  @override
-  PointerAnimation create() => PointerAnimation();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(Animation<double> value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<Animation<double>>(value),
-    );
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is PointerAnimationProvider && other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
-  }
-}
-
-String _$pointerAnimationHash() => r'334d78d535c1a588bea85cd0f06f81c3597d0e4e';
-
-final class PointerAnimationFamily extends $Family
-    with
-        $ClassFamilyOverride<
-          PointerAnimation,
-          Animation<double>,
-          Animation<double>,
-          Animation<double>,
-          TickerProvider
-        > {
-  PointerAnimationFamily._()
-    : super(
-        retry: null,
-        name: r'pointerAnimationProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  PointerAnimationProvider call({required TickerProvider vsync}) =>
-      PointerAnimationProvider._(argument: vsync, from: this);
-
-  @override
-  String toString() => r'pointerAnimationProvider';
-}
-
-abstract class _$PointerAnimation extends $Notifier<Animation<double>> {
-  late final _$args = ref.$arg as TickerProvider;
-  TickerProvider get vsync => _$args;
-
-  Animation<double> build({required TickerProvider vsync});
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<Animation<double>, Animation<double>>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<Animation<double>, Animation<double>>,
-              Animation<double>,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, () => build(vsync: _$args));
-  }
-}
+/// Whether the gaze moved recently; turns false after 1.2 s without movement.
 
 @ProviderFor(PointerIsMoving)
 final pointerIsMovingProvider = PointerIsMovingProvider._();
 
+/// Whether the gaze moved recently; turns false after 1.2 s without movement.
 final class PointerIsMovingProvider
     extends $NotifierProvider<PointerIsMoving, bool> {
+  /// Whether the gaze moved recently; turns false after 1.2 s without movement.
   PointerIsMovingProvider._()
     : super(
         from: null,
@@ -248,6 +45,8 @@ final class PointerIsMovingProvider
 }
 
 String _$pointerIsMovingHash() => r'1b8ce36b3352a45ba2cd969ced738e780eed33b6';
+
+/// Whether the gaze moved recently; turns false after 1.2 s without movement.
 
 abstract class _$PointerIsMoving extends $Notifier<bool> {
   bool build();
@@ -303,7 +102,7 @@ final class PointerOpacityProvider
   }
 }
 
-String _$pointerOpacityHash() => r'727d06f62551cab2f88e727bb0ec4e7794ea245f';
+String _$pointerOpacityHash() => r'7b76a48dd3523a99c65242b773bafbb69988df51';
 
 /// Gaze Pointer appears shortly and is then faded out -> current opacity
 
@@ -325,11 +124,15 @@ abstract class _$PointerOpacity extends $Notifier<double> {
   }
 }
 
+/// Gaze Pointer Color: the color of the pointer style, for every [GazePointerType].
+
 @ProviderFor(PointerColor)
 final pointerColorProvider = PointerColorFamily._();
 
+/// Gaze Pointer Color: the color of the pointer style, for every [GazePointerType].
 final class PointerColorProvider
     extends $NotifierProvider<PointerColor, Color> {
+  /// Gaze Pointer Color: the color of the pointer style, for every [GazePointerType].
   PointerColorProvider._({
     required PointerColorFamily super.from,
     required GazePointerType super.argument,
@@ -374,7 +177,9 @@ final class PointerColorProvider
   }
 }
 
-String _$pointerColorHash() => r'48c839ee1718a4ed70cb5c8b223875b8a188886c';
+String _$pointerColorHash() => r'c4170ecb754d9539e1a5930c186f5ec3ffd47fbc';
+
+/// Gaze Pointer Color: the color of the pointer style, for every [GazePointerType].
 
 final class PointerColorFamily extends $Family
     with
@@ -394,12 +199,16 @@ final class PointerColorFamily extends $Family
         isAutoDispose: true,
       );
 
+  /// Gaze Pointer Color: the color of the pointer style, for every [GazePointerType].
+
   PointerColorProvider call({required GazePointerType type}) =>
       PointerColorProvider._(argument: type, from: this);
 
   @override
   String toString() => r'pointerColorProvider';
 }
+
+/// Gaze Pointer Color: the color of the pointer style, for every [GazePointerType].
 
 abstract class _$PointerColor extends $Notifier<Color> {
   late final _$args = ref.$arg as GazePointerType;
@@ -474,7 +283,7 @@ final class PointerSizeProvider extends $NotifierProvider<PointerSize, double> {
   }
 }
 
-String _$pointerSizeHash() => r'64e0f8e2c0cf221b3c380cce07bfd35bfc17f0c5';
+String _$pointerSizeHash() => r'12d4d1b2dabc346caae2b953b6e12888f9fd8a00';
 
 /// Gaze Pointer Circle Size
 
@@ -528,15 +337,15 @@ abstract class _$PointerSize extends $Notifier<double> {
   }
 }
 
-/// Gaze Pointer Offset
+/// Gaze Pointer Offset: the top left of the drawn pointer.
 
 @ProviderFor(PointerOffset)
 final pointerOffsetProvider = PointerOffsetProvider._();
 
-/// Gaze Pointer Offset
+/// Gaze Pointer Offset: the top left of the drawn pointer.
 final class PointerOffsetProvider
     extends $NotifierProvider<PointerOffset, Offset> {
-  /// Gaze Pointer Offset
+  /// Gaze Pointer Offset: the top left of the drawn pointer.
   PointerOffsetProvider._()
     : super(
         from: null,
@@ -566,7 +375,7 @@ final class PointerOffsetProvider
 
 String _$pointerOffsetHash() => r'b865fafaeea979307ea9327532cc8cfc2748eb1b';
 
-/// Gaze Pointer Offset
+/// Gaze Pointer Offset: the top left of the drawn pointer.
 
 abstract class _$PointerOffset extends $Notifier<Offset> {
   Offset build();
@@ -586,15 +395,19 @@ abstract class _$PointerOffset extends $Notifier<Offset> {
   }
 }
 
+/// The recent pointer positions, newest first.
+
 @ProviderFor(PointerHistory)
 final pointerHistoryProvider = PointerHistoryProvider._();
 
+/// The recent pointer positions, newest first.
 final class PointerHistoryProvider
     extends
         $NotifierProvider<
           PointerHistory,
           Queue<(GlobalKey<State<StatefulWidget>>, Offset)>
         > {
+  /// The recent pointer positions, newest first.
   PointerHistoryProvider._()
     : super(
         from: null,
@@ -629,6 +442,8 @@ final class PointerHistoryProvider
 
 String _$pointerHistoryHash() => r'5287b52caf12e35d985f7e96088f9c299b829105';
 
+/// The recent pointer positions, newest first.
+
 abstract class _$PointerHistory
     extends $Notifier<Queue<(GlobalKey<State<StatefulWidget>>, Offset)>> {
   Queue<(GlobalKey<State<StatefulWidget>>, Offset)> build();
@@ -649,124 +464,6 @@ abstract class _$PointerHistory
                 Queue<(GlobalKey<State<StatefulWidget>>, Offset)>
               >,
               Queue<(GlobalKey<State<StatefulWidget>>, Offset)>,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
-/// Gaze Pointer Fixation Point
-
-@ProviderFor(PointerFixationPoint)
-final pointerFixationPointProvider = PointerFixationPointProvider._();
-
-/// Gaze Pointer Fixation Point
-final class PointerFixationPointProvider
-    extends $NotifierProvider<PointerFixationPoint, Offset> {
-  /// Gaze Pointer Fixation Point
-  PointerFixationPointProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'pointerFixationPointProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$pointerFixationPointHash();
-
-  @$internal
-  @override
-  PointerFixationPoint create() => PointerFixationPoint();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(Offset value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<Offset>(value),
-    );
-  }
-}
-
-String _$pointerFixationPointHash() =>
-    r'30365f0aa87b69a9e8a75ddc90185455ffd4a71a';
-
-/// Gaze Pointer Fixation Point
-
-abstract class _$PointerFixationPoint extends $Notifier<Offset> {
-  Offset build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<Offset, Offset>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<Offset, Offset>,
-              Offset,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
-/// Gaze Pointer Fixation Radius
-
-@ProviderFor(PointerFixationRadius)
-final pointerFixationRadiusProvider = PointerFixationRadiusProvider._();
-
-/// Gaze Pointer Fixation Radius
-final class PointerFixationRadiusProvider
-    extends $NotifierProvider<PointerFixationRadius, double> {
-  /// Gaze Pointer Fixation Radius
-  PointerFixationRadiusProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'pointerFixationRadiusProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$pointerFixationRadiusHash();
-
-  @$internal
-  @override
-  PointerFixationRadius create() => PointerFixationRadius();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(double value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<double>(value),
-    );
-  }
-}
-
-String _$pointerFixationRadiusHash() =>
-    r'9b571565e8267bb0ec6475b5227fe8d27c3b18f6';
-
-/// Gaze Pointer Fixation Radius
-
-abstract class _$PointerFixationRadius extends $Notifier<double> {
-  double build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<double, double>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<double, double>,
-              double,
               Object?,
               Object?
             >;

@@ -7,8 +7,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../api.dart';
+import '../core/simple_notifiers.dart';
+import 'button/button.dart';
+import 'target/gaze_target.dart';
 
 final obscureTextProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(true));
 
@@ -126,7 +127,7 @@ class _GazeTextField extends StatelessWidget {
   }
 }
 
-class _TextFieldGazeTarget extends StatelessWidget {
+class _TextFieldGazeTarget extends StatefulWidget {
   const _TextFieldGazeTarget({
     required this.route,
     required this.properties,
@@ -144,23 +145,28 @@ class _TextFieldGazeTarget extends StatelessWidget {
   final void Function()? onTap;
 
   @override
+  State<_TextFieldGazeTarget> createState() => _TextFieldGazeTargetState();
+}
+
+class _TextFieldGazeTargetState extends State<_TextFieldGazeTarget> {
+  // Stable across rebuilds: the key is the identity of the registered snap target.
+  final GlobalKey _key = GlobalKey();
+
+  @override
   Widget build(BuildContext context) {
+    final properties = widget.properties;
     return Flexible(
       child: GazeTarget(
-        onGazed: onTap,
-        wrappedKey: GlobalKey(),
-        properties: GazeTargetProperties(
-          route: route,
-          gazeInteractive: properties.enabled,
-          durationMs: properties.dwellMs,
-        ),
+        onGazed: widget.onTap,
+        wrappedKey: _key,
+        properties: GazeTargetProperties(route: widget.route, gazeInteractive: properties.enabled, durationMs: properties.dwellMs),
         wrappedWidget: Positioned.directional(
           textDirection: TextDirection.ltr,
           child: TextField(
-            focusNode: focusNode,
-            controller: controller,
+            focusNode: widget.focusNode,
+            controller: widget.controller,
             keyboardType: TextInputType.none,
-            onTap: onTap,
+            onTap: widget.onTap,
             // GazeTextFieldProperties
             maxLength: properties.maxLength,
             style: properties.style,
@@ -175,7 +181,7 @@ class _TextFieldGazeTarget extends StatelessWidget {
             autofocus: properties.autofocus,
             enableSuggestions: properties.enableSuggestions,
             expands: properties.expands,
-            obscureText: properties.obscureText && obscureText,
+            obscureText: properties.obscureText && widget.obscureText,
             maxLines: properties.obscureText ? 1 : null,
             inputFormatters: properties.inputFormatters,
           ),

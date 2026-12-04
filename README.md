@@ -14,7 +14,6 @@ A visible ring follows the user's gaze on screen. This gives the user direct fee
 
 The pointer view (`GazePointerView`) is added once as an overlay above the app. While the in-app snap is on (the default, `GazeInteractiveState.snapActive`), it draws the **snap ring and highlight box** (see "Snap to Item" below). The pointer type of `GazePointerState` only applies to the plain pointer that is drawn while the snap is off (for hosts whose gaze is snapped by an external driver):
 - **Passive**: A static circle that follows the gaze position.
-- **Active**: Shows a progress ring animation when the user fixates on a point of the screen.
 - **History**: Leaves a fading trail of past positions, helpful for calibration and debugging.
 
 The look of the ring and the box is a `GazePointerStyle` (size, color, border width, opacity, optional center dot). It is `GazeSettings.pointerStyle`; a host can also set it in memory only with `GazeInteractiveState.pointerStyle`.
@@ -89,24 +88,29 @@ The pointer visualization itself, added as an overlay to the app. It draws the s
 
 ## Sound Feedback
 
-Auditory feedback is important for gaze interaction because the user's eyes are already occupied with looking at targets - they can't simultaneously watch for visual confirmation elsewhere. A click sound plays on each successful selection (configurable between typewriter and keyboard sounds, with adjustable volume or mute).
+Auditory feedback is important for gaze interaction because the user's eyes are already occupied with looking at targets - they can't simultaneously watch for visual confirmation elsewhere. A click sound plays on each successful selection (configurable between typewriter and keyboard sounds, with adjustable volume or mute). The sound is played through a `GazeSoundPlayer`; the default `AudioplayersGazeSoundPlayer` uses the audioplayers plugin, a host can pass its own to `GazeInteractiveState(soundPlayer: ...)`.
 
 ## Architecture
 
 ```
 GazeContext                        <- Wraps the entire app, provides gaze state
   |
-  +-- GazeInteractiveState         <- Central coordinator
+  +-- GazeInteractiveState         <- Thin facade for hosts and widgets, composes:
   |     |
-  |     +-- Registered elements    <- All interactive widgets register here (snap targets and others)
-  |     +-- Snap runtime           <- GazeSnapEngine over the targets of the current route
-  |     +-- Settings               <- Dwell times, pointer, sounds, scroll speed, etc.
-  |     +-- Predicate function     <- Hit-test decision for the non-snap elements
+  |     +-- GazeElementRegistry    <- registry/: registered elements and their cached bounds (+ GazeBoundsRefresher)
+  |     +-- GazeHitTester          <- hit_test/: enters / leaves the non-selectables the pointer overlaps
+  |     +-- GazePointerRegistry    <- pointer/: pointer views, which one gets the gaze and draws the highlight (+ GazeIdleTimer)
+  |     +-- GazeRouting            <- routing/: current route, active flag, route filter
+  |     +-- GazeInAppSnap          <- snap/: GazeSnapEngine over the selectables of the current route
+  |     +-- GazeSettingsController <- settings/: dwell times, pointer, sounds, scroll speed, etc.
+  |     +-- diagnostics/           <- rate-limited element errors, "no element reachable" episodes
+  |     +-- GazeSpeechInput        <- services/: dictation of the keyboard microphone button
+  |     +-- GazeSoundPlayer        <- services/: click sound
   |
   +-- GazePointerView              <- Draws the snap ring and highlight box
   |     |
   |     +-- Receives gaze data from eye tracker
-  |     +-- Feeds the snap runtime, detects fixation
+  |     +-- Feeds the snap runtime and the hit tester
   |
   +-- Interactive Widgets           <- Buttons, keyboard keys, switches, etc.
         |
@@ -115,7 +119,9 @@ GazeContext                        <- Wraps the entire app, provides gaze state
         +-- Activated through onActivate once its dwell completed
 ```
 
-The eye tracker feeds gaze coordinates into `GazeInteractiveState`. On every update, the snap engine resolves the gaze onto one of the registered selectables of the current route, holds it and runs its dwell; the pointer view draws the highlight box. Other registered elements (scrollables, `GazeView`) are found by a hit-test sweep (accounting for shape, border radius, and the configurable overlap factor); they receive `onGazeEnter` / `onGazeLeave`.
+The eye tracker feeds gaze coordinates into `GazeInteractiveState`. On every update, the snap engine resolves the gaze onto one of the registered selectables of the current route, holds it and runs its dwell; the pointer view draws the highlight box. Other registered elements (scrollables, `GazeView`) are found by a hit-test sweep: an element of the current route is looked at when it overlaps the inner area of the pointer (30% to 60% of its size); it receives `onGazeEnter` / `onGazeLeave`. Which elements belong to the current route is decided by `GazeInteractiveState.routeFilter` (default: the element's route equals the current route or is null).
+
+The dictation of the keyboard goes through a `GazeSpeechInput` (default `SpeechToTextGazeSpeechInput`, speech_to_text plugin). Both default adapters touch their plugin only when first used, so creating the state has no global side effect.
 
 All settings - dwell time duration, pointer style, sound volume, scroll speed - are one immutable `GazeSettings` value that a `GazeSettingsStore` loads and saves (`SharedPreferencesGazeSettingsStore` keeps them on the device, `InMemoryGazeSettingsStore` for tests).
 

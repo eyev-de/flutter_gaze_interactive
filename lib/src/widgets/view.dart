@@ -11,9 +11,12 @@ import '../core/element_data.dart';
 import '../core/element_type.dart';
 import '../core/extensions.dart';
 import '../core/scroll_direction.dart';
-import '../state.dart';
+import '../gaze_interactive_provider.dart';
+import '../gaze_interactive_state.dart';
 
-class GazeView extends StatelessWidget {
+/// Reports the gaze entering and leaving its [child] and turns gaze at the edges of the child into scroll commands.
+class GazeView extends StatefulWidget {
+  /// Creates a gaze view on [route].
   const GazeView({
     super.key,
     required this.child,
@@ -40,19 +43,27 @@ class GazeView extends StatelessWidget {
   final double scrollAreaBottom;
 
   @override
+  State<GazeView> createState() => _GazeViewState();
+}
+
+class _GazeViewState extends State<GazeView> {
+  // Stable across rebuilds: the key is the identity of the registered element.
+  final GlobalKey _key = GlobalKey();
+
+  @override
   Widget build(BuildContext context) {
     return GazeViewImpl(
-      wrappedKey: GlobalKey(),
-      route: route,
-      onGazeEnter: onGazeEnter,
-      onGazeLeave: onGazeLeave,
-      onGaze: onGaze,
-      onScroll: onScroll,
-      scrollAreaLeft: scrollAreaLeft,
-      scrollAreaRight: scrollAreaRight,
-      scrollAreaTop: scrollAreaTop,
-      scrollAreaBottom: scrollAreaBottom,
-      child: child,
+      wrappedKey: _key,
+      route: widget.route,
+      onGazeEnter: widget.onGazeEnter,
+      onGazeLeave: widget.onGazeLeave,
+      onGaze: widget.onGaze,
+      onScroll: widget.onScroll,
+      scrollAreaLeft: widget.scrollAreaLeft,
+      scrollAreaRight: widget.scrollAreaRight,
+      scrollAreaTop: widget.scrollAreaTop,
+      scrollAreaBottom: widget.scrollAreaBottom,
+      child: widget.child,
     );
   }
 }

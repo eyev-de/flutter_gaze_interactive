@@ -15,15 +15,22 @@ Flutter package (`gaze_interactive`) by eyeV GmbH that provides gaze-interactive
 lib/
   api.dart              # Public API barrel file (library gaze_interactive)
   src/
-    state.dart          # Core GazeInteractiveState + Riverpod providers
-    settings/           # GazeSettings, GazeSettingsStore (+ SharedPreferences / in-memory), controller, notifier
+    gaze_interactive_state.dart     # GazeInteractiveState: thin facade composing the parts below
+    gaze_interactive_provider.dart  # gazeInteractiveProvider
     context.dart        # GazeContext widget
-    core/               # Core utilities, models, extensions, constants
-    snap/               # Snap-to-item engine (GazeSnapEngine), in-app snap runtime, targets, resolver
+    core/               # Core utilities, models, extensions, constants, clock, ref holder
+    registry/           # GazeElementRegistry (registered elements, cached bounds), GazeBoundsRefresher
+    hit_test/           # GazeHitTester (sweep for non-selectables), GazeSweepGate (movement gate)
+    pointer/            # GazePointerRegistry (pointer views, highlight owner), GazeIdleTimer
+    routing/            # GazeRouting (current route, active flag, route filter)
+    diagnostics/        # Rate-limited element errors, reachability episodes, diagnostic sink
+    services/           # GazeSpeechInput / GazeSoundPlayer interfaces + plugin adapters, click sound provider
+    settings/           # GazeSettings, GazeSettingsStore (+ SharedPreferences / in-memory), controller, notifier
+    snap/               # Snap-to-item engine (GazeSnapEngine), in-app snap runtime, target builder, view state, resolver
     widgets/
       button/           # GazeButton
       target/           # GazeTarget: registers an element as a snap target, static background
-      keyboard/         # Full gaze keyboard with utility buttons, layouts, speech-to-text
+      keyboard/         # Full gaze keyboard with utility buttons, layouts; speech/ = dictation providers
       pointer/          # Gaze pointer view and state
       scrollable/       # Gaze-controlled scrolling
       switch_button/    # Toggle switch
@@ -37,7 +44,9 @@ test/                   # Tests
 ```
 
 ## Key Architecture
-- `GazeInteractiveState` (in `lib/src/state.dart`) is the central state object. It manages gaze view registration/unregistration, pointer movement and fixation.
+- `GazeInteractiveState` (in `lib/src/gaze_interactive_state.dart`) is a thin facade that hosts and widgets talk to. It composes single-purpose classes: `GazeElementRegistry`, `GazeHitTester`, `GazePointerRegistry`, `GazeRouting`, `GazeInAppSnap`, `GazeSettingsController`, the diagnostics and the services. Selectables are driven by the snap runtime (never entered by the hit-test sweep); every other element is entered by `GazeHitTester` when it belongs to the current route (`routeFilter`) and overlaps the pointer.
+- Speech-to-text and the click sound sit behind `GazeSpeechInput` / `GazeSoundPlayer` (`lib/src/services/`); hosts pass their own to `GazeInteractiveState`, the defaults are the speech_to_text / audioplayers adapters (no plugin access before first use).
+- Nothing under `lib/src` imports `lib/api.dart`; `api.dart` exports with explicit `show` lists only.
 - Provided via `gazeInteractiveProvider` (Riverpod Provider), created with a `GazeSettingsStore`.
 - User settings (dwell times, pointer style, sound, scroll factor, keyboard sizes, etc.) are one immutable `GazeSettings` (`lib/src/settings/`). `GazeSettingsController` holds the current value and saves changes through the `GazeSettingsStore`; `state.settings` (a `GazeSettingsNotifier` provider) follows it and the per-setting providers (`state.duration`, ...) select from it. `SharedPreferencesGazeSettingsStore` (the only file that imports shared_preferences) keeps the existing preference keys; `readOnly: true` is for secondary engines.
 - Generated files (`*.g.dart`, `*.freezed.dart`) are created by `build_runner`.

@@ -7,13 +7,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../api.dart';
+import '../../../core/extensions.dart';
 import '../../../core/text_editing_controller_notifier.dart';
+import '../keyboard_utility_buttons.dart';
 
 class MoveCursorLeftButton extends GazeKeyboardUtilityButton {
   MoveCursorLeftButton({super.key, required super.state, required super.node, super.label = 'Cursor'});
 
-  late final controllerTextProvider = NotifierProvider<TextEditingControllerTextNotifier, String>(() => TextEditingControllerTextNotifier(controller: state.controller));
+  late final controllerTextProvider = NotifierProvider<TextEditingControllerTextNotifier, String>(
+    () => TextEditingControllerTextNotifier(controller: state.controller),
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

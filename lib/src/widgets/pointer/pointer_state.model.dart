@@ -4,25 +4,22 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
-import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'pointer_action.enum.dart';
+
 import 'pointer_type.enum.dart';
 
 part 'pointer_state.model.freezed.dart';
 
+/// Configuration of a `GazePointerView`.
 @freezed
 sealed class GazePointerState with _$GazePointerState {
   factory GazePointerState({
-    // type: passive (static circle), active (circle with animation on fixation)
+    // type: passive (static circle) or history (trail of past positions)
     @Default(GazePointerType.passive) GazePointerType type,
     // fixed opacity of the pointer (overrides the configured pointer opacity)
     @Default(null) double? absoluteOpacityValue,
     // can leave the view bounds, used for windows on desktop platforms that are partially interactive
     @Default(false) bool canLeaveBounds,
-    // action on pointer
-    @Default(GazePointerAction.click) GazePointerAction action,
-    Function(Offset)? onAction,
   }) = _GazePointerState;
 
   GazePointerState._();

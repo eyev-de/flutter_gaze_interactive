@@ -4,8 +4,6 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
-import 'dart:math';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -15,14 +13,19 @@ import '../../../core/element_data.dart';
 import '../../../core/element_type.dart';
 import '../../../core/extensions.dart';
 import '../../../core/gaze_pointer_style.dart';
-import '../../../snap/gaze_in_app_snap.dart' show GazeSnapViewState;
-import '../../../state.dart';
+import '../../../gaze_interactive_provider.dart';
+import '../../../gaze_interactive_state.dart';
+import '../../../snap/gaze_snap_view_state.dart';
 import '../../snap/gaze_snap_highlight.dart';
 import '../pointer_state.model.dart';
 import '../pointer_type.enum.dart';
 import 'pointer_circle.dart';
+import 'pointer_history_trail.dart';
 import 'pointer_view.provider.dart';
+import 'pointer_visibility.provider.dart';
 
+/// The pointer overlay: receives the gaze of the host, draws the snap ring and highlight box (or the plain pointer while the snap is off) and
+/// feeds the pointer position to the gaze layer. Add it once above the app.
 class GazePointerView extends ConsumerWidget {
   GazePointerView({Key? key, GazePointerState? state}) : _state = state ?? GazePointerState(), super(key: key);
 
@@ -30,7 +33,6 @@ class GazePointerView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // if (_state.type == GazePointerType.passive) return _PointerPassiveView(state: _state);
     return _PointerView(state: _state);
   }
 }
@@ -44,19 +46,16 @@ class _PointerView extends ConsumerStatefulWidget {
   _PointerViewState createState() => _PointerViewState();
 }
 
-class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderStateMixin {
+class _PointerViewState extends ConsumerState<_PointerView> {
   _PointerViewState();
 
   final _wrappedKey = GlobalKey();
   bool _isDragging = false;
 
-  /// Last point used for hit-testing (gaze clamped to the screen). The fixation action fires here, so a click lands where the element
-  /// was found, even at the screen edge where the drawn pointer is clamped further inside.
-  Offset? _lastHitPoint;
   late final GazeInteractiveState _gazeState;
 
   /// GazePointerData
-  late final gazePointerData = GazePointerData(key: _wrappedKey, onGaze: _onGazeData, onFixation: _onFixation);
+  late final gazePointerData = GazePointerData(key: _wrappedKey, onGaze: _onGazeData);
 
   // on moving -> updated gaze data
   void _onGazeData(Offset gaze) {
@@ -76,25 +75,13 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
     // The drawn pointer is clamped so that it stays fully on screen, but the hit-test point only to the screen itself: otherwise it
     // could never get closer than size / 2 to an edge and targets in the corners (e.g. an exit button) were unreachable.
     final hitPoint = widget.state.canLeaveBounds ? gaze : context.clampGazePointToScreen(gaze);
-    _lastHitPoint = hitPoint;
     if (!widget.state.canLeaveBounds) _gazeState.snapViewport = _screenRect();
     gazePointerData.onPointerMove?.call(hitPoint, Size(size, size));
-    if (widget.state.type == GazePointerType.active && _leftFixationRadius(gaze)) {
-      ref.read(pointerAnimationControllerProvider(vsync: this)).reset();
-    }
   }
 
   Rect? _screenRect() {
     final media = MediaQuery.maybeOf(context);
     return media == null ? null : Offset.zero & media.size;
-  }
-
-  // on fixation -> user focuses on one point
-  void _onFixation() {
-    if (!mounted || widget.state.type != GazePointerType.active) return;
-    if (ref.read(pointerAnimationControllerProvider(vsync: this)).isAnimating) return;
-    ref.read(pointerFixationPointProvider.notifier).point = ref.read(pointerOffsetProvider);
-    ref.read(pointerAnimationControllerProvider(vsync: this)).forward();
   }
 
   @override
@@ -106,20 +93,6 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
     SchedulerBinding.instance.addPostFrameCallback((_) async {
       if (mounted) ref.read(pointerIsMovingProvider.notifier).move();
     });
-    // gaze pointer type is active -> animate fixation
-    ref.read(pointerAnimationProvider(vsync: this));
-    ref.read(pointerAnimationControllerProvider(vsync: this)).addStatusListener((status) {
-      if (status == AnimationStatus.completed) {
-        if (mounted) ref.read(pointerAnimationControllerProvider(vsync: this)).reset();
-        final _pointerOffset = ref.read(pointerOffsetProvider);
-        final _size = ref.read(pointerSizeProvider(type: widget.state.type));
-        widget.state.onAction?.call(_lastHitPoint ?? _pointerOffset + Offset(_size / 2, _size / 2));
-      }
-    });
-    gazePointerData.onIdle = () {
-      if (!mounted) return;
-      ref.read(pointerAnimationControllerProvider(vsync: this)).reset();
-    };
     _gazeState.register(gazePointerData);
   }
 
@@ -148,17 +121,6 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {},
-      onTapDown: (details) {
-        if (mounted && kDebugMode) {
-          ref.read(gazeInteractiveProvider).onFixation();
-        }
-      },
-      onTapUp: (details) {
-        if (kDebugMode && widget.state.type == GazePointerType.active) {
-          final controller = ref.read(pointerAnimationControllerProvider(vsync: this));
-          if (!controller.isAnimating) controller.forward();
-        }
-      },
       onPanStart: (details) {
         _isDragging = true;
         _callOnGazeNormalized(context, details.globalPosition, size);
@@ -217,8 +179,6 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
     final _pointerOffset = ref.watch(pointerOffsetProvider);
     final _opacity = ref.watch(pointerOpacityProvider);
     final calculatedOpacity = widget.state.absoluteOpacityValue != null ? widget.state.absoluteOpacityValue! : _opacity;
-    ref.watch(pointerAnimationControllerProvider(vsync: this));
-    final _animation = ref.watch(pointerAnimationProvider(vsync: this));
     // The style of the snap pointer: the pointer style of the settings (watched, so a settings change redraws).
     final baseStyle = ref.watch(_gazeState.pointerStyleSetting);
     // The fade of the free ring: the passive pointer's fade factor (1 while the gaze moves, faded out / dim afterwards).
@@ -243,7 +203,7 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
           children: [
             // HISTORY POINTER
             if (type == GazePointerType.history) ...[
-              _PointerHistory(size: _size),
+              PointerHistoryTrail(size: _size),
               if (drawLayer) _snapLayer(boxStyle: baseStyle, ringStyle: ringStyle, freeOpacity: freeOpacity, showRingWhenFree: false),
               // history pointer on top of faded out pointers - draggable
               Positioned(
@@ -260,26 +220,7 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
                   },
                   onPanEnd: (_) => _isDragging = false,
                   onPanCancel: () => _isDragging = false,
-                  child: PointerCircle(type: GazePointerType.history, size: _size, animation: _animation),
-                ),
-              ),
-            ],
-            // ACTIVE POINTER: the fixation ring stays, the snap box (if any) is drawn under it
-            if (type == GazePointerType.active) ...[
-              if (drawLayer) _snapLayer(boxStyle: baseStyle, ringStyle: ringStyle, freeOpacity: freeOpacity, showRingWhenFree: false),
-              Positioned(
-                left: _pointerOffset.dx,
-                top: _pointerOffset.dy,
-                child: Builder(
-                  builder: (context) => _gestures(
-                    context,
-                    size: _size,
-                    child: AnimatedOpacity(
-                      opacity: calculatedOpacity,
-                      duration: const Duration(milliseconds: 150),
-                      child: PointerCircle(type: type, size: _size, animation: _animation),
-                    ),
-                  ),
+                  child: PointerCircle(type: GazePointerType.history, size: _size),
                 ),
               ),
             ],
@@ -300,7 +241,7 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
                         : AnimatedOpacity(
                             opacity: calculatedOpacity,
                             duration: const Duration(milliseconds: 150),
-                            child: PointerCircle(type: type, size: _size, animation: _animation),
+                            child: PointerCircle(type: type, size: _size),
                           ),
                   ),
                 ),
@@ -319,48 +260,6 @@ class _PointerViewState extends ConsumerState<_PointerView> with TickerProviderS
     ref.read(pointerOffsetProvider.notifier).update(offset: clampedTopLeft);
     // Same split as in _onGazeData: draw the pointer inside the screen, hit-test the point clamped to the screen only.
     final hitPoint = widget.state.canLeaveBounds ? center : context.clampGazePointToScreen(center);
-    _lastHitPoint = hitPoint;
     ref.read(gazeInteractiveProvider).onDragMove(hitPoint, origin: _wrappedKey, size);
-  }
-
-  bool _leftFixationRadius(Offset gaze) {
-    final _fixationPoint = ref.read(pointerFixationPointProvider);
-    final _fixationRadius = ref.read(pointerFixationRadiusProvider);
-    return (gaze - _fixationPoint).distanceSquared > pow(_fixationRadius, 2);
-  }
-}
-
-/// Widget to show pointer history with fade out animation
-class _PointerHistory extends ConsumerWidget {
-  const _PointerHistory({required this.size});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final _pointerHistory = ref.watch(pointerHistoryProvider);
-    return Stack(
-      children: [
-        ..._pointerHistory.toList().mapIndexed((element, index) {
-          return Positioned(
-            left: element.$2.dx,
-            top: element.$2.dy,
-            child: TweenAnimationBuilder<double>(
-              key: element.$1,
-              tween: Tween(begin: 1, end: 0),
-              duration: const Duration(seconds: 1),
-              builder: (context, opacity, child) => Opacity(opacity: opacity, child: child),
-              onEnd: () {
-                if (_pointerHistory.isEmpty) return;
-                if (index != _pointerHistory.length - 1) return;
-                // Ensure that the last item is removed after fading out
-                Future.delayed(const Duration(seconds: 1), _pointerHistory.removeLast);
-              },
-              child: PointerCircle(type: GazePointerType.history, size: size),
-            ),
-          );
-        }),
-      ],
-    );
   }
 }

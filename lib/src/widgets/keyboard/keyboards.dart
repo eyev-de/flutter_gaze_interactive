@@ -9,8 +9,11 @@ import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../../../api.dart';
+import '../../core/constants.dart';
 import '../../core/extensions.dart';
+import 'keyboard_key.dart';
+import 'keyboard_key_type.enum.dart';
+import 'keyboard_state.dart';
 
 enum Language { german, english }
 

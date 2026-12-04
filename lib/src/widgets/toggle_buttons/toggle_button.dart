@@ -6,8 +6,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-
-import '../../../api.dart';
+import '../button/button.dart';
 
 class GazeToggleButton {
   GazeToggleButton({required this.label, this.icon, this.onTap, this.active = false, this.onButtonColor, this.dwellMs});

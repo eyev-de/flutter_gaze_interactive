@@ -1,0 +1,62 @@
+//  Gaze Interactive
+//
+//  Created by the eyeV app dev team.
+//  Copyright © eyeV GmbH. All rights reserved.
+//
+
+import 'dart:io';
+
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../../../gaze_interactive_provider.dart';
+import '../../../services/gaze_speech_locale.dart';
+
+part 'keyboard_speech_locale.provider.g.dart';
+
+/// The language of the dictation, defaults to the system locale (e.g. `de-DE`).
+@Riverpod(keepAlive: true)
+class KeyboardSpeechToTextLocale extends _$KeyboardSpeechToTextLocale {
+  @override
+  String build() => Platform.localeName.replaceAll('_', '-');
+
+  /// The current locale id.
+  String get locale => state;
+  set locale(String value) => state = value;
+}
+
+/// The languages the speech input offers.
+@Riverpod(keepAlive: true)
+class KeyboardSpeechToTextLocales extends _$KeyboardSpeechToTextLocales {
+  @override
+  AsyncValue<List<GazeSpeechLocale>> build() {
+    _load();
+    return const AsyncValue.loading();
+  }
+
+  Future<void> _load() async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() => ref.read(gazeInteractiveProvider).speechInput.locales());
+  }
+}
+
+/// Whether the speech input works and offers the dictation locale: null before the first check.
+@Riverpod(keepAlive: true)
+class KeyboardSpeechToTextAvailable extends _$KeyboardSpeechToTextAvailable {
+  @override
+  AsyncValue<bool?> build() {
+    init();
+    return const AsyncValue.data(null);
+  }
+
+  /// Starts the speech input and checks it again.
+  Future<void> init() async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(_initialize);
+  }
+
+  Future<bool> _initialize() async {
+    final locale = ref.read(keyboardSpeechToTextLocaleProvider);
+    final available = await ref.read(gazeInteractiveProvider).speechInput.initialize(localeId: locale == 'en-UK' ? 'en-GB' : locale);
+    return ref.mounted && available;
+  }
+}

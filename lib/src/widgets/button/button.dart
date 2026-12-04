@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/dwell_group.dart';
-import '../../state.dart';
+import '../../gaze_interactive_provider.dart';
 import '../target/gaze_target.dart';
 
 enum GazeButtonTapTypes { single, double }
@@ -30,7 +30,6 @@ class GazeButtonProperties {
     this.maxTextLines = 1,
     this.borderRadius = const BorderRadius.all(Radius.circular(20)),
     this.gazeHitInsets = EdgeInsets.zero,
-    this.gazeHitBorderRadius,
     this.innerPadding = const EdgeInsets.all(20),
     this.direction = Axis.vertical,
     this.alignment = Alignment.center,
@@ -66,9 +65,6 @@ class GazeButtonProperties {
   /// unchanged. Lets a button at the screen edge end visually inside the safe area but still be gazed in the strip next to the screen edge.
   final EdgeInsets gazeHitInsets;
 
-  /// Corner radius of the gaze hit shape (the rect grown by [gazeHitInsets]). `null` uses [borderRadius], so the hit shape follows the visual
-  /// corners. Pass [BorderRadius.zero] for a non-rounded hit shape.
-  final BorderRadius? gazeHitBorderRadius;
   final EdgeInsets innerPadding;
   final Axis direction;
   final Alignment alignment;
@@ -118,7 +114,7 @@ class _GazeButtonState extends ConsumerState<GazeButton> {
     final container = widget.properties.withSound ? ProviderScope.containerOf(context, listen: false) : null;
     // Tap first, the click sound is fire-and-forget and must never delay or break the action.
     widget.onTap!();
-    if (container != null) unawaited(maybePlayButtonClickSound(container.read).catchError((Object _) {}));
+    if (container != null) unawaited(container.read(gazeInteractiveProvider).playClickSound().catchError((Object _) {}));
   }
 
   @override
@@ -137,7 +133,6 @@ class _GazeButtonState extends ConsumerState<GazeButton> {
         route: properties.route,
         borderRadius: properties.borderRadius,
         gazeHitInsets: properties.gazeHitInsets,
-        gazeHitBorderRadius: properties.gazeHitBorderRadius,
         gazeInteractive: onTap != null && properties.gazeInteractive,
         durationMs: properties.animationDuration,
         dwellGroup: properties.dwellGroup,

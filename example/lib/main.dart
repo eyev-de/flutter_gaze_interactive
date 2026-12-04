@@ -22,6 +22,10 @@ Future<void> main() async {
 
 late final GazeInteractiveState gazeInteractiveState;
 
+/// Colors of the example.
+const tealColor = Color(0xFFACE0D4);
+const surfaceColor = Color(0xFF012D35);
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -49,10 +53,6 @@ class MyApp extends StatelessWidget {
   }
 }
 
-final debugRRectsProvider =
-    NotifierProvider<SimpleNotifier<DebugRRects?>, DebugRRects?>(
-      () => SimpleNotifier(null),
-    );
 final debugButtonRadiusProvider =
     NotifierProvider<SimpleNotifier<BorderRadius>, BorderRadius>(
       () => SimpleNotifier(BorderRadius.zero),
@@ -72,13 +72,6 @@ final debugPointerStyleProvider = NotifierProvider<SimpleNotifier<int>, int>(
   () => SimpleNotifier(0),
 );
 
-class DebugRRects {
-  final RRect element;
-  final RRect gaze;
-
-  DebugRRects({required this.element, required this.gaze});
-}
-
 class App extends ConsumerStatefulWidget {
   const App({Key? key}) : super(key: key);
 
@@ -95,7 +88,6 @@ class _AppState extends ConsumerState<App> {
   @override
   void initState() {
     super.initState();
-    gazeInteractiveState.predicate = gazeInteractionPredicate;
     gazeInteractiveState.currentRoute = '/';
   }
 
@@ -155,85 +147,10 @@ class _AppState extends ConsumerState<App> {
             ),
           ),
           GazePointerView(state: GazePointerState(type: type)),
-          const RRectIntersect(),
         ],
       ),
     );
   }
-
-  PredicateReturnState gazeInteractionPredicate(
-    GazeShape element,
-    GazeShape gazePointer,
-    String itemRoute,
-    String currentRoute,
-  ) {
-    // Route check
-    if (itemRoute != currentRoute) return PredicateReturnState.none;
-    // Debug: Check overlap with gaze pointer, using inner factor for more precise detection
-    final factor = GazePointerUtil.computeFactor(size: gazePointer.rect.width);
-    final innerRect = Rect.fromCircle(
-      center: gazePointer.rect.center,
-      radius: gazePointer.rect.width / 2 * factor,
-    );
-    final innerRadius = Radius.circular(gazePointer.rect.width / 2 * factor);
-    // Gaze if element intersects the inner area of the gaze pointer, which represents 30%-60% of the pointer size
-    if (element.overlaps(gazePointer, factor: factor)) {
-      ref
-          .read(debugRRectsProvider.notifier)
-          .set(
-            DebugRRects(
-              element: element.toRRect,
-              gaze: RRect.fromRectAndRadius(innerRect, innerRadius),
-            ),
-          );
-      return PredicateReturnState.gaze;
-    }
-    return PredicateReturnState.none;
-  }
-}
-
-class RRectIntersect extends ConsumerWidget {
-  const RRectIntersect({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final debug = ref.watch(debugRRectsProvider);
-    if (debug == null) return const IgnorePointer(child: SizedBox.shrink());
-    return Positioned.fill(
-      child: IgnorePointer(
-        child: CustomPaint(
-          painter: RRectIntersectionPainter(
-            element: debug.element,
-            gaze: debug.gaze,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class RRectIntersectionPainter extends CustomPainter {
-  const RRectIntersectionPainter({required this.element, required this.gaze});
-
-  final RRect? element;
-  final RRect? gaze;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (element == null || gaze == null) return;
-    final pathA = Path()..addRRect(element!);
-    final pathB = Path()..addRRect(gaze!);
-    final intersection = Path.combine(PathOperation.intersect, pathA, pathB);
-    final paint = Paint()
-      ..style = PaintingStyle.fill
-      ..color = Colors.pinkAccent;
-    if (intersection.computeMetrics().isNotEmpty) {
-      canvas.drawPath(intersection, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant RRectIntersectionPainter oldDelegate) => false;
 }
 
 class DebugExampleButton extends ConsumerWidget {
@@ -893,13 +810,6 @@ class _PointerTypeButton extends ConsumerWidget {
             onTap: () => ref
                 .read(debugGazePointerTypeProvider.notifier)
                 .set(GazePointerType.passive),
-          ),
-          GazeToggleButton(
-            active: type == GazePointerType.active,
-            label: const Text('Active', style: TextStyle(color: Colors.white)),
-            onTap: () => ref
-                .read(debugGazePointerTypeProvider.notifier)
-                .set(GazePointerType.active),
           ),
           GazeToggleButton(
             active: type == GazePointerType.history,

@@ -11,14 +11,15 @@ import '../../core/dwell_group.dart';
 import '../../core/element_data.dart';
 import '../../core/element_type.dart';
 import '../../core/gaze_bounds_reporter.dart';
-import '../../state.dart';
+import '../../gaze_interactive_provider.dart';
 
+/// How a [GazeTarget] registers and looks.
 class GazeTargetProperties {
+  /// Creates the properties; [route] is the page the target belongs to.
   GazeTargetProperties({
     required this.route,
     this.borderRadius = const BorderRadius.all(Radius.circular(20)),
     this.gazeHitInsets = EdgeInsets.zero,
-    this.gazeHitBorderRadius,
     this.backgroundColor,
     this.adaptiveForeground = false,
     this.durationMs,
@@ -27,15 +28,14 @@ class GazeTargetProperties {
     this.reselectable = false,
   });
 
+  /// The route the target belongs to.
   final String route;
+
+  /// Corner radius of the static background; the snap highlight follows it.
   final BorderRadius borderRadius;
 
   /// Extra gaze hit area outside the element's box, per side (see `GazeButtonProperties.gazeHitInsets`). The visual is unchanged.
   final EdgeInsets gazeHitInsets;
-
-  /// Corner radius of the gaze hit shape; `null` uses [borderRadius] (see `GazeButtonProperties.gazeHitBorderRadius`). Currently only used by the
-  /// non-snap hit test: the snap runtime resolves targets by their rectangle.
-  final BorderRadius? gazeHitBorderRadius;
 
   /// Static background, painted as a [Material] with [borderRadius]. `null` = the wrapped widget paints its own background.
   final Color? backgroundColor;

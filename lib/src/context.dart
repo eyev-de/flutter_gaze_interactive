@@ -7,11 +7,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'state.dart';
+import 'gaze_interactive_provider.dart';
+import 'gaze_interactive_state.dart';
 
+/// Wraps the app and provides [state] to every gaze widget below it. Add it once above the `MaterialApp`.
 class GazeContext extends StatelessWidget {
+  /// Creates the context for [state].
   const GazeContext({super.key, required this.child, required this.state});
+
+  /// The app.
   final Widget child;
+
+  /// The gaze state of the host.
   final GazeInteractiveState state;
 
   @override

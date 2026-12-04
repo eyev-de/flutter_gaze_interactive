@@ -7,8 +7,15 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../../../api.dart';
+import '../../core/constants.dart';
 import '../../core/extensions.dart';
+import '../button/button.dart';
+import '../scrollable/scrollable.dart';
+import 'keyboard_hardware_keys.dart';
+import 'keyboard_state.dart';
+import 'keyboards.dart';
+import 'scroll_calculator.dart';
+import 'utility_buttons/microphone.button.dart';
 
 class GazeKeyboardTextWidget extends StatefulWidget {
   GazeKeyboardTextWidget({

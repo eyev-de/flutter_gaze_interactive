@@ -7,7 +7,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gaze_interactive/src/core/sound_player.util.dart';
+import 'package:gaze_interactive/src/services/serial_job_queue.dart';
 
 void main() {
   test('nextPoolIndex rotates round robin', () {
@@ -15,7 +15,7 @@ void main() {
     final seen = <int>[];
     for (var n = 0; n < 9; n++) {
       seen.add(i);
-      i = nextPoolIndex(i, SoundPlayerUtil.poolSize);
+      i = nextPoolIndex(i, 4);
     }
     expect(seen, [0, 1, 2, 3, 0, 1, 2, 3, 0]);
   });

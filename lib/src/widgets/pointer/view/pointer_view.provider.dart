@@ -11,32 +11,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../../api.dart';
 import '../../../core/limited_queue.dart';
+import '../../../gaze_interactive_provider.dart';
+import '../pointer_type.enum.dart';
+import 'pointer_visibility.provider.dart';
 
 part 'pointer_view.provider.g.dart';
 
-/// Animation Controller
-@riverpod
-class PointerAnimationController extends _$PointerAnimationController {
-  @override
-  AnimationController build({required TickerProvider vsync}) {
-    return AnimationController(
-      vsync: vsync,
-      duration: Duration(milliseconds: ref.watch(ref.read(gazeInteractiveProvider).duration)),
-    );
-  }
-}
-
-// Animation
-@riverpod
-class PointerAnimation extends _$PointerAnimation {
-  @override
-  Animation<double> build({required TickerProvider vsync}) {
-    return Tween<double>(begin: 0, end: 1).animate(ref.watch(pointerAnimationControllerProvider(vsync: vsync)));
-  }
-}
-
+/// Whether the gaze moved recently; turns false after 1.2 s without movement.
 @riverpod
 class PointerIsMoving extends _$PointerIsMoving {
   Timer? timer;
@@ -47,6 +29,7 @@ class PointerIsMoving extends _$PointerIsMoving {
     return true;
   }
 
+  /// The gaze moved.
   void move() {
     if (timer != null) {
       timer?.cancel();
@@ -75,6 +58,7 @@ class PointerOpacity extends _$PointerOpacity {
     return defaultOpacity;
   }
 
+  /// Rebuilds the opacity from its sources.
   void reset() => ref.invalidateSelf();
 }
 
@@ -90,56 +74,39 @@ class PointerColor extends _$PointerColor {
 class PointerSize extends _$PointerSize {
   @override
   double build({required GazePointerType type}) {
-    final double _size = ref.watch(ref.read(gazeInteractiveProvider).pointerStyleSetting.select((style) => style.size));
+    final double size = ref.watch(ref.read(gazeInteractiveProvider).pointerStyleSetting.select((style) => style.size));
     return switch (type) {
-      GazePointerType.active => _size / 1.5,
-      GazePointerType.history => _size / 2,
-      _ => _size,
+      GazePointerType.history => size / 2,
+      GazePointerType.passive => size,
     };
   }
 }
 
-/// Gaze Pointer Offset
+/// Gaze Pointer Offset: the top left of the drawn pointer.
 @riverpod
 class PointerOffset extends _$PointerOffset {
   @override
   Offset build() => const Offset(200, 200);
 
+  /// Moves the pointer and records the position in the history.
   void update({required Offset offset}) {
     state = offset;
     ref.read(pointerHistoryProvider.notifier).addLimited(offset: offset);
   }
 }
 
+/// The recent pointer positions, newest first.
 @riverpod
 class PointerHistory extends _$PointerHistory {
   @override
   Queue<(GlobalKey key, Offset offset)> build() => Queue();
 
+  /// Adds [offset] and drops the oldest positions beyond the limit.
   void addLimited({required Offset offset}) {
     final limit = ref.watch(gazePointerHistoryNumberProvider);
     state.addWithLimit((GlobalKey(), offset), limit);
   }
 
+  /// Drops the oldest position.
   void removeLast() => state.removeLast();
-}
-
-/// Gaze Pointer Fixation Point
-@Riverpod(keepAlive: true)
-class PointerFixationPoint extends _$PointerFixationPoint {
-  @override
-  Offset build() => const Offset(0, 0);
-
-  Offset get point => state;
-  set point(Offset offset) => state = offset;
-}
-
-/// Gaze Pointer Fixation Radius
-@Riverpod(keepAlive: true)
-class PointerFixationRadius extends _$PointerFixationRadius {
-  @override
-  double build() => ref.watch(ref.read(gazeInteractiveProvider).fixationRadius);
-
-  double get radius => state;
-  set radius(double radius) => state = radius;
 }

@@ -25,20 +25,14 @@ const gazeInteractiveDefaultClickSoundType = 'Typewriter';
 const gazeInteractiveDefaultPointerColorPassive = 'FFBF6E'; // Colors.yellow
 
 const gazeInteractiveDefaultPointerOpacity = 0.6;
-const gazeInteractiveMinPointerOpacity = 0.2;
-const gazeInteractiveMaxPointerOpacity = 1.0;
 
 const gazeInteractiveDefaultPointerSize = 55.0;
 const gazeInteractiveMinPointerSize = 10.0; // Not validated
 const gazeInteractiveMaxPointerSize = 70.0; // Not validated
 
 const gazeInteractiveDefaultFixationRadius = 100.0;
-const gazeInteractiveMinFixationRadius = 80.0; // Not validated
-const gazeInteractiveMaxFixationRadius = 120.0; // Not validated
 
 const gazeInteractiveDefaultReselectionAcceleration = 0.75;
-const gazeInteractiveReselectionMinAcceleration = 0.4; // Not validated
-const gazeInteractiveReselectionMaxAcceleration = 0.9; // Not validated
 
 /// Keyboard Settings
 // A persisted keyboard size of 0 (the default) means "auto": the size is computed
@@ -68,12 +62,17 @@ const gazeInteractiveMinKeyboardUtilityIconSize = 12.0; // Not validated
 const gazeInteractiveMaxKeyboardUtilityIconSize = 45.0; // Not validated
 
 // Drop the held snap target (and with it the running dwell) if no gaze update arrives within this
-// window — prevents unintended dwell clicks when tracking is lost.
+// window - prevents unintended dwell clicks when tracking is lost.
 const gazeInteractiveCursorIdleTimeoutMs = 100;
 
 const deleteButtonColor = Color(0xFFAD1457);
 const deleteButtonTextColor = Colors.white;
 const textDisabledColor = Color(0x80ffffff);
+
+/// Accent color of the keyboard, also used by the host app.
 const tealColor = Color(0xFFACE0D4);
+
+/// Surface color of the keyboard, also used by the host app.
 const surfaceColor = Color(0xFF012D35);
+
 const disabledBaseButtonColor = Color(0xFF091E23);

@@ -39,6 +39,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Settings layer `lib/src/settings/`: the immutable value object `GazeSettings` (every setting as a typed field with its default, `copyWith`, `==`), the interface `GazeSettingsStore` (`load()` / `save()`), `SharedPreferencesGazeSettingsStore(prefs, {readOnly})` (reads and writes exactly the preference keys used so far, keeps the keyboard dwell migration, never rewrites a stored value on load, saves only changed keys, `readOnly` never writes: for secondary overlay engines) and `InMemoryGazeSettingsStore` (tests, examples). `GazeSettingsController` (holds the value, saves through the store, `persist: false` for in-memory changes) and `GazeSettingsNotifier` are exported as well.
 - `GazeInteractiveState.settings` (`NotifierProvider<GazeSettingsNotifier, GazeSettings>`, change it with `notifier.update` / `notifier.edit`), `currentSettings`, `settingsListenable`, `updateSettings` / `editSettings` (usable before the first frame) and `pointerStyleSetting`.
 - `GazeSettings.pointerStyle` (a `GazePointerStyle`): the source of the snap pointer look. It maps onto the preference keys `gazeInteractiveGazePointerColorPassive` / `...Size` / `...Opacity`; border width and center dot are not persisted.
+- Clean architecture: `GazeInteractiveState` (now `lib/src/gaze_interactive_state.dart`, provider `lib/src/gaze_interactive_provider.dart`) is a thin facade over single-purpose classes: `GazeElementRegistry` and `GazeBoundsRefresher` (`registry/`), `GazeHitTester` and `GazeSweepGate` (`hit_test/`), `GazePointerRegistry` and `GazeIdleTimer` (`pointer/`), `GazeRouting` (`routing/`), the snap runtime split into `GazeInAppSnap`, `GazeSnapTargetBuilder`, `GazeSnapViewState` and the visibility check (`snap/`), the rate-limited error and reachability diagnostics (`diagnostics/`) and the services (`services/`). The public API of the facade stays the same except for the items under "Changed" and "Removed".
+- Services behind interfaces: `GazeSpeechInput` (dictation of the keyboard microphone button: `initialize`, `locales`, `hasPermission`, `isListening`, `listen` as a text stream, `stop`; default `SpeechToTextGazeSpeechInput`) with `GazeSpeechLocale`, and `GazeSoundPlayer` (`playClick`; default `AudioplayersGazeSoundPlayer`, now instance based). `GazeInteractiveState({speechInput, soundPlayer})` takes them optionally; both defaults touch their plugin only on first use.
+- `GazeInteractiveState.playClickSound({defaultVolume})`, `isGazeInteractive(element)` and `GazeSettings.dwellMsFor(group, {overrideMs})`.
+- Unit tests for `GazeElementRegistry`, `GazeHitTester`, `GazeSweepGate`, `GazePointerRegistry` and the services.
 
 ### Changed
 
@@ -59,6 +63,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - BREAKING: `GazeInteractiveState.pointerStyle` and `pointerStyleListenable` are no longer nullable (the style of the settings, never "derived").
 - The click sound reads `GazeInteractiveState.currentSettings` instead of providers; `dwellForGroup` / `dwellFor` need no `ref`.
 
+- BREAKING: the hit-test sweep never enters selectables any more (also not while `snapActive` is off): the snap runtime, or an external driver through `GazeElementData.onActivate`, owns them. The sweep enters every other element that belongs to the current route and overlaps the inner area of the pointer (`GazePointerUtil.computeFactor`); this is the check the Skyle predicate used. Without a `routeFilter` an element belongs to the current route when its route is null or equal to it.
+- BREAKING: the speech-to-text providers moved to `lib/src/widgets/keyboard/speech/` and run on `GazeInteractiveState.speechInput`: `keyboardSpeechToTextProvider` holds a `GazeSpeechInput` (was `SpeechToText`; its `init()` is gone, `hasPermission` is a method), `keyboardSpeechToTextLocalesProvider` yields `List<GazeSpeechLocale>` (was `List<LocaleName>`; `systemLocaleName` is now `systemLocale`).
+- BREAKING: `GazeInteractiveState` no longer sets `AudioCache.instance.prefix` in its constructor. The click sound player sets it when it plays its first click; a host whose own audioplayers sources rely on the empty prefix sets it itself.
+- BREAKING: `lib/api.dart` uses explicit `show` lists everywhere. Hidden internals: `GazeShape`, `GazePointerUtil`, the pointer view providers (`pointerSizeProvider`, ...), the keyboard color constants, `KeyboardTextFieldStatus` and the speech status / listening providers. `gazePointerAlwaysVisibleProvider` and `gazePointerHistoryNumberProvider` stay exported. Nothing under `lib/src` imports `api.dart` any more.
+- `GazeView` and the text field keep a stable `GlobalKey` in their `State` instead of creating one in `build`.
+
 ### Fixed
 
 - The in-app snap used stale element bounds after a transform moved elements without repainting them: a page that first painted while its route
@@ -70,6 +80,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Removed
 
+- BREAKING: `GazeInteractiveState.predicate` and `PredicateReturnState`: nothing needs a custom hit decision any more (the selectables are driven by the snap engine). Use `routeFilter` for the route logic.
+- BREAKING: the active pointer type: `GazePointerType.active`, `GazePointerState.action` / `onAction`, `GazePointerAction`, `GazeInteractiveState.onFixation`, `GazePointerData.onFixation` / `onIdle` and the fixation animation providers. `GazePointerType` keeps `passive` and `history` (used by the Skyle validation page).
+- BREAKING: `GazeButtonProperties.gazeHitBorderRadius` and `GazeTargetProperties.gazeHitBorderRadius`: they only shaped the hit area of the sweep for selectables while the snap was off; the snap resolves targets by their rectangle (`gazeHitInsets` stays).
+- BREAKING: `GazeElementData.onScroll` and the `onGazeEnter` / `onGazeLeave` parameters of `GazeSelectableData`.
+- BREAKING: `maybePlayButtonClickSound` (use `GazeInteractiveState.playClickSound`; the provider `buttonMaybePlaySoundProvider` stays), the static `SoundPlayerUtil` (now `AudioplayersGazeSoundPlayer`), `GazePoint`, `Responsive`, `GazeInteractiveState.reportElementError` / `gazeHitRect` and the unused constants `gazeInteractiveMin/MaxPointerOpacity`, `gazeInteractiveMin/MaxFixationRadius` and `gazeInteractiveReselectionMin/MaxAcceleration`.
 - BREAKING: `LocalStoreNotifier`, all `GazeInteractive...LocalNotifier` classes, `GazeInteractiveState.sharedPreferences`, `persistSettings`, `derivedPointerStyle()` and the pointer setting `pointerColorActive` (with the constant `gazeInteractiveDefaultPointerColorActive`): the active pointer type draws in the style color. The preference key `gazeInteractiveGazePointerColorActive` is ignored.
 - BREAKING: `GazeElementData.snappable` (and `GazeSelectableData` / `GazeScrollableData` `snappable`) and every `snappable` parameter of the widgets and
   properties: `GazeButtonProperties`, `GazeTargetProperties`, `GazeTextFieldProperties`, `GazeView` and `GazeViewImpl`. They were unused since the legacy

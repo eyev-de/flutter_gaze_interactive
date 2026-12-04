@@ -7,6 +7,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../core/constants.dart';
+import '../core/dwell_group.dart';
 import '../core/gaze_pointer_style.dart';
 
 /// Immutable snapshot of every user setting of gaze_interactive.
@@ -72,6 +73,9 @@ class GazeSettings {
 
   /// Look of the gaze pointer ring and the snap highlight box.
   final GazePointerStyle pointerStyle;
+
+  /// Resolved dwell time in ms of an element of [group]: [overrideMs] if set, else the setting of the group.
+  int dwellMsFor(GazeDwellGroup group, {int? overrideMs}) => overrideMs ?? (group == GazeDwellGroup.keyboard ? keyboardDuration : duration);
 
   /// A copy with the given fields replaced.
   GazeSettings copyWith({
