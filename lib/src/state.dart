@@ -280,9 +280,14 @@ class GazeInteractiveState {
       if (SchedulerBinding.instance.transientCallbackCount > 0) {
         state._animationsRunning = true;
       } else if (state._animationsRunning) {
-        state
-          .._animationsRunning = false
-          ..refreshBounds();
+        state._animationsRunning = false;
+        try {
+          state.refreshBounds();
+          // ignore: avoid_catching_errors, the bound ref's widget can be gone without ever being unbound (StateError of the ref)
+        } on StateError {
+          // Nothing to measure: drop the stale binding.
+          state._refGetter = null;
+        }
       }
     });
   }
