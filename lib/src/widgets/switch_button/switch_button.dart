@@ -62,7 +62,6 @@ class GazeSwitchButtonProperties {
     this.activeDisabledColor = Colors.grey,
     this.backgroundColor,
     this.size = const Size(80, 80),
-    this.innerPadding = const EdgeInsets.all(20),
     this.margin = const EdgeInsets.fromLTRB(10, 33, 10, 33),
     this.dwellMs,
   });
@@ -93,9 +92,6 @@ class GazeSwitchButtonProperties {
 
   /// Size of the switch.
   final Size size;
-
-  /// Not used by [GazeSwitchButton].
-  final EdgeInsets innerPadding;
 
   /// Margin of the rotating knob inside the switch.
   final EdgeInsets margin;

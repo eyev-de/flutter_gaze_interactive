@@ -30,10 +30,6 @@ class GazeKey extends ConsumerWidget {
     required this.keyboardState,
     this.type = GazeKeyType.none,
     this.widthRatio = 1,
-    this.heightRatio = 1,
-    this.altStr,
-    this.ctrlStr,
-    this.onBack,
     this.colors = const [],
     this.stacked = false,
     this.dwellMs,
@@ -50,20 +46,8 @@ class GazeKey extends ConsumerWidget {
   /// The keyboard the key belongs to and edits.
   final GazeKeyboardState keyboardState;
 
-  /// Currently unused.
-  final String? altStr;
-
-  /// Currently unused.
-  final String? ctrlStr;
-
   /// Width of the key relative to the other keys of its row (flex factor, rounded).
   final double widthRatio;
-
-  /// Currently unused.
-  final double heightRatio;
-
-  /// Currently unused.
-  final void Function(BuildContext)? onBack;
 
   /// color of the tile depending on the respective content (same index)
   final List<Color?> colors;
