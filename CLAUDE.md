@@ -85,7 +85,7 @@ flutter analyze
   //  Copyright © eyeV GmbH. All rights reserved.
   //
   ```
-- Clean structure: simple classes and methods, one concept per file, clear file and folder names. Dartdoc on public classes, methods and fields, limited to the essentials.
+- Clean structure: simple classes and methods, one concept per file, clear file and folder names. Dartdoc on public classes, methods and fields, limited to the essentials (the lint `public_member_api_docs` enforces it). Layers and data flow: `ARCHITECTURE.md`.
 - Generated files are committed to the repo
 
 ## Git Workflow
