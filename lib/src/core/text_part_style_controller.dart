@@ -42,7 +42,7 @@ class StyleableTextFieldController extends TextEditingController {
       }
       return TextSpan(style: style, children: textSpanChildren);
     } else {
-      assert(!value.composing.isValid || !withComposing || value.isComposingRangeValid);
+      assert(!value.composing.isValid || !withComposing || value.isComposingRangeValid, 'The composing range must be valid when composing is shown.');
       if (!value.isComposingRangeValid || !withComposing) {
         return TextSpan(style: style, text: text);
       }

@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// A notifier holding a bool that starts at a given default.
 class BoolNotifier extends Notifier<bool> {
   /// Creates a notifier that starts at the given default value.
+  // ignore: avoid_positional_boolean_parameters
   BoolNotifier(this._defaultValue);
   final bool _defaultValue;
 
@@ -16,7 +17,7 @@ class BoolNotifier extends Notifier<bool> {
   bool build() => _defaultValue;
 
   /// Sets the state to [value].
-  // ignore: use_setters_to_change_properties
+  // ignore: use_setters_to_change_properties, avoid_positional_boolean_parameters
   void set(bool value) => state = value;
 
   /// Flips the state.
