@@ -38,7 +38,7 @@ class MoveCursorLeftButton extends GazeKeyboardUtilityButton {
           ? null
           : () {
               node.requestFocus();
-              state.controller.moveCursorRight(selecting: selecting);
+              state.controller.moveCursorLeft(selecting: selecting);
               ref.read(state.selectingWordStateProvider.notifier).set(state.controller.selection.textInside(state.controller.text).isNotEmpty);
             },
     );

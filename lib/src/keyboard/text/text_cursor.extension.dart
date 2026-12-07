@@ -11,7 +11,7 @@ import 'text_graphemes.extension.dart';
 /// Cursor moves of the gaze utility buttons.
 extension GazeTextCursor on TextEditingController {
   /// Moves the cursor one grapheme toward the end of the text; with [selecting] it extends the selection instead.
-  void moveCursorLeft({bool selecting = false}) {
+  void moveCursorRight({bool selecting = false}) {
     int baseOffset = selection.baseOffset;
     int extentOffset = selection.extentOffset;
     // Grapheme steps, so the caret can never land inside an emoji's surrogate pair (see backspace).
@@ -27,7 +27,7 @@ extension GazeTextCursor on TextEditingController {
   }
 
   /// Moves the cursor one grapheme toward the start of the text; with [selecting] it extends the selection instead.
-  void moveCursorRight({bool selecting = false}) {
+  void moveCursorLeft({bool selecting = false}) {
     int baseOffset = selection.baseOffset;
     int extentOffset = selection.extentOffset;
     if (selecting) {

@@ -43,7 +43,7 @@ class MoveCursorUpButton extends GazeKeyboardUtilityButton {
           : () {
               node.requestFocus();
               if (state.onMoveCursorUp != null) state.onMoveCursorUp!(selecting: selecting);
-              state.controller.moveCursorLeft(selecting: selecting);
+              state.controller.moveCursorRight(selecting: selecting);
             },
     );
   }
