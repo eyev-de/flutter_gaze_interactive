@@ -35,6 +35,7 @@ lib/
       target/           # GazeTarget: registers an element as a snap target, static background
       pointer/          # Gaze pointer view and state
       scrollable/       # Gaze-controlled scrolling
+      slider/           # GazeSlider: discrete steps as round snap targets (+ sizes, colors, track, layout)
       switch_button/    # Toggle switch
       toggle_buttons/   # Toggle button group
       date_picker/      # Date picker

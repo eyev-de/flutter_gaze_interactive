@@ -127,6 +127,9 @@ export 'src/widgets/pointer/view/pointer_visibility.provider.dart' show gazePoin
 export 'src/widgets/radio_button.dart' show GazeRadioButton;
 export 'src/widgets/scrollable/scrollable.dart' show GazeScrollable, GazeScrollableIndicatorSize;
 export 'src/widgets/scrollable/scrollable_impl.dart' show GazeScrollableImpl, GazeScrollableIndicatorState;
+export 'src/widgets/slider/gaze_slider.dart' show GazeSlider, GazeSliderStepBuilder;
+export 'src/widgets/slider/gaze_slider_sizes.dart' show GazeSliderSizes;
+export 'src/widgets/slider/gaze_slider_step.dart' show GazeSliderStep;
 export 'src/widgets/snap/gaze_pointer_ring.dart' show GazePointerCenterDot, GazePointerRing;
 export 'src/widgets/snap/gaze_snap_highlight.dart' show GazeSnapHighlight;
 export 'src/widgets/snap/snap_highlight_box.dart' show SnapHighlightBox, SnapMorph, snapHopDuration, snapMorphDuration, snapMorphEased;

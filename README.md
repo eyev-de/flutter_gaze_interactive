@@ -50,6 +50,10 @@ On top of the route, the snap only considers elements that are really on screen 
 
 A button that the gaze snaps onto. The user looks at it, the highlight box lands on it, and the action triggers on completion of the dwell. Supports border radius, icons, text labels, an optional gaze hit area larger than the visual (`gazeHitInsets`), a dwell time override, and sound feedback.
 
+### Slider
+
+A slider with discrete steps (`GazeSlider`): every step is a round snap target, the selected step is drawn larger and the track fills up to it. Steps can hold an icon or a label; the colors come from `GazeTheme`.
+
 ### Keyboard
 
 A full on-screen keyboard designed for eye gaze input. It opens as an overlay when a text field receives focus.

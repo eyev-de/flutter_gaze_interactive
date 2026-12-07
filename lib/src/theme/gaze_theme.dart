@@ -6,7 +6,7 @@
 
 import 'package:flutter/material.dart';
 
-/// The colors of the gaze widgets (keyboard, utility buttons, delete dialog, date picker, scroll indicators).
+/// The colors of the gaze widgets (keyboard, utility buttons, delete dialog, date picker, scroll indicators, slider).
 ///
 /// Register it in `ThemeData.extensions`. Without it [GazeTheme.of] derives neutral colors from the ambient `ColorScheme`.
 class GazeTheme extends ThemeExtension<GazeTheme> {
