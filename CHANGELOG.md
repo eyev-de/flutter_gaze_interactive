@@ -40,6 +40,7 @@ Planned as 0.2.0. Summary of APPS-18 (snap-to-item, per-element dwell) and APPS-
 - `GazePointerView` draws the snap highlight while `snapActive` is on and always at the full style opacity while an element is snapped. The idle timer (no gaze for 100 ms) drops the held target; the `recoverTime` setting is the recovery wait of the snap engine for repeats.
 - The click sound reads `currentSettings`; `GazeView` and the text field keep a stable `GlobalKey` in their `State`.
 - Example app reworked: category pages (Pointer & Snap, Buttons, Keyboards, Settings), its own theme with a `GazeTheme`, `GazeSlider` controls, keyboard size previews and an optional Skyle gRPC gaze input (extra dependency in `example/pubspec.yaml` only).
+- BREAKING: `GazeTextCursor.moveCursorLeft` and `moveCursorRight` swapped names, so `moveCursorLeft` now moves toward the start of the text.
 
 ### Removed
 
@@ -49,6 +50,7 @@ Planned as 0.2.0. Summary of APPS-18 (snap-to-item, per-element dwell) and APPS-
 - BREAKING: `snappable` everywhere (`GazeElementData`, widget properties, `GazeView`), `reselectableCount` and the persisted `reselectionNumberOfLetterKeys` setting, `gazeHitBorderRadius` (the snap resolves targets by rectangle, `gazeHitInsets` stays), `GazeElementData.onScroll`.
 - BREAKING: `maybePlayButtonClickSound` (use `playClickSound`; `buttonMaybePlaySoundProvider` stays), the static `SoundPlayerUtil` (now `AudioplayersGazeSoundPlayer`), `GazePoint`, `Responsive`, `reportElementError`, `gazeHitRect`, the unused min/max constants of pointer opacity, fixation radius and reselection acceleration.
 - BREAKING: `LocalStoreNotifier` and all `GazeInteractive...LocalNotifier` classes, `sharedPreferences`, `persistSettings`, `derivedPointerStyle()` and the pointer setting `pointerColorActive`.
+- BREAKING: the unused `GazeSwitchButtonProperties.innerPadding` and `GazeKey.altStr`, `ctrlStr`, `heightRatio` and `onBack`.
 
 ### Fixed
 
