@@ -25,10 +25,16 @@ import 'undo.button.dart';
 
 /// The row of utility buttons below the text field: undo / redo, select, cursor, copy, paste, cut, delete word and delete all.
 class GazeKeyboardUtilityButtons extends ConsumerWidget {
+  /// Creates the utility button row of the keyboard [state], every button [keyWidth] wide.
   GazeKeyboardUtilityButtons({super.key, required this.state, required this.node, required this.keyWidth, this.type = KeyboardType.extended});
 
+  /// The keyboard the buttons edit.
   final GazeKeyboardState state;
+
+  /// The focus node of the text field, requested when a button is pressed.
   final FocusNode node;
+
+  /// The keyboard type: only [KeyboardType.editor] shows the cursor up / down buttons.
   final KeyboardType? type;
 
   /// Width of one key of the keys grid below - every utility button is exactly one key wide.

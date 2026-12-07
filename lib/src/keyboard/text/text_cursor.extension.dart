@@ -10,6 +10,7 @@ import 'text_graphemes.extension.dart';
 
 /// Cursor moves of the gaze utility buttons.
 extension GazeTextCursor on TextEditingController {
+  /// Moves the cursor one grapheme toward the end of the text; with [selecting] it extends the selection instead.
   void moveCursorLeft({bool selecting = false}) {
     int baseOffset = selection.baseOffset;
     int extentOffset = selection.extentOffset;
@@ -25,6 +26,7 @@ extension GazeTextCursor on TextEditingController {
     );
   }
 
+  /// Moves the cursor one grapheme toward the start of the text; with [selecting] it extends the selection instead.
   void moveCursorRight({bool selecting = false}) {
     int baseOffset = selection.baseOffset;
     int extentOffset = selection.extentOffset;
@@ -39,6 +41,7 @@ extension GazeTextCursor on TextEditingController {
     );
   }
 
+  /// Moves the cursor to the end of the text.
   void moveCursorMostRight() {
     int baseOffset = selection.baseOffset;
     int extentOffset = selection.extentOffset;

@@ -139,6 +139,7 @@ extension TextEditingControllerExtension on TextEditingController {
     );
   }
 
+  /// Inserts the clipboard text at the cursor, or over the selection with [selecting], after running it through [inputFormatters].
   Future<void> paste(List<TextInputFormatter> inputFormatters, {bool selecting = false}) async {
     final data = await Clipboard.getData(Clipboard.kTextPlain) ?? const ClipboardData(text: '');
     String pasteText = data.text ?? '';
@@ -159,6 +160,7 @@ extension TextEditingControllerExtension on TextEditingController {
     }
   }
 
+  /// Cuts the selection to the clipboard, or the whole text when nothing is selected.
   void cut() {
     String cutText = text;
     if (!selection.isCollapsed) {
@@ -174,6 +176,7 @@ extension TextEditingControllerExtension on TextEditingController {
     Clipboard.setData(ClipboardData(text: cutText));
   }
 
+  /// Copies the selection to the clipboard, or the whole text when nothing is selected.
   void copy() {
     String copyText = text;
     if (!selection.isCollapsed) {

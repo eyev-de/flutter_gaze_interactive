@@ -6,18 +6,30 @@
 
 import 'package:flutter/material.dart';
 
+/// A piece of text together with the style it is drawn in.
 class TextPartStyleDefinition {
+  /// Creates a definition that draws [part] in [style].
   TextPartStyleDefinition({required this.part, required this.style});
+
+  /// The text of this part.
   final String part;
+
+  /// The style [part] is drawn in.
   final TextStyle style;
 }
 
+/// An ordered list of [TextPartStyleDefinition]s that together form one styled text.
 class TextPartStyleDefinitions {
+  /// Creates the collection from [definitionList].
   TextPartStyleDefinitions({required this.definitionList});
+
+  /// The parts in display order.
   final List<TextPartStyleDefinition> definitionList;
 }
 
+/// A [TextEditingController] that can draw parts of its text in individual styles.
 class StyleableTextFieldController extends TextEditingController {
+  /// Creates a controller; [initialTextPartStyles] are the part styles used until [updateStyles] is called (none = plain text).
   StyleableTextFieldController({List<TextPartStyleDefinition>? initialTextPartStyles}) : _textPartStyles = initialTextPartStyles ?? [];
   List<TextPartStyleDefinition> _textPartStyles;
 
@@ -47,6 +59,7 @@ class StyleableTextFieldController extends TextEditingController {
     }
   }
 
+  /// Replaces the part styles with [newTextPartStyles] and rebuilds the text.
   void updateStyles(List<TextPartStyleDefinition> newTextPartStyles) {
     _textPartStyles = newTextPartStyles;
     notifyListeners();

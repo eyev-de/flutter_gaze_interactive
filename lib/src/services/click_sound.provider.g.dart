@@ -8,19 +8,19 @@ part of 'click_sound.provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Plays the configured click sound; awaitable by host apps (e.g. to preview the sound in the settings). With [defaultVolume] the default volume
+/// Plays the configured click sound; awaitable by host apps (e.g. to preview the sound in the settings). With `defaultVolume` set the default volume
 /// is used instead of the configured one.
 
 @ProviderFor(buttonMaybePlaySound)
 final buttonMaybePlaySoundProvider = ButtonMaybePlaySoundFamily._();
 
-/// Plays the configured click sound; awaitable by host apps (e.g. to preview the sound in the settings). With [defaultVolume] the default volume
+/// Plays the configured click sound; awaitable by host apps (e.g. to preview the sound in the settings). With `defaultVolume` set the default volume
 /// is used instead of the configured one.
 
 final class ButtonMaybePlaySoundProvider
     extends $FunctionalProvider<AsyncValue<void>, void, FutureOr<void>>
     with $FutureModifier<void>, $FutureProvider<void> {
-  /// Plays the configured click sound; awaitable by host apps (e.g. to preview the sound in the settings). With [defaultVolume] the default volume
+  /// Plays the configured click sound; awaitable by host apps (e.g. to preview the sound in the settings). With `defaultVolume` set the default volume
   /// is used instead of the configured one.
   ButtonMaybePlaySoundProvider._({
     required ButtonMaybePlaySoundFamily super.from,
@@ -68,7 +68,7 @@ final class ButtonMaybePlaySoundProvider
 String _$buttonMaybePlaySoundHash() =>
     r'02f7e6ccb2207f5ae153ca929ec2e4847bc34236';
 
-/// Plays the configured click sound; awaitable by host apps (e.g. to preview the sound in the settings). With [defaultVolume] the default volume
+/// Plays the configured click sound; awaitable by host apps (e.g. to preview the sound in the settings). With `defaultVolume` set the default volume
 /// is used instead of the configured one.
 
 final class ButtonMaybePlaySoundFamily extends $Family
@@ -82,7 +82,7 @@ final class ButtonMaybePlaySoundFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Plays the configured click sound; awaitable by host apps (e.g. to preview the sound in the settings). With [defaultVolume] the default volume
+  /// Plays the configured click sound; awaitable by host apps (e.g. to preview the sound in the settings). With `defaultVolume` set the default volume
   /// is used instead of the configured one.
 
   ButtonMaybePlaySoundProvider call({bool defaultVolume = false}) =>

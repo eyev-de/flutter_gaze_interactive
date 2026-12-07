@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/gaze_pointer_style.dart';
 
-/// The gaze pointer ring in the given [style]. Provider-free and shared by the in-app snap visuals and the Skyle overlay pointer, so every place that draws
+/// The gaze pointer ring in the given [style]. Provider-free and shared by the in-app snap visuals and external overlays, so every place that draws
 /// the pointer draws exactly the same thing. Always occupies a [size] square (default [GazePointerStyle.size]), so callers center it by half the size.
 ///
 /// [applyOpacity] is off where the opacity (and a fade-out while the gaze rests) is applied around the ring by the caller.
@@ -58,7 +58,7 @@ class GazePointerRing extends StatelessWidget {
 }
 
 /// The [GazePointerStyle.centerDot]: in the ring's center, and on the real gaze point inside the snap highlight. Shared by the in-app snap visuals and the
-/// Skyle overlay pointer.
+/// external overlays.
 class GazePointerCenterDot extends StatelessWidget {
   /// Creates the dot in [style]; [color] overrides the style's color.
   const GazePointerCenterDot({super.key, required this.style, this.color, this.applyOpacity = true});

@@ -16,11 +16,18 @@ import '../../gaze_interactive_provider.dart';
 import '../../theme/gaze_theme.dart';
 import '../button/button.dart';
 
+/// Visual state of a scroll arrow indicator.
 enum GazeScrollableIndicatorState {
+  /// Nothing to scroll in this direction; the indicator is invisible.
   hidden,
+
+  /// Scrolling is possible in this direction; the indicator is drawn faintly.
   visible,
+
+  /// The gaze is in the scroll area of this direction and scrolls; the indicator is emphasized.
   active;
 
+  /// Opacity of the indicator background in this state.
   double get opacity {
     return switch (this) {
       GazeScrollableIndicatorState.hidden => 0,
@@ -38,10 +45,13 @@ enum GazeScrollableIndicatorState {
     };
   }
 
+  /// Whether the indicator is drawn at all (any state but [hidden]).
   bool get isVisible => opacity > GazeScrollableIndicatorState.hidden.opacity;
 }
 
+/// Implementation of `GazeScrollable`: registers the scroll area with the gaze layer and scrolls the controller. Use `GazeScrollable` instead.
 class GazeScrollableImpl extends ConsumerStatefulWidget {
+  /// Creates the implementation; [wrappedKey] is the widget key and the identity of the registered element.
   GazeScrollableImpl({
     required this.route,
     required this.child,
@@ -53,13 +63,28 @@ class GazeScrollableImpl extends ConsumerStatefulWidget {
     this.axis = Axis.vertical,
   }) : super(key: wrappedKey);
 
+  /// The route the scrollable belongs to.
   final String route;
+
+  /// The scrollable content.
   final Widget child;
+
+  /// Identity of the registered scroll element; also the widget key.
   final GlobalKey wrappedKey;
+
+  /// The controller that is scrolled by gaze.
   final ScrollController controller;
+
+  /// Width of each arrow indicator in logical pixels.
   final double indicatorWidth;
+
+  /// Height of each arrow indicator in logical pixels.
   final double indicatorHeight;
+
+  /// Padding between the indicator's edge and its arrow icon.
   final EdgeInsets indicatorInnerPadding;
+
+  /// Scroll direction, see `GazeScrollable.axis`.
   final Axis axis;
 
   @override
@@ -268,12 +293,21 @@ class _GazeScrollableImplState extends ConsumerState<GazeScrollableImpl> {
   }
 }
 
+/// Position of a scroll arrow indicator; determines its icon and rounded corners.
 enum ArrowButtonType {
+  /// At the start edge of a vertical scrollable.
   up,
+
+  /// At the end edge of a vertical scrollable.
   down,
+
+  /// At the start edge of a horizontal scrollable.
   left,
+
+  /// At the end edge of a horizontal scrollable.
   right;
 
+  /// The arrow icon pointing in this direction.
   IconData get icon => switch (this) {
     ArrowButtonType.up => Icons.arrow_upward,
     ArrowButtonType.down => Icons.arrow_downward,
@@ -281,7 +315,7 @@ enum ArrowButtonType {
     ArrowButtonType.right => Icons.arrow_forward,
   };
 
-  // Rounded away from the edge the arrow sits on.
+  /// Corner radius of the indicator, rounded away from the edge the arrow sits on.
   BorderRadius get borderRadius {
     return switch (this) {
       ArrowButtonType.up => const BorderRadius.only(bottomLeft: Radius.circular(100), bottomRight: Radius.circular(100)),

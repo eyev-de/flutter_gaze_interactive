@@ -14,9 +14,18 @@ import '../../core/dwell_group.dart';
 import '../../gaze_interactive_provider.dart';
 import '../target/gaze_target.dart';
 
-enum GazeButtonTapTypes { single, double }
+/// How a [GazeButton] is triggered by a regular tap.
+enum GazeButtonTapTypes {
+  /// A single tap fires the button.
+  single,
 
+  /// Only a double tap fires the button.
+  double,
+}
+
+/// Appearance and behavior of a [GazeButton].
 class GazeButtonProperties {
+  /// Creates the properties; [route] is the page the button belongs to.
   GazeButtonProperties({
     required this.route,
     this.text,
@@ -42,11 +51,22 @@ class GazeButtonProperties {
     this.activateOnPointerDown = false,
   });
 
+  /// The route the button belongs to.
   final String route;
+
+  /// The label, shown next to [icon] (see [direction]). Ignored when [GazeButton.child] is set.
   final Widget? text;
+
+  /// The icon shown before [text]. Ignored when [GazeButton.child] is set.
   final Icon? icon;
+
+  /// Padding around [icon]; `null` = a small gap towards [text] (right for a horizontal, bottom for a vertical [direction]).
   final EdgeInsets? iconPadding;
+
+  /// Color of the border; `null` = no border. A disabled button draws it with reduced opacity.
   final Color? borderColor;
+
+  /// Width of the border in logical pixels.
   final double borderWidth;
 
   /// Picks a readable text and icon color (white on dark, dark on bright) for the button color; see
@@ -58,25 +78,43 @@ class GazeButtonProperties {
 
   /// Which persisted dwell time applies when [animationDuration] is null.
   final GazeDwellGroup dwellGroup;
+
+  /// Maximum number of lines of [text]; longer text is ellipsized.
   final int maxTextLines;
+
+  /// Corner radius of the button; the snap highlight follows it.
   final BorderRadius borderRadius;
 
   /// Extra gaze hit area OUTSIDE the button's box, per side. Positive values grow the hit rect (negative values shrink it); the visual is
   /// unchanged. Lets a button at the screen edge end visually inside the safe area but still be gazed in the strip next to the screen edge.
   final EdgeInsets gazeHitInsets;
 
+  /// Padding between the border and the content ([icon] and [text]); not applied to [GazeButton.child].
   final EdgeInsets innerPadding;
+
+  /// Layout axis of [icon] and [text]: [Axis.vertical] stacks them, [Axis.horizontal] puts them side by side.
   final Axis direction;
+
+  /// Alignment of the content within the button.
   final Alignment alignment;
+
+  /// Alignment of [icon] and [text] along [direction].
   final MainAxisAlignment mainAxisAlignment;
+
+  /// Alignment of [icon] and [text] across [direction].
   final CrossAxisAlignment crossAxisAlignment;
+
+  /// Whether the snap runtime may activate the button by gaze; a button without [GazeButton.onTap] never is.
   final bool gazeInteractive;
+
+  /// Whether [GazeButton.onTap] fires on a single or on a double tap.
   final GazeButtonTapTypes tapType;
 
   /// Keyboard-key style repeat: while the gaze stays on the button it fires again and again, each time after a shorter dwell (see the reselection
   /// acceleration setting of `GazeInteractiveState`).
   final bool reselectable;
 
+  /// Plays the click sound when the button fires.
   final bool withSound;
 
   /// Fires the tap on pointer-down instead of pointer-up (touch, stylus and the primary mouse button; not trackpad). Only applies to enabled
@@ -86,16 +124,25 @@ class GazeButtonProperties {
   final bool activateOnPointerDown;
 }
 
+/// A button that is activated by gaze (dwell) or by a regular tap. Shows the text and icon of [properties], or a custom [child].
 class GazeButton extends ConsumerStatefulWidget {
+  /// Creates a button; [child] replaces the text and icon of [properties].
   GazeButton({super.key, required this.properties, this.child, this.color = Colors.transparent, this.onTap})
     : assert(
         (child == null || properties.text == null) && (child == null || properties.icon == null),
         'You cannot specify a child widget as well as a text or icon. The child widget replaces all previously specified properties',
       );
 
+  /// Appearance and behavior of the button.
   final GazeButtonProperties properties;
+
+  /// Custom content that replaces the text and icon of [properties].
   final Widget? child;
+
+  /// Background color of the button; drawn with 30% opacity while the button is disabled. Transparent draws no background.
   final Color color;
+
+  /// Called when the button is tapped or gazed at; `null` disables the button.
   final void Function()? onTap;
 
   @override

@@ -6,26 +6,33 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// A notifier holding a bool that starts at a given default.
 class BoolNotifier extends Notifier<bool> {
+  /// Creates a notifier that starts at the given default value.
   BoolNotifier(this._defaultValue);
   final bool _defaultValue;
 
   @override
   bool build() => _defaultValue;
 
+  /// Sets the state to [value].
   // ignore: use_setters_to_change_properties
   void set(bool value) => state = value;
 
+  /// Flips the state.
   void toggle() => state = !state;
 }
 
+/// A notifier holding a value of type [T] that starts at a given default.
 class SimpleNotifier<T> extends Notifier<T> {
+  /// Creates a notifier that starts at the given default value.
   SimpleNotifier(this._defaultValue);
   final T _defaultValue;
 
   @override
   T build() => _defaultValue;
 
+  /// Sets the state to [value].
   // ignore: use_setters_to_change_properties
   void set(T value) => state = value;
 }

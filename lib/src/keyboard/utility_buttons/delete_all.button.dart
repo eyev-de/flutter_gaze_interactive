@@ -21,7 +21,9 @@ import '../text/text_editing_controller_notifier.dart';
 import 'gaze_keyboard_utility_base_button.dart';
 import 'gaze_keyboard_utility_button.dart';
 
+/// Clears the whole text of the [controller] after a confirmation dialog.
 class DeleteAllButton extends GazeKeyboardUtilityButton {
+  /// Creates a delete all button for [controller] in the gaze [route].
   DeleteAllButton({
     super.key,
     required super.node,
@@ -35,14 +37,25 @@ class DeleteAllButton extends GazeKeyboardUtilityButton {
     this.dialogConfirmText,
   });
 
+  /// The controller whose text is cleared.
   final TextEditingController controller;
+
+  /// The gaze route the button is active on (the dialog uses a sub route).
   final String route;
 
   /// Texts of the confirmation dialog; `null` = the [GazeStrings] of the context.
   final String? dialogTitle;
+
+  /// Message of the dialog.
   final String? dialogText;
+
+  /// Text of the cancel button.
   final String? dialogCancelText;
+
+  /// Text of the confirm button.
   final String? dialogConfirmText;
+
+  /// Rebuilds the button when the text of the controller changes.
   late final controllerTextProvider = NotifierProvider<TextEditingControllerTextNotifier, String>(
     () => TextEditingControllerTextNotifier(controller: controller),
   );

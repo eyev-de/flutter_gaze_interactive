@@ -14,8 +14,10 @@ import 'pointer_view.provider.dart';
 
 /// The fading trail of the recent pointer positions of the history pointer.
 class PointerHistoryTrail extends ConsumerWidget {
+  /// Creates a trail whose circles have the diameter [size].
   const PointerHistoryTrail({super.key, required this.size});
 
+  /// Diameter of each trail circle in logical pixels.
   final double size;
 
   @override

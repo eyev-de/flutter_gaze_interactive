@@ -18,6 +18,7 @@ import '../sizes/gaze_keyboard_size_settings.provider.dart';
 
 /// The common look of the utility buttons: icon over a label, sized by the utility size settings (or auto), one keyboard dwell group.
 class GazeKeyboardUtilityBaseButton extends ConsumerWidget {
+  /// Creates a utility button of [icon] in the gaze [route].
   const GazeKeyboardUtilityBaseButton({
     super.key,
     required this.route,
@@ -36,19 +37,43 @@ class GazeKeyboardUtilityBaseButton extends ConsumerWidget {
     this.dwellMs,
   });
 
+  /// The gaze route the button is active on.
   final String route;
+
+  /// The icon above the [text].
   final IconData icon;
+
+  /// The keyboard state; the button is disabled while its [GazeKeyboardState.disableStateProvider] is set. `null` = never disabled.
   final GazeKeyboardState? state;
 
+  /// Color of the icon; `null` = the contrast color of the button.
   final Color? iconColor;
+
+  /// The label under the icon; `null` = icon only.
   final String? text;
+
+  /// Style of the label; its color and size are adjusted to the button.
   final TextStyle? textStyle;
+
+  /// Called when the dwell completes.
   final Function()? onTap;
+
+  /// Color of the button; `null` = the faded accent of the [GazeTheme].
   final Color? backgroundColor;
+
+  /// Padding between the border and the content.
   final EdgeInsets innerPadding;
+
+  /// Corner radius of the button.
   final BorderRadius borderRadius;
+
+  /// Whether the button fires again while the gaze stays on it.
   final bool reselectable;
+
+  /// Whether icon and label sit next to each other instead of on top of each other.
   final bool horizontal;
+
+  /// Whether the button reacts to gaze dwell.
   final bool gazeInteractive;
 
   /// Dwell time override of this button in ms; `null` = the keyboard dwell time ([GazeDwellGroup.keyboard]) applies.

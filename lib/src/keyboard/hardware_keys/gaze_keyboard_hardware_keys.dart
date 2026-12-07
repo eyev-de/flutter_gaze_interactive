@@ -18,9 +18,13 @@ import 'gaze_hardware_key_mapper.dart';
 /// would clobber [GazeKeyboardState.controller]). Key presses bubble from the field's focus node up to this widget before
 /// the app-wide default text editing shortcuts see them. A no-op wrapper on mobile.
 class GazeKeyboardHardwareKeys extends ConsumerWidget {
+  /// Creates the hardware key handler of [state] around [child].
   const GazeKeyboardHardwareKeys({super.key, required this.state, required this.child});
 
+  /// The keyboard state whose text the hardware keys edit.
   final GazeKeyboardState state;
+
+  /// The widget (the text field of the keyboard) whose focus receives the key presses.
   final Widget child;
 
   KeyEventResult _onKeyEvent(WidgetRef ref, KeyEvent event) {

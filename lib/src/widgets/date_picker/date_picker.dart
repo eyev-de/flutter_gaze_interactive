@@ -13,7 +13,9 @@ import '../button/button.dart';
 import '../scrollable/scrollable.dart';
 import 'extensions.dart';
 
+/// A calendar panel to pick a date by gaze: months are paged left and right, the year can be chosen from a grid.
 class GazeDatePicker extends StatefulWidget {
+  /// Creates a picker for dates between [firstDate] and [lastDate], opening at [initialDate].
   GazeDatePicker({
     Key? key,
     required this.initialDate,
@@ -26,16 +28,29 @@ class GazeDatePicker extends StatefulWidget {
     this.selectLabel,
     this.dwellMs,
   }) : super(key: key);
+
+  /// The date the picker opens at.
   final DateTime initialDate;
+
+  /// The earliest month the picker can be paged to.
   final DateTime firstDate;
+
+  /// The latest month the picker can be paged to.
   final DateTime lastDate;
+
+  /// Called with the picked date and the build context when the select button is activated.
   final void Function(DateTime, BuildContext)? selected;
+
+  /// Called with the build context when the cancel button is activated.
   final void Function(BuildContext)? cancelled;
 
   /// Texts of the buttons; `null` = the [GazeStrings] of the context.
   final String? cancelLabel;
+
+  /// Text of the select button; `null` = the [GazeStrings] of the context.
   final String? selectLabel;
 
+  /// The route the buttons of the picker belong to.
   final String route;
 
   /// Dwell time override in ms for every button of the picker; `null` = the default dwell time applies.

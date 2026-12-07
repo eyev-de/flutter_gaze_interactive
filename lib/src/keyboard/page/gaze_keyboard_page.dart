@@ -20,9 +20,13 @@ import 'keyboard_mail_completions.dart';
 
 /// The full-screen content of the keyboard dialog: header, text row, utility row, optional mail completions and the keys grid.
 class GazeKeyboardPage extends StatefulWidget {
+  /// Creates the keyboard page for [state]; [onBack] is called by the submit button.
   const GazeKeyboardPage({super.key, required this.state, this.onBack});
 
+  /// The keyboard state shown and edited by the page.
   final GazeKeyboardState state;
+
+  /// Called with the page context when the submit button is pressed; the host pops the dialog there.
   final void Function(BuildContext)? onBack;
 
   @override

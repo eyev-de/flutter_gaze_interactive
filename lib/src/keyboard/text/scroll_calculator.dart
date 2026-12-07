@@ -8,7 +8,9 @@ import 'dart:math';
 
 import 'package:flutter/cupertino.dart';
 
+/// Estimates the scroll offset that brings the cursor of a multi-line text field into view.
 class ScrollCalculator {
+  /// Creates the calculator; [isZoomed] picks the smaller safety margin at the right edge.
   ScrollCalculator({
     required this.controller,
     required this.scrollController,
@@ -18,13 +20,25 @@ class ScrollCalculator {
     this.isZoomed = true,
   });
 
+  /// The controller whose text and cursor are measured.
   final TextEditingController controller;
+
+  /// The scroll controller of the text field.
   final ScrollController scrollController;
+
+  /// Style used to lay out the text for measuring.
   final TextStyle textStyle;
+
+  /// Key of the text field, read for its size.
   final GlobalKey textFieldGlobalKey;
+
+  /// Padding inside the text field, subtracted from its size.
   final EdgeInsets textFieldPadding;
+
+  /// Whether the keyboard is shown zoomed, which allows a smaller safety margin at the right edge.
   final bool isZoomed;
 
+  /// The offset to scroll to so the cursor is visible, or null when it already is or nothing can be scrolled yet.
   double? calcScrollOffset() {
     // No scroll view attached (keyboard mid-teardown or the field not laid out yet): nothing to scroll, and reading
     // `offset` would assert.

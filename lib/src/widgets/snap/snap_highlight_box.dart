@@ -28,7 +28,7 @@ double snapMorphEased(double linear, {required bool opening}) => opening ? Curve
 /// ring centered on the real gaze point, at 1 the highlight box on [box]; in between, position,
 /// size, corner radius, fill and glow are interpolated. With [GazePointerStyle.centerDot] the dot
 /// stays on the real (unsnapped) [gaze], clamped into the frame. Provider-free and shared by the in-app
-/// snap visuals and the Skyle overlay; all coordinates are the caller's local ones.
+/// snap visuals and external overlays; all coordinates are the caller's local ones.
 /// Returns positioned children - place it in a Stack that covers the coordinate space.
 class SnapMorph extends StatelessWidget {
   /// Creates the morph; see the field docs for the inputs.

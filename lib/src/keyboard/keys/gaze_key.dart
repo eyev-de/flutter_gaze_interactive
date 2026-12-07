@@ -23,6 +23,7 @@ import 'gaze_key_variant.dart';
 
 /// A key of the gaze keyboard: a [GazeButton] that inserts its content (or acts as shift, enter, close, ...) once its dwell completed.
 class GazeKey extends ConsumerWidget {
+  /// Creates a key that shows [content] and acts according to [type].
   GazeKey({
     super.key,
     required this.content,
@@ -39,13 +40,29 @@ class GazeKey extends ConsumerWidget {
     this.color,
     this.accent = false,
   });
+
+  /// What the key shows and inserts: a [String], a list of variants (letter, shifted letter, sign, shifted sign), an [IconData] or a [Text].
   final Object content;
+
+  /// The special function of the key; [GazeKeyType.none] for a plain character key.
   final GazeKeyType type;
+
+  /// The keyboard the key belongs to and edits.
   final GazeKeyboardState keyboardState;
+
+  /// Currently unused.
   final String? altStr;
+
+  /// Currently unused.
   final String? ctrlStr;
+
+  /// Width of the key relative to the other keys of its row (flex factor, rounded).
   final double widthRatio;
+
+  /// Currently unused.
   final double heightRatio;
+
+  /// Currently unused.
   final void Function(BuildContext)? onBack;
 
   /// color of the tile depending on the respective content (same index)

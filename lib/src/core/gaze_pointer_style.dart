@@ -25,12 +25,12 @@ const double _maxPointerBorderWidth = 10;
 
 /// Look of the gaze pointer ring and of the snap highlight box that is drawn in the same style.
 ///
-/// Shared by the in-app snap visuals of gaze_interactive (`GazePointerRing`, `SnapHighlightBox`, `GazeSnapHighlight`) and the Skyle overlay pointer, so both
+/// Shared by the in-app snap visuals of gaze_interactive (`GazePointerRing`, `SnapHighlightBox`, `GazeSnapHighlight`) and an external overlay pointer, so both
 /// draw exactly the same thing. The model is persistence-agnostic: it round-trips through JSON ([toJson] / [GazePointerStyle.fromJson]) but owns no prefs keys - the hosting
 /// app decides where the JSON is stored.
 @immutable
 class GazePointerStyle {
-  /// Creates a style. The defaults are the Skyle pointer defaults (pink ring, 50 px, 3 px border) with the library's default pointer opacity.
+  /// Creates a style. The defaults are no color, a size of 50 px, a border width of 3 px and the default pointer opacity.
   const GazePointerStyle({this.colorArgb, this.size = 50, this.borderWidth = 3, this.opacity = gazeInteractiveDefaultPointerOpacity, this.centerDot = false});
 
   /// Decodes a style from [json].

@@ -218,7 +218,7 @@ class GazeInteractiveState {
   ///
   /// While true every gaze sample is resolved onto the selectable under / near the gaze by a `GazeSnapEngine`, the pointer view draws the snap
   /// highlight and the element is activated through its `onActivate` once its dwell completed. Hosts whose gaze is snapped by an external driver
-  /// (the Skyle overlay windows) set it to false: the engine is reset, no highlight is drawn, selectables are only activated through
+  /// (e.g. an overlay window) set it to false: the engine is reset, no highlight is drawn, selectables are only activated through
   /// `GazeElementData.onActivate` from outside and the pointer view draws the plain passive pointer again.
   bool get snapActive => _snapActive.value;
 
@@ -351,7 +351,7 @@ class GazeInteractiveState {
     // One throwing callback must not stop the others (nor the pointer).
     _errors.guard(pointerView, 'onGaze', () => pointerView?.onGaze?.call(position));
     // The snap runtime needs every sample. Normally the current pointer view feeds it through onPointerMove while handling the gaze (the library's
-    // own view, or a page with its own pointer like the Skyle games, which feed their game-adjusted point). When it did not (no pointer view, or a
+    // own view, or a page with its own pointer, such as a game, which feeds their game-adjusted point). When it did not (no pointer view, or a
     // custom one that never calls onPointerMove, or that threw), the raw gaze is fed here, so a button is never left without its snap.
     if (!_snapFedByPointer && _snapActive.value) _errors.guard(null, 'snap', () => _snap.onGaze(position));
     _notifyEnteredElements(position);

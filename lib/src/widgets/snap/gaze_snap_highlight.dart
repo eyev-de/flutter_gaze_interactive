@@ -26,7 +26,7 @@ const double _contractionRange = 12;
 
 /// The "Snap to Item" visuals as one provider-free, animated layer: the gaze pointer ring morphs into a highlight box around the snapped target, glides from
 /// one target to the next, contracts onto the element while the dwell runs, pulses when the click fires and morphs back into the ring when the snap is
-/// released. Shared by the in-app snap of gaze_interactive and the Skyle overlay pointer; everything is a parameter, no provider is read.
+/// released. Shared by the in-app snap of gaze_interactive and an external overlay; everything is a parameter, no provider is read.
 ///
 /// Place it as a full-size layer (for example `Positioned.fill` in a [Stack]): [targetRect] and [rawGaze] are LOCAL to this widget's own box, the caller
 /// converts from whatever space the gaze and the elements live in. The layer is passive and never intercepts input.

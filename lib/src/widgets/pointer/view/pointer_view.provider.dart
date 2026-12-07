@@ -21,6 +21,7 @@ part 'pointer_view.provider.g.dart';
 /// Whether the gaze moved recently; turns false after 1.2 s without movement.
 @riverpod
 class PointerIsMoving extends _$PointerIsMoving {
+  /// Pending timer that turns the state false once the gaze stopped moving.
   Timer? timer;
 
   @override

@@ -4,6 +4,9 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
+/// Gaze-interactive widgets for any eye tracker: buttons, text field, keyboard, slider, scrollable and the snap-to-item runtime behind them.
+///
+/// Create a `GazeInteractiveState`, provide it with `GazeContext`, feed it with `GazeInteractiveState.onGaze` and draw a `GazePointerView`.
 library gaze_interactive;
 
 export 'src/context.dart' show GazeContext;

@@ -6,19 +6,42 @@
 
 import 'package:flutter/material.dart';
 
+/// The special function of a `GazeKey`.
 enum GazeKeyType {
+  /// A plain key that inserts its content.
   none,
+
+  /// Ctrl modifier toggle.
   ctrl,
+
+  /// Alt modifier toggle.
   alt,
+
+  /// Windows / Command key (no function yet).
   win,
+
+  /// Shift toggle: the next key is shifted.
   shift,
+
+  /// Caps lock toggle.
   caps,
+
+  /// Enter key (inserts a line break in an editor keyboard).
   enter,
+
+  /// Backspace key.
   del,
+
+  /// Tab key (inserts a tab in an editor keyboard).
   tab,
+
+  /// Closes the keyboard.
   close,
+
+  /// Toggles between letters and signs.
   signs;
 
+  /// The key color of this type: [customColor] for the toggle and action keys, else [fallbackColor].
   Color defaultColor({required Color customColor, required Color fallbackColor}) {
     return switch (this) {
       GazeKeyType.caps => customColor,

@@ -26,7 +26,9 @@ import 'gaze_keyboard_utility_button.dart';
 /// under `flutter run`. If false (the usual case, since VS Code/terminal has no speech usage description) we fall back to the info button.
 final _macOSDebugSpeechAvailableProvider = FutureProvider.autoDispose<bool>((ref) async => ref.read(keyboardSpeechToTextProvider).hasPermission());
 
+/// Starts and stops dictation into the text of the keyboard; shows a muted microphone when speech recognition is unavailable.
 class MicrophoneButton extends GazeKeyboardUtilityButton {
+  /// Creates a microphone button of the keyboard [state].
   MicrophoneButton({
     super.key,
     required super.state,
@@ -39,13 +41,22 @@ class MicrophoneButton extends GazeKeyboardUtilityButton {
     this.height,
   });
 
+  /// Corner radius of the button.
   final BorderRadius borderRadius;
 
   /// Color of the icon while the microphone is unavailable; `null` = [GazeTheme.disabledContent].
   final Color? disabledColor;
+
+  /// Color of the pulse while listening; `null` = the primary color of the theme.
   final Color? highlightColor;
+
+  /// Color of the icon while listening; `null` = the [GazeTheme.onSurface].
   final Color? iconColor;
+
+  /// Height of the button; `null` = as high as available.
   final double? height;
+
+  /// Rebuilds the button when the text of the controller changes.
   late final controllerProvider = NotifierProvider<TextEditingControllerTextNotifier, String>(
     () => TextEditingControllerTextNotifier(controller: state.controller),
   );

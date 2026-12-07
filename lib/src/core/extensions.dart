@@ -8,6 +8,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../theme/gaze_theme.dart';
 
+/// Bounds measuring for a [GlobalKey].
 extension GlobalKeyExtension on GlobalKey {
   /// Global paint bounds of the widget under this key, or null when they cannot be determined (not mounted, not laid out, or the render tree
   /// throws while resolving the transform: an offstage route whose ancestors were never laid out, a sliver child whose ancestor reads a missing
@@ -26,7 +27,9 @@ extension GlobalKeyExtension on GlobalKey {
   }
 }
 
+/// Screen-bound clamping of gaze positions.
 extension GazePointerValidationExtension on BuildContext {
+  /// Clamps the top-left [offset] of a pointer of [size] px so that the whole pointer stays on screen; returns [offset] when there is no `MediaQuery`.
   Offset validateGazePointer({required Offset offset, required double size}) {
     final media = MediaQuery.maybeOf(this);
     if (media == null) return offset;
@@ -53,12 +56,15 @@ extension GazePointerValidationExtension on BuildContext {
 /// Logical pixels the screen-clamped gaze point stays inside the right/bottom screen edge.
 const double _screenEdgeInset = 0.5;
 
+/// Helpers for [Color].
 extension ColorExtension on Color {
+  /// The RGB hex string without alpha and without a leading `#`, e.g. `FFBF6E`.
   String get hex {
     final hexString = toARGB32().toRadixString(16);
     return hexString.substring(2, hexString.length);
   }
 
+  /// This color painted over [background].
   Color blendWith({required Color background}) => Color.alphaBlend(this, background);
 
   /// A readable content color on this color (blended over [backgroundColor], default the theme surface).
@@ -69,12 +75,16 @@ extension ColorExtension on Color {
     return color.computeLuminance() > 0.5 ? dark : theme.onSurface;
   }
 
+  /// This color at 50 % opacity (used for backgrounds).
   Color get background => withValues(alpha: 0.5);
 
+  /// This color at 40 % opacity (used for disabled elements).
   Color get disabled => withValues(alpha: 0.4);
 }
 
+/// Helpers for [String].
 extension StringExtension on String {
+  /// Parses this RGB hex string (6 digits, optional leading `#`) or ARGB hex string (8 digits) as a [Color]; throws for other input.
   Color get color {
     final hexString = this;
     final buffer = StringBuffer();
@@ -84,7 +94,9 @@ extension StringExtension on String {
   }
 }
 
+/// Helpers for [Iterable].
 extension IterableExt<T> on Iterable<T> {
+  /// The elements with [separator] inserted between every two neighbours (like `join`, but for any type).
   Iterable<T> superJoin(T separator) {
     final iterator = this.iterator;
     if (!iterator.moveNext()) return [];
@@ -98,7 +110,9 @@ extension IterableExt<T> on Iterable<T> {
   }
 }
 
+/// Indexed mapping for [Iterable].
 extension IndexedIterable<E> on Iterable<E> {
+  /// Like `map`, but [f] also receives the index of the element.
   Iterable<T> mapIndexed<T>(T Function(E e, int i) f) {
     var i = 0;
     return map((e) => f(e, i++));

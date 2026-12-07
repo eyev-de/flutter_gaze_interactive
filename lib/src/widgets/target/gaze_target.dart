@@ -61,11 +61,19 @@ class GazeTargetProperties {
 /// the dwell completed. Paints the static [GazeTargetProperties.backgroundColor]; the dwell feedback is the snap highlight drawn by the pointer view,
 /// not by the element.
 class GazeTarget extends ConsumerStatefulWidget {
+  /// Creates a target around [wrappedWidget]; [wrappedKey] is the widget key and the identity of the registered element.
   GazeTarget({required this.wrappedKey, required this.properties, required this.wrappedWidget, this.onGazed}) : super(key: wrappedKey);
 
+  /// How the target registers and looks.
   final GazeTargetProperties properties;
+
+  /// Identity of the registered element; keep it stable across rebuilds so the registration survives.
   final GlobalKey wrappedKey;
+
+  /// The widget that becomes the snap target.
   final Widget wrappedWidget;
+
+  /// Called when a gaze selection completed or an external driver activates the target; `null` = nothing happens.
   final void Function()? onGazed;
 
   @override
@@ -164,7 +172,7 @@ class _GazeTargetState extends ConsumerState<GazeTarget> {
   );
 
   void _register() {
-    // Fires the same tap a completed gaze selection would. The snap runtime and external drivers (e.g. the Skyle overlay snap) call it; the
+    // Fires the same tap a completed gaze selection would. The snap runtime and external drivers (e.g. an external snap host) call it; the
     // snap runtime only does so for gaze-interactive elements.
     _data.onActivate = () => widget.onGazed?.call();
     ref.read(gazeInteractiveProvider).register(_data);

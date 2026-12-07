@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// A size the keyboard actually renders with (runtime, not persisted), published after layout so other widgets can match the keyboard.
 class GazeKeyboardComputedSizeNotifier extends Notifier<double> {
+  /// Creates the notifier with the design baseline [_initial] as its value until the keyboard has laid out.
   GazeKeyboardComputedSizeNotifier(this._initial);
 
   final double _initial;

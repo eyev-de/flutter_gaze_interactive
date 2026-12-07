@@ -14,7 +14,9 @@ import '../text/text_edits.extension.dart';
 import 'gaze_keyboard_utility_base_button.dart';
 import 'gaze_keyboard_utility_button.dart';
 
+/// Pastes the clipboard text at the caret, replacing the selection.
 class PasteButton extends GazeKeyboardUtilityButton {
+  /// Creates a paste button of the keyboard [state].
   const PasteButton({super.key, required super.state, required super.node, super.label, super.textStyle});
 
   @override

@@ -6,19 +6,33 @@
 
 import 'package:flutter/cupertino.dart';
 
+/// The click sound volume steps.
 enum SoundVolume {
+  /// Muted.
   val0(0),
+
+  /// Volume step 3.
   val3(3),
+
+  /// Volume step 5 (the default).
   val5(5),
+
+  /// Volume step 7.
   val7(7),
+
+  /// Volume step 10 (loudest).
   val10(10);
 
+  /// Creates a volume step with its persisted [value].
   const SoundVolume(this.value);
 
+  /// The persisted volume step (0, 3, 5, 7 or 10).
   final int value;
 
+  /// The default volume step.
   static SoundVolume getDefault() => val5;
 
+  /// Resolves a volume step from its [value]; throws for unsupported numbers.
   static SoundVolume getByNumber(int num) {
     return switch (num) {
       0 => val0,
@@ -30,6 +44,7 @@ enum SoundVolume {
     };
   }
 
+  /// Speaker icon of this step; [active] selects the filled variant.
   IconData icon({bool active = false}) {
     return switch (this) {
       SoundVolume.val0 => active ? CupertinoIcons.speaker_slash_fill : CupertinoIcons.speaker_slash,

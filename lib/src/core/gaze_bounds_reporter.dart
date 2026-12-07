@@ -25,6 +25,7 @@ import 'package:flutter/widgets.dart';
 /// by `GazeInteractiveState.refreshBounds`, which re-measures while anything
 /// animates, once when the animation settled and after a route change.
 class GazeBoundsReporter extends SingleChildRenderObjectWidget {
+  /// Creates a reporter that calls [onBounds] with the bounds of [child] on every paint.
   const GazeBoundsReporter({super.key, required this.onBounds, required Widget super.child});
 
   /// Called with the current global bounds whenever they change.

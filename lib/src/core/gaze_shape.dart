@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 
 /// A class that represents a shape that can be interacted with using gaze.
 class GazeShape {
+  /// Creates a shape from its bounding [rect] and optional [borderRadius].
   const GazeShape({required this.rect, this.borderRadius = BorderRadius.zero});
 
   /// The rectangular area of the shape.

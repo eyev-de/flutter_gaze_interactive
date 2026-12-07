@@ -15,11 +15,11 @@ import 'gaze_snap_target.dart';
 
 export 'gaze_snap_rearm.dart' show GazeSnapFire;
 
-/// Tuning of the snap engine. The defaults are the overlay's ("Snap to Item" in the Skyle X app, SnapController); the units of the
+/// Tuning of the snap engine. The defaults are tuned for an overlay-style snap host; the units of the
 /// distances are whatever the caller uses for the gaze, so the caller pre-scales dp values.
 @immutable
 class GazeSnapConfig {
-  /// Creates a config; every value defaults to the overlay's.
+  /// Creates a config; every value defaults to the overlay-tuned setting.
   const GazeSnapConfig({
     this.exitRadius = 24,
     this.containSwitchSamples = 3,
@@ -127,9 +127,8 @@ class GazeSnapUpdate {
 
 /// Pure snap-to-item state machine: resolves the gaze to a target, holds it with hysteresis and runs its dwell.
 ///
-/// Ported from the overlay's SnapController (skyle: lib/pointer/provider/snap/snap.provider.dart): no timers, no clocks, no
-/// platform code - the caller passes the time and the target list with every sample and acts on the result. One instance holds the
-/// state of one snap session; [reset] closes it.
+/// Contains pure logic only (no timers, no clocks, no platform code): the caller passes the time and the target list with every sample and acts
+/// on the result. One instance holds the state of one snap session; [reset] closes it.
 class GazeSnapEngine {
   /// Creates an engine with [config] and [resolver].
   GazeSnapEngine({this.config = const GazeSnapConfig(), this.resolver = const RectSnapResolver()});

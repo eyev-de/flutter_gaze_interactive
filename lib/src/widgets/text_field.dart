@@ -11,9 +11,12 @@ import '../core/simple_notifiers.dart';
 import 'button/button.dart';
 import 'target/gaze_target.dart';
 
+/// Whether the text of obscured fields is hidden right now; toggled by the visibility button and shared by all [GazeTextField]s.
 final obscureTextProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(true));
 
+/// Configuration of a [GazeTextField]; most values are passed on to the underlying [TextField].
 class GazeTextFieldProperties {
+  /// Creates the properties.
   GazeTextFieldProperties({
     this.maxLength,
     this.style,
@@ -35,29 +38,64 @@ class GazeTextFieldProperties {
     this.dwellMs,
   });
 
+  /// Maximum number of characters; `null` = no limit.
   final int? maxLength;
+
+  /// Text style of the input text.
   final TextStyle? style;
+
+  /// Called when the enclosing form is saved.
   final void Function(String?)? onSaved;
+
+  /// Form validator; returns an error message (shown below the field) or `null` when valid.
   final String? Function(String?)? validator;
+
+  /// Decoration of the text field; its error style is also used for the validation error.
   final InputDecoration? inputDecoration;
+
+  /// The action of the keyboard's action button, e.g. done or next.
   final TextInputAction? textInputAction;
+
+  /// Called with the text when the field is submitted.
   final void Function(String)? onFieldSubmitted;
+
+  /// Vertical alignment of the text within the field.
   final TextAlignVertical? textAlignVertical;
+
+  /// Horizontal alignment of the text within the field.
   final TextAlign textAlign;
+
+  /// Corner radius of the cursor.
   final Radius cursorRadius;
+
+  /// Whether the field accepts input and can be activated by gaze.
   final bool enabled;
+
+  /// Whether the system may autocorrect the text.
   final bool autocorrect;
+
+  /// Whether the field requests focus when it is first built.
   final bool autofocus;
+
+  /// Whether the system may offer input suggestions.
   final bool enableSuggestions;
+
+  /// Whether the field expands to fill the height of its parent.
   final bool expands;
+
+  /// Whether the text is hidden (password field); a button next to the field toggles it.
   final bool obscureText;
+
+  /// Formatters that restrict or transform the input.
   final List<TextInputFormatter> inputFormatters;
 
   /// Dwell time override in ms (text field and obscure button); `null` = the default dwell time applies.
   final int? dwellMs;
 }
 
+/// A text field that is focused by gaze. It opens no system keyboard (the text is fed through [controller]) and can show a visibility button.
 class GazeTextField extends ConsumerWidget {
+  /// Creates a text field on [route] that edits [controller].
   GazeTextField({Key? key, required this.controller, required this.focusNode, required this.properties, required this.route, this.onChanged, this.onFocus})
     : super(key: key) {
     controller.addListener(() {
@@ -65,11 +103,22 @@ class GazeTextField extends ConsumerWidget {
     });
   }
 
+  /// The text being edited.
   final TextEditingController controller;
+
+  /// The focus of the text field.
   final FocusNode focusNode;
+
+  /// The route the field and its visibility button belong to.
   final String route;
+
+  /// Configuration of the field.
   final GazeTextFieldProperties properties;
+
+  /// Called with the new text whenever [controller] changes.
   final void Function(String)? onChanged;
+
+  /// Called when the field is activated by tap or gaze.
   final void Function()? onFocus;
 
   @override

@@ -10,13 +10,24 @@ import '../../core/extensions.dart';
 import '../../theme/gaze_theme.dart';
 import '../sizes/gaze_keyboard_size_constants.dart';
 
+/// Two characters on top of each other on a key: the first at the bottom, the second on top (shown alone while shift is active).
 class KeyboardKeyStackedString extends StatelessWidget {
+  /// Creates the stacked characters of [characters] on a key of [backgroundColor].
   KeyboardKeyStackedString({super.key, required this.characters, required this.backgroundColor, this.shift = false, this.textStyle});
 
+  /// Whether shift is active: shows only the top character.
   final bool shift;
+
+  /// The characters to stack: the first at the bottom, the second on top.
   final List<String> characters;
+
+  /// Style of the characters; its font size scales the stacked default sizes.
   final TextStyle? textStyle;
+
+  /// Color of the key, decides the color of the characters.
   final Color backgroundColor;
+
+  /// Font size of the top character before scaling (the bottom one is slightly larger).
   final double defaultFontSize = 17;
 
   @override
@@ -40,13 +51,24 @@ class KeyboardKeyStackedString extends StatelessWidget {
   }
 }
 
+/// Two [Text] widgets on top of each other on a key: the first at the bottom, the second on top (shown alone while shift is active).
 class KeyboardKeyStackedText extends StatelessWidget {
+  /// Creates the stacked [texts] on a key of [backgroundColor].
   KeyboardKeyStackedText({super.key, required this.backgroundColor, required this.texts, this.shift = false, this.textStyle});
 
+  /// Whether shift is active: shows only the top text.
   final bool shift;
+
+  /// The texts to stack: the first at the bottom, the second on top.
   final List<Text> texts;
+
+  /// Style of the texts; its font size scales the stacked default sizes.
   final TextStyle? textStyle;
+
+  /// Color of the key, decides the color of the texts.
   final Color backgroundColor;
+
+  /// Font size of the top text before scaling (the bottom one is slightly larger).
   final double defaultFontSize = 18;
 
   @override
@@ -70,11 +92,18 @@ class KeyboardKeyStackedText extends StatelessWidget {
   }
 }
 
+/// Two icons on top of each other on a key: the first at the bottom, the second on top (shown alone while shift is active).
 class KeyboardKeyStackedIcon extends StatelessWidget {
+  /// Creates the stacked [icons].
   const KeyboardKeyStackedIcon({super.key, required this.icons, this.shift = false, this.size});
 
+  /// Whether shift is active: shows only the top icon.
   final bool shift;
+
+  /// The icons to stack: the first at the bottom, the second on top.
   final List<IconData> icons;
+
+  /// Size of the icons; `null` = the icon theme size.
   final double? size;
 
   @override

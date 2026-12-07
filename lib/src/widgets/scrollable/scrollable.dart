@@ -8,11 +8,18 @@ import 'package:flutter/material.dart';
 
 import 'scrollable_impl.dart';
 
+/// Size preset of the arrow indicators of a [GazeScrollable].
 enum GazeScrollableIndicatorSize {
+  /// A compact indicator.
   small,
+
+  /// A medium indicator.
   medium,
+
+  /// A large indicator.
   large;
 
+  /// Size of the indicator of a vertical scrollable (width x height); swapped for a horizontal one.
   Size get size {
     return switch (this) {
       GazeScrollableIndicatorSize.small => const Size(40, 32),
@@ -21,6 +28,7 @@ enum GazeScrollableIndicatorSize {
     };
   }
 
+  /// Padding between the indicator's edge and its arrow icon.
   EdgeInsets get padding {
     return switch (this) {
       GazeScrollableIndicatorSize.small => const EdgeInsets.all(3),
@@ -30,7 +38,9 @@ enum GazeScrollableIndicatorSize {
   }
 }
 
+/// Scrolls [controller] by gaze: looking at the start or end edge area of [child] scrolls it, arrow indicators show the possible directions.
 class GazeScrollable extends StatelessWidget {
+  /// Creates a gaze scrollable around [child] on [route].
   GazeScrollable({
     Key? key,
     required this.route,
@@ -40,14 +50,22 @@ class GazeScrollable extends StatelessWidget {
     this.axis = Axis.vertical,
   }) : super(key: key);
 
+  /// The route the scrollable belongs to.
   final String route;
+
+  /// The scrollable content, which is driven by [controller].
   final Widget child;
+
+  /// The controller of the scrollable inside [child]; it is scrolled by gaze.
   final ScrollController controller;
+
+  /// Size preset of the arrow indicators.
   final GazeScrollableIndicatorSize indicatorSize;
 
   /// Scroll direction. Vertical dwells at the top/bottom edge of the child, horizontal at the left/right edge.
   final Axis axis;
 
+  /// Identity of this scrollable in the gaze layer.
   final GlobalKey gazeInteractiveKey = GlobalKey();
 
   @override

@@ -8,13 +8,16 @@ part of 'switch_button.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Briefly turns false after a toggle (300 ms) to hide the ON / OFF label while the switch animates; true while idle.
 
 @ProviderFor(SwitchButtonToggleWithDelay)
 final switchButtonToggleWithDelayProvider =
     SwitchButtonToggleWithDelayFamily._();
 
+/// Briefly turns false after a toggle (300 ms) to hide the ON / OFF label while the switch animates; true while idle.
 final class SwitchButtonToggleWithDelayProvider
     extends $NotifierProvider<SwitchButtonToggleWithDelay, bool> {
+  /// Briefly turns false after a toggle (300 ms) to hide the ON / OFF label while the switch animates; true while idle.
   SwitchButtonToggleWithDelayProvider._({
     required SwitchButtonToggleWithDelayFamily super.from,
     required GlobalKey<State<StatefulWidget>> super.argument,
@@ -63,6 +66,8 @@ final class SwitchButtonToggleWithDelayProvider
 String _$switchButtonToggleWithDelayHash() =>
     r'83d29e0ceaa438ea15b1ff7c26cd11c083a944a8';
 
+/// Briefly turns false after a toggle (300 ms) to hide the ON / OFF label while the switch animates; true while idle.
+
 final class SwitchButtonToggleWithDelayFamily extends $Family
     with
         $ClassFamilyOverride<
@@ -81,6 +86,8 @@ final class SwitchButtonToggleWithDelayFamily extends $Family
         isAutoDispose: true,
       );
 
+  /// Briefly turns false after a toggle (300 ms) to hide the ON / OFF label while the switch animates; true while idle.
+
   SwitchButtonToggleWithDelayProvider call({
     required GlobalKey<State<StatefulWidget>> key,
   }) => SwitchButtonToggleWithDelayProvider._(argument: key, from: this);
@@ -88,6 +95,8 @@ final class SwitchButtonToggleWithDelayFamily extends $Family
   @override
   String toString() => r'switchButtonToggleWithDelayProvider';
 }
+
+/// Briefly turns false after a toggle (300 ms) to hide the ON / OFF label while the switch animates; true while idle.
 
 abstract class _$SwitchButtonToggleWithDelay extends $Notifier<bool> {
   late final _$args = ref.$arg as GlobalKey<State<StatefulWidget>>;
@@ -110,11 +119,15 @@ abstract class _$SwitchButtonToggleWithDelay extends $Notifier<bool> {
   }
 }
 
+/// Whether the value of the switch changed with the last widget update, as opposed to a rebuild with the same value.
+
 @ProviderFor(SwitchButtonChanged)
 final switchButtonChangedProvider = SwitchButtonChangedFamily._();
 
+/// Whether the value of the switch changed with the last widget update, as opposed to a rebuild with the same value.
 final class SwitchButtonChangedProvider
     extends $NotifierProvider<SwitchButtonChanged, bool?> {
+  /// Whether the value of the switch changed with the last widget update, as opposed to a rebuild with the same value.
   SwitchButtonChangedProvider._({
     required SwitchButtonChangedFamily super.from,
     required GlobalKey<State<StatefulWidget>> super.argument,
@@ -162,6 +175,8 @@ final class SwitchButtonChangedProvider
 String _$switchButtonChangedHash() =>
     r'6f647605224b7827a5ffd198be9eae756c4ce8ca';
 
+/// Whether the value of the switch changed with the last widget update, as opposed to a rebuild with the same value.
+
 final class SwitchButtonChangedFamily extends $Family
     with
         $ClassFamilyOverride<
@@ -180,6 +195,8 @@ final class SwitchButtonChangedFamily extends $Family
         isAutoDispose: true,
       );
 
+  /// Whether the value of the switch changed with the last widget update, as opposed to a rebuild with the same value.
+
   SwitchButtonChangedProvider call({
     required GlobalKey<State<StatefulWidget>> key,
   }) => SwitchButtonChangedProvider._(argument: key, from: this);
@@ -187,6 +204,8 @@ final class SwitchButtonChangedFamily extends $Family
   @override
   String toString() => r'switchButtonChangedProvider';
 }
+
+/// Whether the value of the switch changed with the last widget update, as opposed to a rebuild with the same value.
 
 abstract class _$SwitchButtonChanged extends $Notifier<bool?> {
   late final _$args = ref.$arg as GlobalKey<State<StatefulWidget>>;

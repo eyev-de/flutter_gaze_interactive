@@ -15,10 +15,13 @@ import 'layouts/keyboards.dart';
 
 /// The keys grid of the keyboard: the rows of the layout of [state], without the number row / alt / ctrl keys the state turns off.
 class GazeKeyboardWidget extends ConsumerWidget {
+  /// Creates the keys grid for [state].
   GazeKeyboardWidget({Key? key, required this.state}) : super(key: key);
 
+  /// The keyboard state whose layout is rendered.
   final GazeKeyboardState state;
 
+  /// Provider that makes the keys grid rebuild with [state] while [GazeKeyboardState.withProvider] is set.
   late final stateProvider = NotifierProvider<SimpleNotifier<GazeKeyboardState>, GazeKeyboardState>(() => SimpleNotifier(state));
 
   @override

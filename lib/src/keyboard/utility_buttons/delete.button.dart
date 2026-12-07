@@ -16,9 +16,12 @@ import '../text/text_graphemes.extension.dart';
 import 'gaze_keyboard_utility_base_button.dart';
 import 'gaze_keyboard_utility_button.dart';
 
+/// Deletes the selection, or the character before the caret (one grapheme).
 class DeleteButton extends GazeKeyboardUtilityButton {
+  /// Creates a delete character button of the keyboard [state].
   DeleteButton({super.key, required super.state, required super.node, super.label = 'Character'});
 
+  /// Rebuilds the button when the text of the controller changes.
   late final controllerProvider = NotifierProvider<TextEditingControllerTextNotifier, String>(
     () => TextEditingControllerTextNotifier(controller: state.controller),
   );

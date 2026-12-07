@@ -63,7 +63,7 @@ final class GazeElementData {
 
   /// Programmatic activation hook: triggers the element's tap action exactly like a completed gaze selection would, bypassing the
   /// `gazeInteractive` gate. Set by the owning widget (e.g. the gaze target); called by the in-app snap runtime when a dwell completes and by
-  /// external drivers such as the Skyle overlay snap.
+  /// external drivers such as an external snap host.
   void Function()? onActivate;
 }
 

@@ -16,6 +16,7 @@ import '../button/button.dart';
 
 part 'switch_button.g.dart';
 
+/// Briefly turns false after a toggle (300 ms) to hide the ON / OFF label while the switch animates; true while idle.
 @riverpod
 class SwitchButtonToggleWithDelay extends _$SwitchButtonToggleWithDelay {
   Timer? _restoreTimer;
@@ -26,6 +27,7 @@ class SwitchButtonToggleWithDelay extends _$SwitchButtonToggleWithDelay {
     return true;
   }
 
+  /// Hides the label for 300 ms.
   void toggle() {
     _restoreTimer?.cancel();
     state = false;
@@ -36,16 +38,20 @@ class SwitchButtonToggleWithDelay extends _$SwitchButtonToggleWithDelay {
   }
 }
 
+/// Whether the value of the switch changed with the last widget update, as opposed to a rebuild with the same value.
 @riverpod
 class SwitchButtonChanged extends _$SwitchButtonChanged {
   @override
   bool? build({required GlobalKey key}) => false;
 
+  /// Whether the value changed with the last widget update.
   bool? get isChanged => state;
   set isChanged(bool? value) => state = value;
 }
 
+/// Appearance and behavior of a [GazeSwitchButton].
 class GazeSwitchButtonProperties {
+  /// Creates the properties.
   GazeSwitchButtonProperties({
     this.gazeInteractive = true,
     this.showLabel = true,
@@ -61,28 +67,58 @@ class GazeSwitchButtonProperties {
     this.dwellMs,
   });
 
+  /// Whether the switch can be activated by gaze; a switch without [GazeSwitchButton.onChanged] never can.
   final bool gazeInteractive;
+
+  /// Whether the ON / OFF label is shown on the switch.
   final bool showLabel;
+
+  /// Text style of the label; its color is replaced by the state color.
   final TextStyle? labelTextStyle;
+
+  /// Color of the off state while the switch is disabled.
   final Color inactiveDisabledColor;
+
+  /// Color of the on state while the switch is disabled.
   final Color activeDisabledColor;
+
+  /// Color of the off state.
   final Color inactiveColor;
+
+  /// Color of the on state.
   final Color activeColor;
+
+  /// Color the state color is blended onto as the switch background; `null` = black.
   final Color? backgroundColor;
+
+  /// Size of the switch.
   final Size size;
+
+  /// Not used by [GazeSwitchButton].
   final EdgeInsets innerPadding;
+
+  /// Margin of the rotating knob inside the switch.
   final EdgeInsets margin;
 
   /// Dwell time override in ms; `null` = the default dwell time applies.
   final int? dwellMs;
 }
 
+/// A switch that is toggled by gaze: shows an ON / OFF state with an animated rotating knob.
 class GazeSwitchButton extends ConsumerStatefulWidget {
+  /// Creates a switch on [route] showing [value]; [onChanged] is called with the new value when it is activated.
   GazeSwitchButton({super.key, required this.route, required this.value, required this.onChanged, required this.properties});
 
+  /// The route the switch belongs to.
   final String route;
+
+  /// Whether the switch is on.
   final bool value;
+
+  /// Called with the new value when the switch is activated; `null` disables the switch.
   final ValueChanged<bool>? onChanged;
+
+  /// Appearance and behavior of the switch.
   final GazeSwitchButtonProperties properties;
 
   @override

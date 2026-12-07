@@ -31,15 +31,34 @@ class GazeView extends StatefulWidget {
     this.scrollAreaBottom = 0.3,
   });
 
+  /// The widget whose gaze is observed.
   final Widget child;
+
+  /// The route the view belongs to.
   final String route;
+
+  /// Called when the gaze enters the view.
   final void Function()? onGazeEnter;
+
+  /// Called when the gaze leaves the view.
   final void Function()? onGazeLeave;
+
+  /// Called with the gaze position while it is inside the view.
   final void Function(Offset)? onGaze;
+
+  /// Called with the direction and a speed factor while the gaze is in a scroll area at an edge of the view; the factor grows towards the edge.
   final void Function(GazeScrollDirection, double)? onScroll;
+
+  /// Width of the left scroll area as a fraction of the view's width.
   final double scrollAreaLeft;
+
+  /// Width of the right scroll area as a fraction of the view's width.
   final double scrollAreaRight;
+
+  /// Height of the top scroll area as a fraction of the view's height.
   final double scrollAreaTop;
+
+  /// Height of the bottom scroll area as a fraction of the view's height.
   final double scrollAreaBottom;
 
   @override
@@ -68,7 +87,9 @@ class _GazeViewState extends State<GazeView> {
   }
 }
 
+/// Implementation of [GazeView]: registers the view with the gaze layer. Use [GazeView] instead.
 class GazeViewImpl extends ConsumerStatefulWidget {
+  /// Creates the implementation; [wrappedKey] is the widget key and the identity of the registered element.
   const GazeViewImpl({
     required this.wrappedKey,
     required this.child,
@@ -87,17 +108,37 @@ class GazeViewImpl extends ConsumerStatefulWidget {
     this.scrollAreaBottom = 0.3,
   }) : super(key: wrappedKey);
 
+  /// Identity of the registered element; also the widget key.
   final GlobalKey wrappedKey;
+
+  /// The widget whose gaze is observed.
   final Widget child;
+
+  /// The route the view belongs to.
   final String route;
+
+  /// Width of the left scroll area as a fraction of the view's width.
   final double scrollAreaLeft;
+
+  /// Width of the right scroll area as a fraction of the view's width.
   final double scrollAreaRight;
+
+  /// Height of the top scroll area as a fraction of the view's height.
   final double scrollAreaTop;
+
+  /// Height of the bottom scroll area as a fraction of the view's height.
   final double scrollAreaBottom;
 
+  /// Called when the gaze enters the view.
   final void Function()? onGazeEnter;
+
+  /// Called when the gaze leaves the view.
   final void Function()? onGazeLeave;
+
+  /// Called with the gaze position while it is inside the view.
   final void Function(Offset)? onGaze;
+
+  /// Called with the direction and a speed factor while the gaze is in a scroll area at an edge of the view; the factor grows towards the edge.
   final void Function(GazeScrollDirection, double)? onScroll;
 
   @override

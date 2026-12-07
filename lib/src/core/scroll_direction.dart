@@ -4,4 +4,17 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
-enum GazeScrollDirection { up, down, left, right }
+/// The direction a gaze scroll area is scrolled in.
+enum GazeScrollDirection {
+  /// Scroll towards the start of the vertical axis.
+  up,
+
+  /// Scroll towards the end of the vertical axis.
+  down,
+
+  /// Scroll towards the start of the horizontal axis.
+  left,
+
+  /// Scroll towards the end of the horizontal axis.
+  right,
+}

@@ -8,12 +8,21 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../button/button.dart';
 
+/// One segment of [GazeToggleButtons].
 class GazeToggleButton {
+  /// Creates a segment showing [label] and an optional [icon].
   GazeToggleButton({required this.label, this.icon, this.onTap, this.active = false, this.onButtonColor, this.dwellMs});
 
+  /// The text of the segment.
   final Text label;
+
+  /// Optional icon shown with the label.
   final IconData? icon;
+
+  /// Called when the segment is activated; `null` disables the segment.
   final void Function()? onTap;
+
+  /// Whether this segment is the selected one (the selection pill sits under it).
   final bool active;
 
   /// Ignored: the content color is picked by the button itself (readable on the track, or on the selection pill under the segment).
@@ -23,21 +32,32 @@ class GazeToggleButton {
   final int? dwellMs;
 }
 
+/// A segmented control: [buttons] in a row or column, with a selection pill sliding under the active segment.
 class GazeToggleButtons extends StatefulWidget {
+  /// Creates the control on [route] laying out [buttons] along [axis].
   const GazeToggleButtons({super.key, required this.route, required this.buttons, this.axis = Axis.horizontal, this.borderWidth = 4, this.color, this.dwellMs});
 
+  /// Creates a control with the segments in a row.
   const GazeToggleButtons.horizontal({super.key, required this.route, required this.buttons, this.borderWidth = 4, this.color, this.dwellMs})
     : axis = Axis.horizontal;
 
+  /// Creates a control with the segments in a column.
   const GazeToggleButtons.vertical({super.key, required this.route, required this.buttons, this.borderWidth = 4, this.color, this.dwellMs})
     : axis = Axis.vertical;
 
+  /// The route the segments belong to.
   final String route;
+
+  /// The segments, in order.
   final List<GazeToggleButton> buttons;
+
+  /// Layout direction of the segments.
   final Axis axis;
 
   /// Inset of the track and gap between the segments.
   final double borderWidth;
+
+  /// Color of the selection pill; `null` = the theme's primary color. The pill is dimmed while the active segment has no onTap.
   final Color? color;
 
   /// Dwell time override in ms for all segments without their own [GazeToggleButton.dwellMs]; `null` = the default dwell time applies.

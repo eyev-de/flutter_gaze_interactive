@@ -5,4 +5,10 @@
 //
 
 /// Which layout family the keyboard shows: the compact mobile one or the full desktop one.
-enum KeyboardPlatformType { mobile, desktop }
+enum KeyboardPlatformType {
+  /// The compact layout for touch screens.
+  mobile,
+
+  /// The full layout with modifier keys (ctrl, alt, ...).
+  desktop,
+}

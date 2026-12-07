@@ -13,6 +13,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'clipboard_provider.g.dart';
 
 @Riverpod(keepAlive: true)
+/// Watches the system clipboard and holds its current plain text, so the paste button knows what it would insert.
 class ClipboardText extends _$ClipboardText with ClipboardListener {
   @override
   String build() {

@@ -14,9 +14,12 @@ import '../text/text_edits.extension.dart';
 import 'gaze_keyboard_utility_base_button.dart';
 import 'gaze_keyboard_utility_button.dart';
 
+/// Cuts the selected text, or all text when nothing is being selected.
 class CutButton extends GazeKeyboardUtilityButton {
+  /// Creates a cut button of the keyboard [state].
   CutButton({super.key, required super.state, required super.node, super.label, super.textStyle});
 
+  /// Rebuilds the button when the text of the controller changes.
   late final controllerTextProvider = NotifierProvider<TextEditingControllerTextNotifier, String>(
     () => TextEditingControllerTextNotifier(controller: state.controller),
   );

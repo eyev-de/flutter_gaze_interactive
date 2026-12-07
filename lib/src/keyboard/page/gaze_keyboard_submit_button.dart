@@ -17,10 +17,16 @@ import '../speech/keyboard_speech_session.provider.dart';
 
 /// The submit button (top left, two keys wide): closes the keyboard; shows [GazeKeyboardState.submitLabel] next to the icon when set.
 class GazeKeyboardSubmitButton extends ConsumerWidget {
+  /// Creates the submit button of [height]; [onBack] is called when it is tapped.
   const GazeKeyboardSubmitButton({super.key, required this.height, required this.state, this.onBack});
 
+  /// Height of the button, one key row.
   final double height;
+
+  /// The keyboard state providing the route, icon and label.
   final GazeKeyboardState state;
+
+  /// Called with the context after the tap, once speech input is stopped; the host pops the dialog there.
   final void Function(BuildContext)? onBack;
 
   void _onTap(BuildContext context, WidgetRef ref) {

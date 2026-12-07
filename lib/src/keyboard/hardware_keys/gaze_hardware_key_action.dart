@@ -11,8 +11,10 @@ import 'gaze_hardware_key_command.dart';
 /// A hardware key press mapped to an edit of the gaze keyboard text (see `gazeHardwareKeyActionFor`).
 @immutable
 class GazeHardwareKeyAction {
+  /// Creates an action of [command]; [text] only goes with [GazeHardwareKeyCommand.insertText].
   const GazeHardwareKeyAction(this.command, {this.text, this.extendSelection = false});
 
+  /// What the key press does to the text.
   final GazeHardwareKeyCommand command;
 
   /// The characters to insert, only for [GazeHardwareKeyCommand.insertText].

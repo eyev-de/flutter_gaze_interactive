@@ -13,11 +13,19 @@ import '../utility_buttons/delete.button.dart';
 
 /// Delete char and delete word to the right of the text field; collapses into one two-key wide delete button while text is selected.
 class GazeKeyboardDeleteButtons extends ConsumerWidget {
+  /// Creates the delete buttons; each is [keyWidth] times two wide and [height] high.
   const GazeKeyboardDeleteButtons({super.key, required this.state, required this.node, required this.keyWidth, required this.height});
 
+  /// The keyboard state the buttons edit.
   final GazeKeyboardState state;
+
+  /// Focus node of the text field, given back the focus after an edit.
   final FocusNode node;
+
+  /// Width of one key of the keys grid.
   final double keyWidth;
+
+  /// Height of one key row.
   final double height;
 
   @override

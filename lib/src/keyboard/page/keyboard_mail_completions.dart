@@ -14,10 +14,15 @@ import '../gaze_keyboard_state.dart';
 import '../layouts/keyboards.dart';
 import '../text/text_editing_controller_notifier.dart';
 
+/// The row of mail completions (such as `@gmail.com`) of an email keyboard; a tap appends the completion to the text.
 class KeyboardMailCompletions extends StatelessWidget {
+  /// Creates the completions row for [state]; [node] gets the focus back after a tap.
   const KeyboardMailCompletions({super.key, required this.state, required this.node});
 
+  /// The keyboard state providing the text controller and the completions.
   final GazeKeyboardState state;
+
+  /// Focus node of the text field.
   final FocusNode node;
 
   @override

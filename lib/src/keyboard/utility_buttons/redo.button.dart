@@ -15,9 +15,12 @@ import '../text/text_editing_controller_notifier.dart';
 import 'gaze_keyboard_utility_base_button.dart';
 import 'gaze_keyboard_utility_button.dart';
 
+/// Redoes the last undone edit of the `GazeKeyboardState.undoHistoryController`.
 class RedoButton extends GazeKeyboardUtilityButton {
+  /// Creates a redo button of the keyboard [state].
   RedoButton({super.key, required super.state, required super.node, super.label, super.textStyle});
 
+  /// Whether there is an edit to redo.
   late final redoControllerProvider = NotifierProvider<RedoHistoryControllerNotifier, bool>(
     () => RedoHistoryControllerNotifier(controller: state.undoHistoryController ?? UndoHistoryController()),
   );

@@ -27,6 +27,7 @@ import 'pointer_visibility.provider.dart';
 /// The pointer overlay: receives the gaze of the host, draws the snap ring and highlight box (or the plain pointer while the snap is off) and
 /// feeds the pointer position to the gaze layer. Add it once above the app.
 class GazePointerView extends ConsumerWidget {
+  /// Creates the pointer view; [state] defaults to a fresh [GazePointerState].
   GazePointerView({Key? key, GazePointerState? state}) : _state = state ?? GazePointerState(), super(key: key);
 
   final GazePointerState _state;
@@ -189,7 +190,7 @@ class _PointerViewState extends ConsumerState<_PointerView> {
     return ListenableBuilder(
       listenable: Listenable.merge([_gazeState.snapActiveListenable, _gazeState.freeRingStyleListenable]),
       builder: (context, _) {
-        // An absolute opacity of 0 builds an invisible view that only feeds the gaze (the Skyle overlay engines draw the box with their own layer).
+        // An absolute opacity of 0 builds an invisible view that only feeds the gaze (an overlay draws the box with its own layer).
         // App-level views (the app's own pointer above the navigator) always draw the snapped box, an absolute opacity of 0 only hides their ring.
         final hidden = absolute != null && absolute <= 0 && !gazePointerData.isAppLevel;
         final snap = _gazeState.snapActive;

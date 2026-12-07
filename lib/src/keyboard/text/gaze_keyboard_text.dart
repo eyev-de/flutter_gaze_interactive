@@ -17,7 +17,9 @@ import '../layouts/keyboard_type.enum.dart';
 import '../utility_buttons/microphone.button.dart';
 import 'scroll_calculator.dart';
 
+/// The text field of the keyboard: a read-only field that shows [GazeKeyboardState.controller], scrolls to the cursor and carries the microphone button.
 class GazeKeyboardTextWidget extends StatefulWidget {
+  /// Creates the text field; it is at least [minHeight] high and grows up to [maxLines] lines.
   GazeKeyboardTextWidget({
     Key? key,
     required this.node,
@@ -36,14 +38,25 @@ class GazeKeyboardTextWidget extends StatefulWidget {
     ),
   }) : super(key: key);
 
+  /// Focus node of the text field.
   final FocusNode node;
+
+  /// The keyboard state whose controller, formatters and route the field uses.
   final GazeKeyboardState state;
+
+  /// Called when the field is tapped; without it the field is not a gaze target.
   final void Function()? onTap;
+
+  /// Maximum number of visible lines before the field scrolls.
   final int maxLines;
+
+  /// Minimum height of the field.
   final double minHeight;
 
   /// Style of the text; without a color it uses [GazeTheme.onSurface].
   final TextStyle textStyle;
+
+  /// Scroll controller of the field's text; kept in sync with the cursor.
   final ScrollController scrollController;
 
   @override
