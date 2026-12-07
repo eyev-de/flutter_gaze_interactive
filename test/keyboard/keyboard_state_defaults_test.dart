@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gaze_interactive/api.dart';
-import 'package:gaze_interactive/src/widgets/keyboard/keyboard_mail_completions.dart';
+import 'package:gaze_interactive/src/keyboard/page/keyboard_mail_completions.dart';
 
 GazeKeyboardState _state({List<String>? mailCompletions, Language? language, KeyboardPlatformType? platform}) => GazeKeyboardState(
   controller: TextEditingController(),

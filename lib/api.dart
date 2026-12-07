@@ -13,10 +13,6 @@ export 'src/core/constants.dart'
         gazeInteractiveDefaultClickSoundVolume,
         gazeInteractiveDefaultDuration,
         gazeInteractiveDefaultFixationRadius,
-        gazeInteractiveDefaultKeyboardFontSize,
-        gazeInteractiveDefaultKeyboardIconSize,
-        gazeInteractiveDefaultKeyboardUtilityFontSize,
-        gazeInteractiveDefaultKeyboardUtilityIconSize,
         gazeInteractiveDefaultPointerColorPassive,
         gazeInteractiveDefaultPointerOpacity,
         gazeInteractiveDefaultPointerSize,
@@ -25,25 +21,16 @@ export 'src/core/constants.dart'
         gazeInteractiveDefaultScrollFactor,
         gazeInteractiveKeyboardSizeAuto,
         gazeInteractiveMaxDuration,
-        gazeInteractiveMaxKeyboardFontSize,
-        gazeInteractiveMaxKeyboardIconSize,
-        gazeInteractiveMaxKeyboardUtilityFontSize,
-        gazeInteractiveMaxKeyboardUtilityIconSize,
         gazeInteractiveMaxPointerSize,
         gazeInteractiveMaxRecoverTime,
         gazeInteractiveMaxScrollFactor,
         gazeInteractiveMinDuration,
-        gazeInteractiveMinKeyboardFontSize,
-        gazeInteractiveMinKeyboardIconSize,
-        gazeInteractiveMinKeyboardUtilityFontSize,
-        gazeInteractiveMinKeyboardUtilityIconSize,
         gazeInteractiveMinPointerSize,
         gazeInteractiveMinRecoverTime,
         gazeInteractiveMinScrollFactor;
 export 'src/core/dwell_group.dart' show GazeDwellGroup;
 export 'src/core/element_data.dart' show GazeElementData, GazePointerData;
 export 'src/core/element_type.dart' show GazeElementType;
-export 'src/core/extensions.dart' show TextEditingControllerExtension;
 export 'src/core/gaze_pointer_style.dart' show GazePointerStyle;
 export 'src/core/scroll_direction.dart' show GazeScrollDirection;
 export 'src/core/simple_notifiers.dart' show BoolNotifier, SimpleNotifier;
@@ -52,6 +39,64 @@ export 'src/core/sound_volume.enum.dart' show SoundVolume;
 export 'src/core/text_part_style_controller.dart' show StyleableTextFieldController, TextPartStyleDefinition, TextPartStyleDefinitions;
 export 'src/gaze_interactive_provider.dart' show gazeInteractiveProvider;
 export 'src/gaze_interactive_state.dart' show GazeInteractiveState;
+export 'src/keyboard/gaze_keyboard.dart' show GazeKeyboard;
+export 'src/keyboard/gaze_keyboard_state.dart' show GazeKeyboardState;
+export 'src/keyboard/gaze_keyboard_widget.dart' show GazeKeyboardWidget;
+export 'src/keyboard/hardware_keys/gaze_keyboard_hardware_keys.dart' show GazeKeyboardHardwareKeys;
+export 'src/keyboard/keys/gaze_key.dart' show GazeKey;
+export 'src/keyboard/keys/gaze_key_type.enum.dart' show GazeKeyType;
+export 'src/keyboard/layouts/keyboard_language.enum.dart' show Language;
+export 'src/keyboard/layouts/keyboard_platform_type.enum.dart' show KeyboardPlatformType;
+export 'src/keyboard/layouts/keyboard_type.enum.dart' show KeyboardType;
+export 'src/keyboard/layouts/keyboards.dart' show Keyboards;
+export 'src/keyboard/sizes/gaze_keyboard_computed_sizes.provider.dart'
+    show
+        gazeKeyboardComputedFontSizeProvider,
+        gazeKeyboardComputedIconSizeProvider,
+        gazeKeyboardComputedUtilityFontSizeProvider,
+        gazeKeyboardComputedUtilityIconSizeProvider;
+export 'src/keyboard/sizes/gaze_keyboard_key_sizing.dart' show GazeKeyboardKeySizing;
+export 'src/keyboard/sizes/gaze_keyboard_size_constants.dart'
+    show
+        gazeInteractiveDefaultKeyboardFontSize,
+        gazeInteractiveDefaultKeyboardIconSize,
+        gazeInteractiveDefaultKeyboardUtilityFontSize,
+        gazeInteractiveDefaultKeyboardUtilityIconSize,
+        gazeInteractiveMaxKeyboardFontSize,
+        gazeInteractiveMaxKeyboardIconSize,
+        gazeInteractiveMaxKeyboardUtilityFontSize,
+        gazeInteractiveMaxKeyboardUtilityIconSize,
+        gazeInteractiveMinKeyboardFontSize,
+        gazeInteractiveMinKeyboardIconSize,
+        gazeInteractiveMinKeyboardUtilityFontSize,
+        gazeInteractiveMinKeyboardUtilityIconSize;
+export 'src/keyboard/sizes/gaze_keyboard_size_settings.provider.dart'
+    show gazeKeyboardFontSizeProvider, gazeKeyboardIconSizeProvider, gazeKeyboardUtilityFontSizeProvider, gazeKeyboardUtilityIconSizeProvider;
+export 'src/keyboard/speech/keyboard_speech_locale.provider.dart'
+    show keyboardSpeechToTextAvailableProvider, keyboardSpeechToTextLocaleProvider, keyboardSpeechToTextLocalesProvider;
+export 'src/keyboard/speech/keyboard_speech_session.provider.dart' show keyboardSpeechToTextProvider;
+export 'src/keyboard/text/gaze_keyboard_text.dart' show GazeKeyboardTextWidget;
+export 'src/keyboard/text/scroll_calculator.dart' show ScrollCalculator;
+export 'src/keyboard/text/text_cursor.extension.dart' show GazeTextCursor;
+export 'src/keyboard/text/text_edits.extension.dart' show TextEditingControllerExtension;
+export 'src/keyboard/text/text_graphemes.extension.dart' show GazeTextGraphemes;
+export 'src/keyboard/utility_buttons/copy.button.dart' show CopyButton;
+export 'src/keyboard/utility_buttons/cut.button.dart' show CutButton;
+export 'src/keyboard/utility_buttons/delete.button.dart' show DeleteButton;
+export 'src/keyboard/utility_buttons/delete_all.button.dart' show DeleteAllButton;
+export 'src/keyboard/utility_buttons/delete_word.button.dart' show DeleteWordButton;
+export 'src/keyboard/utility_buttons/gaze_keyboard_utility_base_button.dart' show GazeKeyboardUtilityBaseButton;
+export 'src/keyboard/utility_buttons/gaze_keyboard_utility_button.dart' show GazeKeyboardUtilityButton;
+export 'src/keyboard/utility_buttons/gaze_keyboard_utility_buttons.dart' show GazeKeyboardUtilityButtons;
+export 'src/keyboard/utility_buttons/microphone.button.dart' show MicrophoneButton;
+export 'src/keyboard/utility_buttons/move_cursor_down.button.dart' show MoveCursorDownButton;
+export 'src/keyboard/utility_buttons/move_cursor_left.button.dart' show MoveCursorLeftButton;
+export 'src/keyboard/utility_buttons/move_cursor_right.button.dart' show MoveCursorRightButton;
+export 'src/keyboard/utility_buttons/move_cursor_up.button.dart' show MoveCursorUpButton;
+export 'src/keyboard/utility_buttons/paste.button.dart' show PasteButton;
+export 'src/keyboard/utility_buttons/redo.button.dart' show RedoButton;
+export 'src/keyboard/utility_buttons/select.button.dart' show SelectButton;
+export 'src/keyboard/utility_buttons/undo.button.dart' show UndoButton;
 export 'src/l10n/gaze_strings.dart' show GazeStrings;
 export 'src/l10n/gaze_strings_scope.dart' show GazeStringsScope;
 export 'src/services/audioplayers_gaze_sound_player.dart' show AudioplayersGazeSoundPlayer;
@@ -75,32 +120,6 @@ export 'src/snap/gaze_snap_view_state.dart' show GazeSnapViewState;
 export 'src/theme/gaze_theme.dart' show GazeTheme;
 export 'src/widgets/button/button.dart' show GazeButton, GazeButtonProperties, GazeButtonTapTypes;
 export 'src/widgets/date_picker/date_picker.dart' show GazeDatePicker;
-export 'src/widgets/keyboard/keyboard.dart' show GazeKeyboard, GazeKeyboardWidget;
-export 'src/widgets/keyboard/keyboard_hardware_keys.dart' show GazeKeyboardHardwareKeys;
-export 'src/widgets/keyboard/keyboard_key.dart' show GazeKey, GazeKeyboardKeySizing;
-export 'src/widgets/keyboard/keyboard_key_type.enum.dart' show GazeKeyType;
-export 'src/widgets/keyboard/keyboard_state.dart' show GazeKeyboardState;
-export 'src/widgets/keyboard/keyboard_text.dart' show GazeKeyboardTextWidget;
-export 'src/widgets/keyboard/keyboard_utility_buttons.dart' show GazeKeyboardUtilityButtons, GazeKeyboardUtilityBaseButton, GazeKeyboardUtilityButton;
-export 'src/widgets/keyboard/keyboards.dart' show Language, Keyboards, KeyboardType, KeyboardPlatformType;
-export 'src/widgets/keyboard/scroll_calculator.dart' show ScrollCalculator;
-export 'src/widgets/keyboard/speech/keyboard_speech_locale.provider.dart'
-    show keyboardSpeechToTextAvailableProvider, keyboardSpeechToTextLocaleProvider, keyboardSpeechToTextLocalesProvider;
-export 'src/widgets/keyboard/speech/keyboard_speech_session.provider.dart' show keyboardSpeechToTextProvider;
-export 'src/widgets/keyboard/utility_buttons/copy.button.dart' show CopyButton;
-export 'src/widgets/keyboard/utility_buttons/cut.button.dart' show CutButton;
-export 'src/widgets/keyboard/utility_buttons/delete.button.dart' show DeleteButton;
-export 'src/widgets/keyboard/utility_buttons/delete_all.button.dart' show DeleteAllButton;
-export 'src/widgets/keyboard/utility_buttons/delete_word.button.dart' show DeleteWordButton;
-export 'src/widgets/keyboard/utility_buttons/microphone.button.dart' show MicrophoneButton;
-export 'src/widgets/keyboard/utility_buttons/move_cursor_down.button.dart' show MoveCursorDownButton;
-export 'src/widgets/keyboard/utility_buttons/move_cursor_left.button.dart' show MoveCursorLeftButton;
-export 'src/widgets/keyboard/utility_buttons/move_cursor_right.button.dart' show MoveCursorRightButton;
-export 'src/widgets/keyboard/utility_buttons/move_cursor_up.button.dart' show MoveCursorUpButton;
-export 'src/widgets/keyboard/utility_buttons/paste.button.dart' show PasteButton;
-export 'src/widgets/keyboard/utility_buttons/redo.button.dart' show RedoButton;
-export 'src/widgets/keyboard/utility_buttons/select.button.dart' show SelectButton;
-export 'src/widgets/keyboard/utility_buttons/undo.button.dart' show UndoButton;
 export 'src/widgets/pointer/pointer_state.model.dart' show GazePointerState;
 export 'src/widgets/pointer/pointer_type.enum.dart' show GazePointerType;
 export 'src/widgets/pointer/view/pointer_view.dart' show GazePointerView;

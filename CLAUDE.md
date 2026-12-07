@@ -29,10 +29,10 @@ lib/
     theme/              # GazeTheme (ThemeExtension): the colors of the keyboard, dialogs, date picker, scroll indicators
     l10n/               # GazeStrings (English defaults) + GazeStringsScope: every user-visible text
     snap/               # Snap-to-item engine (GazeSnapEngine), in-app snap runtime, target builder, view state, resolver
+    keyboard/           # Self-contained keyboard layer (GazeKeyboard.show, layouts/, keys/, sizes/, text/, utility_buttons/, speech/, hardware_keys/, page/)
     widgets/
       button/           # GazeButton
       target/           # GazeTarget: registers an element as a snap target, static background
-      keyboard/         # Full gaze keyboard with utility buttons, layouts; speech/ = dictation providers
       pointer/          # Gaze pointer view and state
       scrollable/       # Gaze-controlled scrolling
       switch_button/    # Toggle switch
@@ -47,6 +47,7 @@ test/                   # Tests
 
 ## Key Architecture
 - `GazeInteractiveState` (in `lib/src/gaze_interactive_state.dart`) is a thin facade that hosts and widgets talk to. It composes single-purpose classes: `GazeElementRegistry`, `GazeHitTester`, `GazePointerRegistry`, `GazeRouting`, `GazeInAppSnap`, `GazeSettingsController`, the diagnostics and the services. Selectables are driven by the snap runtime (never entered by the hit-test sweep); every other element is entered by `GazeHitTester` when it belongs to the current route (`routeFilter`) and overlaps the pointer.
+- The keyboard (`lib/src/keyboard/`) only depends on core, widgets, services, settings, theme and l10n; nothing outside it imports it (`test/architecture/layer_rules_test.dart`). It is shown with the static `GazeKeyboard.show`; its sizes are read through `gazeKeyboard*SizeProvider`, the persisted values stay in `GazeSettings`.
 - Speech-to-text and the click sound sit behind `GazeSpeechInput` / `GazeSoundPlayer` (`lib/src/services/`); hosts pass their own to `GazeInteractiveState`, the defaults are the speech_to_text / audioplayers adapters (no plugin access before first use).
 - Nothing under `lib/src` imports `lib/api.dart`; `api.dart` exports with explicit `show` lists only.
 - Provided via `gazeInteractiveProvider` (Riverpod Provider), created with a `GazeSettingsStore`.

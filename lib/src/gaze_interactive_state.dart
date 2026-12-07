@@ -11,7 +11,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
 
-import 'core/constants.dart';
 import 'core/dwell_group.dart';
 import 'core/element_data.dart';
 import 'core/element_type.dart';
@@ -78,7 +77,7 @@ class GazeInteractiveState {
   /// Where the [settings] are loaded from and saved to.
   final GazeSettingsStore settingsStore;
 
-  /// The speech-to-text engine of the keyboard dictation button.
+  /// The speech-to-text engine (used by the keyboard dictation button).
   final GazeSpeechInput speechInput;
 
   /// Plays the click sound of a completed selection.
@@ -162,18 +161,6 @@ class GazeInteractiveState {
   /// Factor applied to the dwell of a reselectable element that is selected again.
   late final reselectionAcceleration = _select((s) => s.reselectionAcceleration);
 
-  /// Font size of the characters displayed on the keyboard keys.
-  late final keyboardFontSize = _select((s) => s.keyboardFontSize);
-
-  /// Size of the icons displayed on the keyboard keys (shift, backspace, ...).
-  late final keyboardIconSize = _select((s) => s.keyboardIconSize);
-
-  /// Font size of the labels displayed on the keyboard utility buttons (copy, paste, ...).
-  late final keyboardUtilityFontSize = _select((s) => s.keyboardUtilityFontSize);
-
-  /// Size of the icons displayed on the keyboard utility buttons.
-  late final keyboardUtilityIconSize = _select((s) => s.keyboardUtilityIconSize);
-
   /// Maximum scroll speed of gaze scrolling.
   late final scrollFactor = _select((s) => s.scrollFactor);
 
@@ -182,26 +169,6 @@ class GazeInteractiveState {
 
   /// The pointer style setting (see [pointerStyle]).
   late final pointerStyleSetting = _select((s) => s.pointerStyle);
-
-  // Computed (runtime, NOT persisted) keyboard sizes: the size actually used to render the keys / utility buttons. When the matching size setting is
-  // "auto" (<= 0) the keyboard resolves an optimal size per box (see GazeKeyboardKeySizing) and publishes it here, so other widgets can match the
-  // keyboard without re-deriving the calculation. Defaults to the baseline until the keyboard has laid out at least once.
-
-  /// The key font size the keyboard actually uses.
-  late final keyboardComputedFontSize = NotifierProvider<SimpleNotifier<double>, double>(() => SimpleNotifier(gazeInteractiveDefaultKeyboardFontSize));
-
-  /// The key icon size the keyboard actually uses.
-  late final keyboardComputedIconSize = NotifierProvider<SimpleNotifier<double>, double>(() => SimpleNotifier(gazeInteractiveDefaultKeyboardIconSize));
-
-  /// The utility button font size the keyboard actually uses.
-  late final keyboardComputedUtilityFontSize = NotifierProvider<SimpleNotifier<double>, double>(
-    () => SimpleNotifier(gazeInteractiveDefaultKeyboardUtilityFontSize),
-  );
-
-  /// The utility button icon size the keyboard actually uses.
-  late final keyboardComputedUtilityIconSize = NotifierProvider<SimpleNotifier<double>, double>(
-    () => SimpleNotifier(gazeInteractiveDefaultKeyboardUtilityIconSize),
-  );
 
   // -- Routing and active state ----------------------------------------------------------------------------------------------------------
 

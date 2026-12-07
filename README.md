@@ -186,7 +186,7 @@ GazeTextField(
     inputDecoration: const InputDecoration(hintText: 'Search'),
   ),
   onFocus: () {
-    GazeKeyboard().show(
+    GazeKeyboard.show(
       context,
       GazeKeyboardState(
         node: focusNode,

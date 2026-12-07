@@ -6,7 +6,7 @@
 
 import 'package:flutter/foundation.dart';
 
-/// Platform checks of the keyboard layouts and icons. They use [defaultTargetPlatform], so they work on the web and tests can override them.
+/// Platform checks of the gaze widgets (keyboard layouts, icons). They use [defaultTargetPlatform], so they work on the web and tests can override them.
 abstract final class GazePlatform {
   /// Whether the platform is iOS or Android.
   static bool get isMobile => defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android;
