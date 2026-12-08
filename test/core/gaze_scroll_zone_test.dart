@@ -50,24 +50,13 @@ void main() {
       expect(bottom.speed(const Rect.fromLTRB(190, 590, 210, 600), 10), 10);
     });
 
-    test('horizontal start and end use the outer gaze edge by default', () {
+    test('horizontal start and end measure the outer gaze edge', () {
       final left = GazeScrollZone.start(bounds, Axis.horizontal, 0.25);
       final right = GazeScrollZone.end(bounds, Axis.horizontal, 0.25);
       // left strip x 100..150: the gaze left edge is measured
       expect(left.speed(const Rect.fromLTRB(125, 300, 145, 310), 8), 4);
       // right strip x 250..300: the gaze right edge is measured
       expect(right.speed(const Rect.fromLTRB(255, 300, 275, 310), 8), 4);
-    });
-
-    test('outerEdge false measures the gaze edge nearest the inner edge of the strip', () {
-      final left = GazeScrollZone.start(bounds, Axis.horizontal, 0.25);
-      final right = GazeScrollZone.end(bounds, Axis.horizontal, 0.25);
-      const leftGaze = Rect.fromLTRB(110, 300, 130, 310);
-      const rightGaze = Rect.fromLTRB(270, 300, 290, 310);
-      expect(left.speed(leftGaze, 10, outerEdge: false), 4);
-      expect(left.speed(leftGaze, 10), 8);
-      expect(right.speed(rightGaze, 10, outerEdge: false), 4);
-      expect(right.speed(rightGaze, 10), 8);
     });
 
     test('speed scales linearly with the maximum speed', () {

@@ -42,17 +42,15 @@ class GazeScrollZone {
 
   /// The scroll amount for a [gaze] inside the strip: its depth from the inner edge (0) to the outer edge (1) times [maxSpeed].
   ///
-  /// The depth is measured at the gaze edge nearest the outer edge of the strip ([outerEdge], the default) or at the opposite one.
-  double speed(Rect gaze, double maxSpeed, {bool outerEdge = true}) {
+  /// The depth is measured at the gaze edge nearest the outer edge of the strip.
+  double speed(Rect gaze, double maxSpeed) {
     final vertical = axis == Axis.vertical;
     final extent = vertical ? rect.height : rect.width;
     final double depth;
     if (atStart) {
-      final gazeEdge = vertical ? (outerEdge ? gaze.top : gaze.bottom) : (outerEdge ? gaze.left : gaze.right);
-      depth = ((vertical ? rect.bottom : rect.right) - gazeEdge) / extent;
+      depth = ((vertical ? rect.bottom : rect.right) - (vertical ? gaze.top : gaze.left)) / extent;
     } else {
-      final gazeEdge = vertical ? (outerEdge ? gaze.bottom : gaze.top) : (outerEdge ? gaze.right : gaze.left);
-      depth = (gazeEdge - (vertical ? rect.top : rect.left)) / extent;
+      depth = ((vertical ? gaze.bottom : gaze.right) - (vertical ? rect.top : rect.left)) / extent;
     }
     return depth * maxSpeed;
   }

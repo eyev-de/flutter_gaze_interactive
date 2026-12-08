@@ -197,15 +197,14 @@ class _GazeViewImplState extends ConsumerState<GazeViewImpl> {
       final left = GazeScrollZone.start(bounds, Axis.horizontal, widget.scrollAreaLeft);
       final right = GazeScrollZone.end(bounds, Axis.horizontal, widget.scrollAreaRight);
       final double maxScrollSpeed = ref.read(ref.read(gazeInteractiveProvider).scrollFactor);
-      // Vertically the speed grows with the outer gaze edge, horizontally with the inner one.
       if (top.overlaps(rect)) {
         widget.onScroll?.call(GazeScrollDirection.up, top.speed(rect, maxScrollSpeed));
       } else if (bottom.overlaps(rect)) {
         widget.onScroll?.call(GazeScrollDirection.down, bottom.speed(rect, maxScrollSpeed));
       } else if (left.overlaps(rect)) {
-        widget.onScroll?.call(GazeScrollDirection.left, left.speed(rect, maxScrollSpeed, outerEdge: false));
+        widget.onScroll?.call(GazeScrollDirection.left, left.speed(rect, maxScrollSpeed));
       } else if (right.overlaps(rect)) {
-        widget.onScroll?.call(GazeScrollDirection.right, right.speed(rect, maxScrollSpeed, outerEdge: false));
+        widget.onScroll?.call(GazeScrollDirection.right, right.speed(rect, maxScrollSpeed));
       }
     }
   }
