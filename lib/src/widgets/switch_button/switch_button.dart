@@ -64,6 +64,7 @@ class GazeSwitchButtonProperties {
     this.size = const Size(80, 80),
     this.margin = const EdgeInsets.fromLTRB(10, 33, 10, 33),
     this.dwellMs,
+    this.borderRadius = const BorderRadius.all(Radius.circular(20)),
   });
 
   /// Whether the switch can be activated by gaze; a switch without [GazeSwitchButton.onChanged] never can.
@@ -98,6 +99,9 @@ class GazeSwitchButtonProperties {
 
   /// Dwell time override in ms; `null` = the default dwell time applies.
   final int? dwellMs;
+
+  /// Corner radii of the switch; also the shape of its snap box. Half of the shorter side of [size] makes it round.
+  final BorderRadius borderRadius;
 }
 
 /// A switch that is toggled by gaze: shows an ON / OFF state with an animated rotating knob.
@@ -178,6 +182,7 @@ class _GazeSwitchButtonState extends ConsumerState<GazeSwitchButton> with Single
         route: widget.route,
         animationDuration: widget.properties.dwellMs,
         innerPadding: EdgeInsets.zero,
+        borderRadius: widget.properties.borderRadius,
         gazeInteractive: widget.onChanged != null && widget.properties.gazeInteractive,
       ),
       onTap: widget.onChanged == null
@@ -193,7 +198,7 @@ class _GazeSwitchButtonState extends ConsumerState<GazeSwitchButton> with Single
         duration: const Duration(milliseconds: 300),
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: widget.properties.borderRadius,
           color: color,
           border: Border.all(color: _color(widget.value), width: 3),
         ),
