@@ -12,15 +12,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/element_data.dart';
 import '../../../core/element_type.dart';
 import '../../../core/extensions.dart';
-import '../../../core/gaze_pointer_style.dart';
 import '../../../gaze_interactive_provider.dart';
 import '../../../gaze_interactive_state.dart';
-import '../../../snap/gaze_snap_view_state.dart';
-import '../../snap/gaze_snap_highlight.dart';
 import '../pointer_state.model.dart';
 import '../pointer_type.enum.dart';
 import 'pointer_circle.dart';
 import 'pointer_history_trail.dart';
+import 'pointer_snap_layer.dart';
 import 'pointer_view.provider.dart';
 import 'pointer_visibility.provider.dart';
 
@@ -28,9 +26,7 @@ import 'pointer_visibility.provider.dart';
 /// feeds the pointer position to the gaze layer. Add it once above the app.
 class GazePointerView extends ConsumerWidget {
   /// Creates the pointer view; [state] defaults to a fresh [GazePointerState].
-  GazePointerView({Key? key, GazePointerState? state, this.initialPosition = defaultInitialPosition})
-    : _state = state ?? GazePointerState(),
-      super(key: key);
+  GazePointerView({Key? key, GazePointerState? state, this.initialPosition = defaultInitialPosition}) : _state = state ?? GazePointerState(), super(key: key);
 
   /// Where the center of the pointer starts, in global coordinates, until the first gaze sample or drag arrives (mouse / touch use without
   /// an eye tracker). Kept away from the screen center, where the content usually is.
@@ -128,60 +124,19 @@ class _PointerViewState extends ConsumerState<_PointerView> {
   final _snapLayerKey = GlobalKey();
   bool? _lastOwner;
 
-  GestureDetector _gestures(BuildContext context, {required double size, required Widget child}) {
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTap: () {},
-      onPanStart: (details) {
-        _isDragging = true;
-        _callOnGazeNormalized(context, details.globalPosition, size);
-      },
-      onPanUpdate: (details) {
-        _callOnGazeNormalized(context, details.globalPosition, size);
-      },
-      onPanEnd: (_) => _isDragging = false,
-      onPanCancel: () => _isDragging = false,
-      child: child,
-    );
+  void _startDrag(BuildContext context, Offset global, double size) {
+    _isDragging = true;
+    _callOnGazeNormalized(context, global, size);
   }
 
-  /// The snap highlight layer: converts the global snap state to local coordinates. While free the ring is drawn in [ringStyle] and fades like the
-  /// passive pointer does ([freeOpacity]); as soon as an element is snapped the box is drawn fully visible in the host's [boxStyle], whatever dims the
-  /// free ring (the stream page's absolute opacity, the passive fade-out). Only the topmost library pointer view draws it ([GazeInteractiveState.isSnapHighlightOwner]).
-  Widget _snapLayer({required GazePointerStyle boxStyle, required GazePointerStyle ringStyle, required double freeOpacity, required bool showRingWhenFree}) {
-    final box = _snapLayerKey.currentContext?.findRenderObject();
-    Offset toLocal(Offset global) => box is RenderBox && box.attached && box.hasSize ? box.globalToLocal(global) : global;
-    return ValueListenableBuilder<GazeSnapViewState>(
-      valueListenable: _gazeState.snapView,
-      builder: (context, view, _) {
-        final owner = _gazeState.isSnapHighlightOwner(_wrappedKey);
-        if (kDebugMode && GazeInteractiveState.debugLogSnap && owner != _lastOwner) {
-          _lastOwner = owner;
-          debugPrint('[snap-diag] pointer view ${identityHashCode(this)} appLevel=${gazePointerData.isAppLevel} owner=$owner');
-        }
-        if (!owner) return const SizedBox.shrink();
-        final target = view.targetRect;
-        final localTarget = target == null ? null : toLocal(target.topLeft) & target.size;
-        return Positioned.fill(
-          child: AnimatedOpacity(
-            opacity: target != null ? 1 : freeOpacity,
-            duration: const Duration(milliseconds: 150),
-            child: SizedBox.expand(
-              key: _snapLayerKey,
-              child: GazeSnapHighlight(
-                style: target != null ? boxStyle : ringStyle,
-                targetRect: localTarget,
-                targetBorderRadius: view.targetBorderRadius,
-                rawGaze: toLocal(view.rawGaze),
-                progress: view.progress,
-                fireTick: view.fireTick,
-                showRingWhenFree: showRingWhenFree && !_gazeState.currentPointerIsCustom,
-              ),
-            ),
-          ),
-        );
-      },
-    );
+  void _endDrag() => _isDragging = false;
+
+  /// Debug diagnostics: logs when this view gains or loses the snap highlight.
+  void _logSnapOwner(bool owner) {
+    if (kDebugMode && GazeInteractiveState.debugLogSnap && owner != _lastOwner) {
+      _lastOwner = owner;
+      debugPrint('[snap-diag] pointer view ${identityHashCode(this)} appLevel=${gazePointerData.isAppLevel} owner=$owner');
+    }
   }
 
   /// Before the first gaze sample (or drag) the pointer sits at [GazePointerView.initialPosition], ring and drag area alike. Runs after every
@@ -224,7 +179,7 @@ class _PointerViewState extends ConsumerState<_PointerView> {
         final snap = _gazeState.snapActive;
         final drawLayer = snap && !hidden;
         gazePointerData.drawsSnapHighlight = drawLayer;
-        // The absolute opacity dims the free ring only, a snapped box always uses the full style (see _snapLayer).
+        // The absolute opacity dims the free ring only, a snapped box always uses the full style (see PointerSnapLayer).
         final ringBase = _gazeState.freeRingStyleListenable.value ?? baseStyle;
         final ringStyle = absolute != null ? ringBase.copyWith(opacity: absolute) : ringBase;
         final type = widget.state.type;
@@ -233,7 +188,17 @@ class _PointerViewState extends ConsumerState<_PointerView> {
             // HISTORY POINTER
             if (type == GazePointerType.history) ...[
               PointerHistoryTrail(size: _size),
-              if (drawLayer) _snapLayer(boxStyle: baseStyle, ringStyle: ringStyle, freeOpacity: freeOpacity, showRingWhenFree: false),
+              if (drawLayer)
+                PointerSnapLayer(
+                  gazeState: _gazeState,
+                  ownerKey: _wrappedKey,
+                  layerKey: _snapLayerKey,
+                  boxStyle: baseStyle,
+                  ringStyle: ringStyle,
+                  freeOpacity: freeOpacity,
+                  showRingWhenFree: false,
+                  onOwner: _logSnapOwner,
+                ),
               // history pointer on top of faded out pointers - draggable
               Positioned(
                 left: _pointerOffset.dx,
@@ -256,23 +221,33 @@ class _PointerViewState extends ConsumerState<_PointerView> {
             // PASSIVE POINTER
             if (type == GazePointerType.passive) ...[
               // Snap: the highlight layer replaces the passive circle (it draws the ring while free and morphs it into the box on an element).
-              if (drawLayer) _snapLayer(boxStyle: baseStyle, ringStyle: ringStyle, freeOpacity: freeOpacity, showRingWhenFree: true),
+              if (drawLayer)
+                PointerSnapLayer(
+                  gazeState: _gazeState,
+                  ownerKey: _wrappedKey,
+                  layerKey: _snapLayerKey,
+                  boxStyle: baseStyle,
+                  ringStyle: ringStyle,
+                  freeOpacity: freeOpacity,
+                  showRingWhenFree: true,
+                  onOwner: _logSnapOwner,
+                ),
               Positioned(
                 left: _pointerOffset.dx,
                 top: _pointerOffset.dy,
-                child: Builder(
-                  builder: (context) => _gestures(
-                    context,
-                    size: _size,
-                    // Without snap the old passive pointer; with snap an invisible hit area that keeps the pointer draggable (desktop debugging).
-                    child: snap
-                        ? SizedBox.square(dimension: _size)
-                        : AnimatedOpacity(
-                            opacity: calculatedOpacity,
-                            duration: const Duration(milliseconds: 150),
-                            child: PointerCircle(type: type, size: _size),
-                          ),
-                  ),
+                child: _PointerDragArea(
+                  size: _size,
+                  onDragStart: _startDrag,
+                  onDragMove: _callOnGazeNormalized,
+                  onDragEnd: _endDrag,
+                  // Without snap the old passive pointer; with snap an invisible hit area that keeps the pointer draggable (desktop debugging).
+                  child: snap
+                      ? SizedBox.square(dimension: _size)
+                      : AnimatedOpacity(
+                          opacity: calculatedOpacity,
+                          duration: const Duration(milliseconds: 150),
+                          child: PointerCircle(type: type, size: _size),
+                        ),
                 ),
               ),
             ],
@@ -290,5 +265,30 @@ class _PointerViewState extends ConsumerState<_PointerView> {
     // Same split as in _onGazeData: draw the pointer inside the screen, hit-test the point clamped to the screen only.
     final hitPoint = widget.state.canLeaveBounds ? center : context.clampGazePointToScreen(center);
     ref.read(gazeInteractiveProvider).onDragMove(hitPoint, origin: _wrappedKey, size);
+  }
+}
+
+/// Makes its [child] draggable: a pan reports the global finger position to [onDragStart] / [onDragMove] (with the [size] of the pointer) until [onDragEnd].
+/// The [BuildContext] passed to the callbacks is the one of this widget, inside the pointer view.
+class _PointerDragArea extends StatelessWidget {
+  const _PointerDragArea({required this.size, required this.onDragStart, required this.onDragMove, required this.onDragEnd, required this.child});
+
+  final double size;
+  final void Function(BuildContext context, Offset global, double size) onDragStart;
+  final void Function(BuildContext context, Offset global, double size) onDragMove;
+  final VoidCallback onDragEnd;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () {},
+      onPanStart: (details) => onDragStart(context, details.globalPosition, size),
+      onPanUpdate: (details) => onDragMove(context, details.globalPosition, size),
+      onPanEnd: (_) => onDragEnd(),
+      onPanCancel: onDragEnd,
+      child: child,
+    );
   }
 }

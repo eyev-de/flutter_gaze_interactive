@@ -75,18 +75,17 @@ class _KeysGroup extends ConsumerWidget {
     final theme = _previewTheme(ref);
     final normal = _KeyLook.normal(theme);
     final disabled = _KeyLook.disabled(theme);
-    Widget label(_KeyLook look) => _PreviewKey(
-      color: look.color,
-      builder: (c) => Text(
-        'A',
-        style: TextStyle(color: look.onColor, fontSize: keyFont > 0 ? keyFont : GazeKeyboardKeySizing.optimalFontSize(c)),
-      ),
-    );
     return _PreviewGroup(
       label: 'Keys',
       children: [
-        _Captioned(caption: 'Disabled', child: label(disabled)),
-        _Captioned(caption: 'Label', child: label(normal)),
+        _Captioned(
+          caption: 'Disabled',
+          child: _LabelKey(look: disabled, fontSize: keyFont),
+        ),
+        _Captioned(
+          caption: 'Label',
+          child: _LabelKey(look: normal, fontSize: keyFont),
+        ),
         _Captioned(
           caption: 'Icon',
           child: _PreviewKey(
@@ -217,6 +216,25 @@ class _PreviewKey extends StatelessWidget {
       height: 72,
       decoration: BoxDecoration(color: color, borderRadius: ExampleTheme.borderRadius),
       child: LayoutBuilder(builder: (context, constraints) => Center(child: builder(constraints))),
+    );
+  }
+}
+
+/// A key of the preview with the label "A"; an auto [fontSize] (0) is resolved from the key's constraints like the real keyboard does.
+class _LabelKey extends StatelessWidget {
+  const _LabelKey({required this.look, required this.fontSize});
+
+  final _KeyLook look;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return _PreviewKey(
+      color: look.color,
+      builder: (c) => Text(
+        'A',
+        style: TextStyle(color: look.onColor, fontSize: fontSize > 0 ? fontSize : GazeKeyboardKeySizing.optimalFontSize(c)),
+      ),
     );
   }
 }

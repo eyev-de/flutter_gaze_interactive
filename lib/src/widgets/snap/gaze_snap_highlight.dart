@@ -144,7 +144,7 @@ class _GazeSnapHighlightState extends State<GazeSnapHighlight> with TickerProvid
           final target = _target;
           if (target == null || _morph.isDismissed) {
             // At rest and free: the plain ring. Never drawn while a morph runs (the morph IS the ring then), so it cannot double-draw.
-            if (widget.targetRect == null && widget.showRingWhenFree) return _ring();
+            if (widget.targetRect == null && widget.showRingWhenFree) return _FreeRing(style: widget.style, gaze: widget.rawGaze);
             return const SizedBox.shrink();
           }
           return _SnapMorphLayer(
@@ -161,16 +161,25 @@ class _GazeSnapHighlightState extends State<GazeSnapHighlight> with TickerProvid
       ),
     );
   }
+}
 
-  Widget _ring() {
-    final half = widget.style.size / 2;
+/// The plain [GazePointerRing] at [gaze] (local coordinates): the free state of the highlight layer.
+class _FreeRing extends StatelessWidget {
+  const _FreeRing({required this.style, required this.gaze});
+
+  final GazePointerStyle style;
+  final Offset gaze;
+
+  @override
+  Widget build(BuildContext context) {
+    final half = style.size / 2;
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Positioned(
-          left: widget.rawGaze.dx - half,
-          top: widget.rawGaze.dy - half,
-          child: GazePointerRing(style: widget.style),
+          left: gaze.dx - half,
+          top: gaze.dy - half,
+          child: GazePointerRing(style: style),
         ),
       ],
     );

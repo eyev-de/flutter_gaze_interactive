@@ -108,53 +108,96 @@ class GazeSlider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     assert(defaultValue == null || values.contains(defaultValue), 'defaultValue has to be one of the values.');
-    if (axis == Axis.horizontal) return _slider(context, sizes, null);
+    if (axis == Axis.horizontal) return _SliderBody(slider: this, sizes: sizes);
     return LayoutBuilder(
       builder: (context, constraints) {
         assert(constraints.hasBoundedHeight, 'GazeSlider(axis: Axis.vertical) needs a parent with a bounded height.');
-        if (!constraints.hasBoundedHeight) return _slider(context, sizes, null);
-        return _slider(context, sizes.fitToHeight(constraints.maxHeight, values.length), constraints.maxHeight);
+        if (!constraints.hasBoundedHeight) return _SliderBody(slider: this, sizes: sizes);
+        return _SliderBody(slider: this, sizes: sizes.fitToHeight(constraints.maxHeight, values.length), height: constraints.maxHeight);
       },
     );
   }
+}
 
-  Widget _slider(BuildContext context, GazeSliderSizes fitted, double? height) {
-    final colors = GazeSliderColors(GazeTheme.of(context), enabled: enabled);
-    final selected = selectedIndex;
+/// The track and the steps of [slider], laid out with the (already fitted) [sizes].
+class _SliderBody extends StatelessWidget {
+  const _SliderBody({required this.slider, required this.sizes, this.height});
+
+  final GazeSlider slider;
+  final GazeSliderSizes sizes;
+  final double? height;
+
+  /// Whether the step of [value] is the default step that currently shows the reset icon.
+  bool _showsReset(int value) =>
+      slider.defaultValue != null && slider.values.contains(slider.defaultValue) && value == slider.defaultValue && slider.value != slider.defaultValue;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = GazeSliderColors(GazeTheme.of(context), enabled: slider.enabled);
+    final values = slider.values;
+    final selected = slider.selectedIndex;
     return GazeSliderLayout(
-      axis: axis,
-      sizes: fitted,
+      axis: slider.axis,
+      sizes: sizes,
       height: height,
-      track: GazeSliderTrack(progress: selected / (values.length > 1 ? values.length - 1 : 1), colors: colors, duration: animationDuration),
+      track: GazeSliderTrack(progress: selected / (values.length > 1 ? values.length - 1 : 1), colors: colors, duration: slider.animationDuration),
       steps: [
         for (var i = 0; i < values.length; i++)
-          _stepButton(
-            context,
-            GazeSliderStep(value: values[i], index: i, isSelected: i == selected, isReached: i < selected, enabled: enabled),
-            colors,
-            fitted,
+          _SliderStep(
+            route: slider.route,
+            step: GazeSliderStep(value: values[i], index: i, isSelected: i == selected, isReached: i < selected, enabled: slider.enabled),
+            colors: colors,
+            sizes: sizes,
+            duration: slider.animationDuration,
+            isCurrentValue: values[i] == slider.value,
+            showsReset: _showsReset(values[i]),
+            onChanged: slider.onChanged,
+            stepBuilder: slider.stepBuilder,
           ),
       ],
     );
   }
+}
+
+/// One step of a [GazeSlider]: a [GazeSliderStepButton] showing the reset icon or the content of the step builder.
+class _SliderStep extends StatelessWidget {
+  const _SliderStep({
+    required this.route,
+    required this.step,
+    required this.colors,
+    required this.sizes,
+    required this.duration,
+    required this.isCurrentValue,
+    required this.showsReset,
+    required this.onChanged,
+    required this.stepBuilder,
+  });
+
+  final String route;
+  final GazeSliderStep step;
+  final GazeSliderColors colors;
+  final GazeSliderSizes sizes;
+  final Duration duration;
+  final bool isCurrentValue;
+  final bool showsReset;
+  final ValueChanged<int> onChanged;
+  final GazeSliderStepBuilder? stepBuilder;
 
   /// The reset icon of the current platform.
   static IconData get _resetIcon => GazePlatform.isApple ? CupertinoIcons.arrow_counterclockwise : Icons.restart_alt;
 
-  /// Whether [step] is the default step that currently shows the reset icon.
-  bool _showsReset(GazeSliderStep step) => defaultValue != null && values.contains(defaultValue) && step.value == defaultValue && value != defaultValue;
-
-  Widget _stepButton(BuildContext context, GazeSliderStep step, GazeSliderColors colors, GazeSliderSizes fitted) {
+  @override
+  Widget build(BuildContext context) {
     return GazeSliderStepButton(
       route: route,
       step: step,
       colors: colors,
-      sizes: fitted,
-      duration: animationDuration,
-      isCurrentValue: step.value == value,
+      sizes: sizes,
+      duration: duration,
+      isCurrentValue: isCurrentValue,
       onSelected: () => onChanged(step.value),
-      content: _showsReset(step)
-          ? Icon(_resetIcon, size: math.min(fitted.selectedIconSize, fitted.stepSize * 0.6))
+      content: showsReset
+          ? Icon(_resetIcon, size: math.min(sizes.selectedIconSize, sizes.stepSize * 0.6))
           : stepBuilder?.call(context, step) ?? const SizedBox.shrink(),
     );
   }

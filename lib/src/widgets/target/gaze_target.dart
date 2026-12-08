@@ -109,29 +109,24 @@ class _GazeTargetState extends ConsumerState<GazeTarget> {
 
   @override
   Widget build(BuildContext context) {
+    final background = widget.properties.backgroundColor;
+    final content = widget.wrappedWidget;
     // A single-child Stack on purpose: it hands the child LOOSE constraints, which is the layout every wrapped widget was built against.
     return GazeBoundsReporter(
       onBounds: (rect) => _data.cachedBounds = rect,
-      child: Stack(children: [_wrappedWidget()]),
+      child: Stack(
+        children: [
+          if (background == null)
+            content
+          else
+            Material(
+              color: background,
+              borderRadius: widget.properties.borderRadius,
+              child: widget.properties.adaptiveForeground ? _AdaptiveForeground(background: background, child: content) : content,
+            ),
+        ],
+      ),
     );
-  }
-
-  Widget _wrappedWidget() {
-    final background = widget.properties.backgroundColor;
-    if (background == null) return widget.wrappedWidget;
-    var content = widget.wrappedWidget;
-    if (widget.properties.adaptiveForeground) {
-      // Merged INSIDE the Material: the Material installs its own DefaultTextStyle, which would hide a merge placed around it.
-      final foreground = GazeTheme.of(context).contentOn(background);
-      content = DefaultTextStyle.merge(
-        style: TextStyle(color: foreground),
-        child: IconTheme.merge(
-          data: IconThemeData(color: foreground),
-          child: content,
-        ),
-      );
-    }
-    return Material(color: background, borderRadius: widget.properties.borderRadius, child: content);
   }
 
   @override
@@ -166,5 +161,26 @@ class _GazeTargetState extends ConsumerState<GazeTarget> {
     // snap runtime only does so for gaze-interactive elements.
     _data.onActivate = () => widget.onGazed?.call();
     ref.read(gazeInteractiveProvider).register(_data);
+  }
+}
+
+/// Provides the readable text and icon color for [background] to [child] through [DefaultTextStyle] and [IconTheme]. Sits INSIDE the [Material]: the
+/// Material installs its own [DefaultTextStyle], which would hide a merge placed around it.
+class _AdaptiveForeground extends StatelessWidget {
+  const _AdaptiveForeground({required this.background, required this.child});
+
+  final Color background;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = GazeTheme.of(context).contentOn(background);
+    return DefaultTextStyle.merge(
+      style: TextStyle(color: foreground),
+      child: IconTheme.merge(
+        data: IconThemeData(color: foreground),
+        child: child,
+      ),
+    );
   }
 }

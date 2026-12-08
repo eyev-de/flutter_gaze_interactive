@@ -35,11 +35,33 @@ class GazeSliderLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     // The scaled selected step grows by half the extra scale on each side.
     final inset = sizes.edgeInset;
-    if (axis == Axis.vertical) return _vertical(EdgeInsets.symmetric(vertical: inset));
-    return _horizontal(EdgeInsets.symmetric(horizontal: inset));
+    if (axis == Axis.vertical) {
+      return _VerticalSliderLayout(
+        padding: EdgeInsets.symmetric(vertical: inset),
+        width: sizes.stepWidth * GazeSliderSizes.selectedScale,
+        height: height,
+        track: track,
+        steps: steps,
+      );
+    }
+    return _HorizontalSliderLayout(
+      padding: EdgeInsets.symmetric(horizontal: inset),
+      track: track,
+      steps: steps,
+    );
   }
+}
 
-  Widget _horizontal(EdgeInsets padding) {
+/// The steps in a row, the first on the left, over the track.
+class _HorizontalSliderLayout extends StatelessWidget {
+  const _HorizontalSliderLayout({required this.padding, required this.track, required this.steps});
+
+  final EdgeInsets padding;
+  final Widget track;
+  final List<Widget> steps;
+
+  @override
+  Widget build(BuildContext context) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -56,30 +78,42 @@ class GazeSliderLayout extends StatelessWidget {
       ],
     );
   }
+}
 
-  Widget _vertical(EdgeInsets padding) {
-    return SizedBox(width: sizes.stepWidth * GazeSliderSizes.selectedScale, height: height, child: _verticalStack(padding));
-  }
+/// The steps in a column, the first at the bottom, over the rotated track.
+class _VerticalSliderLayout extends StatelessWidget {
+  const _VerticalSliderLayout({required this.padding, required this.width, required this.height, required this.track, required this.steps});
 
-  Widget _verticalStack(EdgeInsets padding) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Positioned.fill(
-          child: Padding(
-            padding: padding,
-            // Quarter turn counter-clockwise: the bar fills from the bottom to the top.
-            child: Center(child: RotatedBox(quarterTurns: 3, child: track)),
+  final EdgeInsets padding;
+  final double width;
+  final double? height;
+  final Widget track;
+  final List<Widget> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: Padding(
+              padding: padding,
+              // Quarter turn counter-clockwise: the bar fills from the bottom to the top.
+              child: Center(child: RotatedBox(quarterTurns: 3, child: track)),
+            ),
           ),
-        ),
-        // Fills the stack like the track so the steps are centered on it.
-        Positioned.fill(
-          child: Padding(
-            padding: padding,
-            child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, verticalDirection: VerticalDirection.up, children: steps),
+          // Fills the stack like the track so the steps are centered on it.
+          Positioned.fill(
+            child: Padding(
+              padding: padding,
+              child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, verticalDirection: VerticalDirection.up, children: steps),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

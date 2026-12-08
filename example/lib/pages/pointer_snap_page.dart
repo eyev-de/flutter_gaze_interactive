@@ -41,39 +41,6 @@ class PointerSnapPage extends ConsumerWidget {
   /// Below this width the pointer style heading and its reset button are stacked instead of side by side.
   static const double _narrowWidth = 480;
 
-  /// A slider of [values] whose steps keep their size (56 px) but shrink where the card is too narrow for all of them.
-  static Widget _slider({
-    required List<int> values,
-    required int value,
-    required ValueChanged<int> onChanged,
-    required GazeSliderStepBuilder stepBuilder,
-    int? defaultValue,
-  }) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const sizes = GazeSliderSizes();
-        // The steps plus the room of the enlarged selected step have to fit into the width.
-        final fitted = constraints.hasBoundedWidth ? constraints.maxWidth / (values.length + GazeSliderSizes.selectedScale - 1) : sizes.stepSize;
-        final stepSize = math.max(0.0, math.min(sizes.stepSize, fitted));
-        final scale = stepSize / sizes.stepSize;
-        return GazeSlider(
-          route: _route,
-          values: values,
-          value: value,
-          onChanged: onChanged,
-          stepBuilder: stepBuilder,
-          defaultValue: defaultValue,
-          sizes: sizes.copyWith(
-            stepSize: stepSize,
-            labelFontSize: sizes.labelFontSize * scale,
-            selectedLabelFontSize: sizes.selectedLabelFontSize * scale,
-            selectedIconSize: sizes.selectedIconSize * scale,
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.read(gazeInteractiveProvider);
@@ -150,7 +117,8 @@ class PointerSnapPage extends ConsumerWidget {
         SectionCard(
           title: 'Transparency',
           description: 'How opaque the pointer ring is while it moves, in percent.',
-          child: _slider(
+          child: _StepSlider(
+            route: _route,
             // Steps of 20: tens are too close together to tell apart on the pointer.
             values: _opacities,
             value: (style.opacity * 100).round(),
@@ -162,7 +130,8 @@ class PointerSnapPage extends ConsumerWidget {
         SectionCard(
           title: 'Size',
           description: 'Diameter of the pointer ring in px.',
-          child: _slider(
+          child: _StepSlider(
+            route: _route,
             values: _sizes,
             value: style.size.round(),
             onChanged: (v) => edit((s) => s.copyWith(size: v.toDouble())),
@@ -173,7 +142,8 @@ class PointerSnapPage extends ConsumerWidget {
         SectionCard(
           title: 'Border width',
           description: 'Thickness of the ring in px; half of the size or more makes it a filled dot.',
-          child: _slider(
+          child: _StepSlider(
+            route: _route,
             values: borderWidths,
             value: style.borderWidth.round(),
             onChanged: (v) => edit((s) => s.copyWith(borderWidth: v.toDouble())),
@@ -225,6 +195,45 @@ class _ResetStyleButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A slider of [values] whose steps keep their size (56 px) but shrink where the card is too narrow for all of them.
+class _StepSlider extends StatelessWidget {
+  const _StepSlider({required this.route, required this.values, required this.value, required this.onChanged, required this.stepBuilder, this.defaultValue});
+
+  final String route;
+  final List<int> values;
+  final int value;
+  final ValueChanged<int> onChanged;
+  final GazeSliderStepBuilder stepBuilder;
+  final int? defaultValue;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const sizes = GazeSliderSizes();
+        // The steps plus the room of the enlarged selected step have to fit into the width.
+        final fitted = constraints.hasBoundedWidth ? constraints.maxWidth / (values.length + GazeSliderSizes.selectedScale - 1) : sizes.stepSize;
+        final stepSize = math.max(0.0, math.min(sizes.stepSize, fitted));
+        final scale = stepSize / sizes.stepSize;
+        return GazeSlider(
+          route: route,
+          values: values,
+          value: value,
+          onChanged: onChanged,
+          stepBuilder: stepBuilder,
+          defaultValue: defaultValue,
+          sizes: sizes.copyWith(
+            stepSize: stepSize,
+            labelFontSize: sizes.labelFontSize * scale,
+            selectedLabelFontSize: sizes.selectedLabelFontSize * scale,
+            selectedIconSize: sizes.selectedIconSize * scale,
+          ),
+        );
+      },
     );
   }
 }

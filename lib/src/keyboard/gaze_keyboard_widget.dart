@@ -26,12 +26,8 @@ class GazeKeyboardWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return state.withProvider ? _keyboard(ref.watch(stateProvider)) : _keyboard(state);
-  }
-
-  Widget _keyboard(GazeKeyboardState state) {
-    final lang = state.language;
-    final keys = Keyboards.get(lang, state);
+    final state = this.state.withProvider ? ref.watch(stateProvider) : this.state;
+    final keys = Keyboards.get(state.language, state);
     if (!state.withNumbers) keys.removeAt(0);
     if (!state.withAlt) keys[keys.length - 1].removeWhere((key) => key is GazeKey && key.type == GazeKeyType.alt);
     if (!state.withCtrl) keys[keys.length - 1].removeWhere((key) => key is GazeKey && key.type == GazeKeyType.ctrl);

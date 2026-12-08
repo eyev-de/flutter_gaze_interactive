@@ -14,7 +14,6 @@ import '../../widgets/button/button.dart';
 import '../gaze_keyboard_state.dart';
 import '../sizes/gaze_keyboard_computed_sizes.provider.dart';
 import '../sizes/gaze_keyboard_key_sizing.dart';
-import '../sizes/gaze_keyboard_size_constants.dart';
 import '../sizes/gaze_keyboard_size_settings.provider.dart';
 import 'gaze_key_content.dart';
 import 'gaze_key_press.dart';
@@ -89,18 +88,10 @@ class GazeKey extends ConsumerWidget {
     // One disabled look for every key, independent of the accent.
     final finalBackgroundColor = disabled ? gazeTheme.disabledButton : defaultColor;
 
-    // Whether this cell renders a button depends only on the content/state, not on
-    // the size, so probe with the baseline sizes to detect blank (spacer) cells.
-    final probe = _content(
-      context,
-      shiftState,
-      signsState,
-      finalBackgroundColor,
-      disabled,
-      gazeInteractiveDefaultKeyboardFontSize,
-      gazeInteractiveDefaultKeyboardIconSize,
-    );
-    if (probe is Container) return Flexible(flex: widthRatio.round(), child: probe); // This is just blank space
+    // Whether this cell renders a button depends only on the content/state, not on the size: a blank (spacer) cell just takes its space.
+    if (GazeKeyContent.isBlank(content: content, shift: shiftState, signs: signsState, stacked: stacked, keyboardState: keyboardState)) {
+      return Flexible(flex: widthRatio.round(), child: const SizedBox.shrink());
+    }
     return Flexible(
       flex: widthRatio.round(),
       child: Padding(
@@ -134,27 +125,24 @@ class GazeKey extends ConsumerWidget {
               // Only regular (non-stacked) keys represent the normal character size; stacked keys use a smaller two-line font.
               if (!stacked) ref.read(gazeKeyboardComputedFontSizeProvider.notifier).publish(resolvedFontSize);
               ref.read(gazeKeyboardComputedIconSizeProvider.notifier).publish(resolvedIconSize);
-              return _content(context, shiftState, signsState, finalBackgroundColor, disabled, resolvedFontSize, resolvedIconSize);
+              return GazeKeyContent(
+                content: content,
+                shift: shiftState,
+                keyboardState: keyboardState,
+                signs: signsState,
+                type: type,
+                stacked: stacked,
+                backgroundColor: finalBackgroundColor,
+                disabled: disabled,
+                fontSize: resolvedFontSize,
+                iconSize: resolvedIconSize,
+              );
             },
           ),
         ),
       ),
     );
   }
-
-  Widget _content(BuildContext context, bool shift, bool signs, Color backgroundColor, bool disabled, double fontSize, double iconSize) => buildGazeKeyContent(
-    context,
-    content: content,
-    shift: shift,
-    keyboardState: keyboardState,
-    signs: signs,
-    type: type,
-    stacked: stacked,
-    backgroundColor: backgroundColor,
-    disabled: disabled,
-    fontSize: fontSize,
-    iconSize: iconSize,
-  );
 
   void _onPressed(WidgetRef ref, BuildContext context) {
     // Re-read at fire time: the closure outlives the build it was created in (a press fires on pointer-down, rapid presses can land
