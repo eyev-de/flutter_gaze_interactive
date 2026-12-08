@@ -18,8 +18,9 @@ Planned as 0.2.0. Summary of APPS-18 (snap-to-item, per-element dwell) and APPS-
 - **Per-element dwell time (APPS-18).** `GazeDwellGroup` (`standard`, `keyboard`), `GazeElementData.dwellMs` / `dwellGroup`, `dwellMs` overrides on all selectable widgets, the persisted keyboard dwell `keyboardDuration` (starts with the stored default dwell for existing users), `GazeInteractiveState.dwellFor` / `dwellForGroup`, `GazeSettings.dwellMsFor`.
 - **Settings layer (APPS-214).** `GazeSettings` (immutable value with defaults and `copyWith`), `GazeSettingsStore` (`load` / `save`), `SharedPreferencesGazeSettingsStore(prefs, {readOnly})` (keeps the existing preference keys), `InMemoryGazeSettingsStore`, `GazeSettingsController`, `GazeSettingsNotifier`, `GazeInteractiveState.settings` / `currentSettings` / `settingsListenable` / `updateSettings` / `editSettings` / `pointerStyleSetting`.
 - **Services behind interfaces (APPS-216).** `GazeSpeechInput` (default `SpeechToTextGazeSpeechInput`) with `GazeSpeechLocale`, `GazeSoundPlayer` (default `AudioplayersGazeSoundPlayer`), `GazeInteractiveState({speechInput, soundPlayer})`, `playClickSound`. Both defaults touch their plugin only on first use.
-- **Theme and strings (APPS-215).** `GazeTheme` (`ThemeExtension`, `GazeTheme.of`, `fromColorScheme`), `GazeStrings` (English defaults for every user-visible text), `GazeStringsScope`, `GazeKeyboardState.mailCompletions` / `defaultMailCompletions`, `Language.fromLocale` / `Language.system`.
+- **Theme and strings (APPS-215).** `GazeTheme` (`ThemeExtension`, `GazeTheme.of`, `fromColorScheme`, `contentOn(background)` = the readable content color the keyboard uses on a background, picked by contrast), `GazeStrings` (English defaults for every user-visible text), `GazeStringsScope`, `GazeKeyboardState.mailCompletions` / `defaultMailCompletions`, `Language.fromLocale` / `Language.system`.
 - **`GazeSlider` (APPS-236):** discrete steps, each a round snap target (`GazeSlider.range`, `stepBuilder`, `GazeSliderStep`, `axis`, `GazeSliderSizes`); colors from `GazeTheme`.
+- **`GazeSlider.defaultValue`:** an optional default step; while the value differs, that step shows a reset icon instead of its label and selecting it resets the slider.
 - **Documentation (APPS-218):** README, `ARCHITECTURE.md`, dartdoc for the whole public API and the lint `public_member_api_docs`.
 - Unit tests for the registry, hit tester, sweep gate, pointer registry, services, settings, theme, slider and the layer rules (`test/architecture/layer_rules_test.dart`).
 
@@ -33,6 +34,7 @@ Planned as 0.2.0. Summary of APPS-18 (snap-to-item, per-element dwell) and APPS-
 - BREAKING: the keyboard size providers moved off `GazeInteractiveState`: `gazeKeyboardFontSizeProvider`, `gazeKeyboardIconSizeProvider`, `gazeKeyboardUtilityFontSizeProvider`, `gazeKeyboardUtilityIconSizeProvider` and the `gazeKeyboardComputed...Provider`s. The persisted values stay in `GazeSettings`. The size constants moved to `keyboard/sizes/` (still exported).
 - BREAKING: `TextEditingControllerExtension` is split into `TextEditingControllerExtension`, `GazeTextCursor` and `GazeTextGraphemes`; the `Keyboards.*` layouts are top-level functions (`germanDesktopLayout`, ...); `GazeKey.validCharacters` is gone.
 - BREAKING: no Skyle look, text or data. `tealColor`, `surfaceColor`, `deleteButtonColor`, `deleteButtonTextColor`, `textDisabledColor` and `disabledBaseButtonColor` are removed: register a `GazeTheme` in `ThemeData.extensions` (`accent` = old `tealColor`, `surface` = old `surfaceColor`, `destructive` = old `deleteButtonColor`). `GazeKey` takes `Color? color` and `accent`; `GazeScrollableIndicatorState.iconColor` takes the `GazeTheme`.
+- `GazeTheme` has no `onAccent` / `onDestructive`: content colors on keys and buttons are picked by contrast (`GazeTheme.contentOn`).
 - BREAKING: every user-visible text comes from `GazeStrings`: the `label` of the keyboard utility buttons and `cancelLabel` / `selectLabel` of `GazeDatePicker` are nullable (null = `GazeStrings`). `GazeKeyboardState.mailCompletions` replaces the built-in mail list; `GazeKeyboardState.language` defaults to `Language.system`.
 - BREAKING: the speech-to-text providers run on `GazeInteractiveState.speechInput` (`keyboardSpeechToTextProvider` holds a `GazeSpeechInput`, `keyboardSpeechToTextLocalesProvider` yields `List<GazeSpeechLocale>`). `GazeInteractiveState` no longer sets `AudioCache.instance.prefix` in its constructor.
 - BREAKING: `lib/api.dart` uses explicit `show` lists. Hidden internals: `GazeShape`, `GazePointerUtil`, the pointer view providers (`pointerSizeProvider`, ...), the keyboard color constants, `KeyboardTextFieldStatus` and the speech status providers. `gazePointerAlwaysVisibleProvider` and `gazePointerHistoryNumberProvider` stay exported.
@@ -41,6 +43,7 @@ Planned as 0.2.0. Summary of APPS-18 (snap-to-item, per-element dwell) and APPS-
 - The click sound reads `currentSettings`; `GazeView` and the text field keep a stable `GlobalKey` in their `State`.
 - Example app reworked: category pages (Pointer & Snap, Buttons, Keyboards, Settings), its own theme with a `GazeTheme`, `GazeSlider` controls, keyboard size previews and an optional Skyle gRPC gaze input (extra dependency in `example/pubspec.yaml` only).
 - BREAKING: `GazeTextCursor.moveCursorLeft` and `moveCursorRight` swapped names, so `moveCursorLeft` now moves toward the start of the text.
+- Hardware keyboard input into the gaze keyboard text field also works on iOS and Android in debug builds (simulator / emulator), with Cmd shortcuts on iOS. Release builds keep mobile off, because assistive switches often pose as hardware keyboards. `gazeHardwareKeysSupported` and `gazeHardwareKeyActionFor` take a `debug` flag (default `kDebugMode`).
 
 ### Removed
 
@@ -54,8 +57,12 @@ Planned as 0.2.0. Summary of APPS-18 (snap-to-item, per-element dwell) and APPS-
 
 ### Fixed
 
+- **Initial pointer position:** before the first gaze sample (mouse/touch use without an eye tracker) the pointer ring and its drag area start together at `GazePointerView.initialPosition` (default (200, 200), clamped to the view) instead of the ring in the top-left corner and the drag area elsewhere.
+- **Snap while scrolling:** a snapped button that scrolls but stays under the gaze keeps its dwell (the snap follows it); only one that scrolled away from under the gaze starts over. `GazeScrollable` no longer remounts its content (and jumps back to the top) when its parent rebuilds.
+- **`GazeSwitchButtonProperties.borderRadius`:** sets the shape of the switch and of its snap box (default unchanged: radius 20); the snap box now follows the switch shape instead of being rectangular.
 - The snap used stale element bounds after a transform moved elements without repainting them (route slide-in, scale / slide animations behind a `RepaintBoundary`). Bounds are re-measured while an animation runs, once after it settled and after a route change; `GazeBoundsReporter` reports on every paint.
 - `GazeRadioButton` has a round hit area, so the snap box is a circle around the round control.
+- **Keyboard colors:** every key and button takes its colors from `GazeTheme` only (shift, 123 and hide no longer use `ThemeData.primaryColor`); delete buttons use `destructive`; label and icon get a readable color computed from the real background (`onColor`, no accent special case); disabled keys and utility buttons share one look (`disabledButton` background, `disabledContent` icon and label, not gaze interactive) via the new `GazeKeyboardUtilityBaseButton.disabled`.
 
 ## [0.1.0] - 2026-12-03
 
