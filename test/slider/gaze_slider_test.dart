@@ -4,6 +4,8 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -251,6 +253,69 @@ void main() {
       final slider = tester.getRect(find.byType(GazeSlider));
       expect(slider.height, 200);
       expect(rects.first.bottom, closeTo(slider.bottom - GazeSliderSizes.edgeInsetFor(rects.first.height), 0.01));
+    });
+  });
+
+  group('defaultValue', () {
+    Future<List<int>> mountDefault(WidgetTester tester, {int? defaultValue, int value = 20}) async {
+      final h = await _mount(
+        tester,
+        value: value,
+        replace: (s) => GazeSlider(route: 'test', values: _steps, value: value, onChanged: s.onChanged, stepBuilder: s.stepBuilder, defaultValue: defaultValue),
+      );
+      return h.changes;
+    }
+
+    testWidgets('there is no reset icon without defaultValue', (tester) async {
+      await mountDefault(tester);
+      expect(find.byIcon(Icons.restart_alt), findsNothing);
+      expect(find.byIcon(CupertinoIcons.arrow_counterclockwise), findsNothing);
+      for (final v in _steps) {
+        expect(find.text('$v'), findsOneWidget);
+      }
+    });
+
+    testWidgets('the default step shows the icon instead of its label while the value differs', (tester) async {
+      await mountDefault(tester, defaultValue: 40);
+      expect(find.byIcon(Icons.restart_alt), findsOneWidget);
+      expect(find.text('40'), findsNothing);
+      expect(find.byType(GazeButton), findsNWidgets(4));
+      expect(find.descendant(of: find.byType(GazeButton).at(3), matching: find.byIcon(Icons.restart_alt)), findsOneWidget);
+      expect(_scaleOf(tester, 3), 1);
+    });
+
+    testWidgets('the default step shows its label when the value is the default', (tester) async {
+      await mountDefault(tester, defaultValue: 20);
+      expect(find.byIcon(Icons.restart_alt), findsNothing);
+      expect(find.text('20'), findsOneWidget);
+      expect(_scaleOf(tester, 1), GazeSliderSizes.selectedScale);
+    });
+
+    testWidgets('selecting the icon step calls onChanged with the default', (tester) async {
+      final changes = await mountDefault(tester, defaultValue: 40);
+      await tester.tap(find.byIcon(Icons.restart_alt));
+      await tester.pump();
+      expect(changes, [40]);
+    });
+
+    testWidgets('the icon depends on the platform', (tester) async {
+      try {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        await mountDefault(tester, defaultValue: 40);
+        expect(find.byIcon(CupertinoIcons.arrow_counterclockwise), findsOneWidget);
+        expect(find.byIcon(Icons.restart_alt), findsNothing);
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        await mountDefault(tester, defaultValue: 40);
+        expect(find.byIcon(Icons.restart_alt), findsOneWidget);
+        expect(find.byIcon(CupertinoIcons.arrow_counterclockwise), findsNothing);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('a default that is not one of the values asserts', (tester) async {
+      await mountDefault(tester, defaultValue: 15);
+      expect(tester.takeException(), isA<AssertionError>());
     });
   });
 }

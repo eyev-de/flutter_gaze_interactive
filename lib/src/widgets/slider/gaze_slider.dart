@@ -4,8 +4,12 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
+import 'dart:math' as math;
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/gaze_platform.dart';
 import '../../theme/gaze_theme.dart';
 import 'gaze_slider_colors.dart';
 import 'gaze_slider_layout.dart';
@@ -21,6 +25,9 @@ typedef GazeSliderStepBuilder = Widget Function(BuildContext context, GazeSlider
 ///
 /// The selected step is the one nearest to [value], so a value outside [values] or between two steps selects the closest one. A step whose value equals
 /// [value] is not activatable; any other step calls [onChanged] with its value. The colors come from the [GazeTheme].
+///
+/// With a [defaultValue] the step of that value marks where the default lies: while [value] differs from it, that step shows a reset icon instead of its
+/// label (selecting it resets the slider); while [value] is the default it is the selected step and shows its normal label.
 class GazeSlider extends StatelessWidget {
   /// Creates a slider over [values] (in step order; the first step is on the left, respectively at the bottom of a vertical slider).
   const GazeSlider({
@@ -30,6 +37,7 @@ class GazeSlider extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.stepBuilder,
+    this.defaultValue,
     this.enabled = true,
     this.axis = Axis.horizontal,
     this.sizes = const GazeSliderSizes(),
@@ -46,6 +54,7 @@ class GazeSlider extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.stepBuilder,
+    this.defaultValue,
     this.enabled = true,
     this.axis = Axis.horizontal,
     this.sizes = const GazeSliderSizes(),
@@ -67,6 +76,12 @@ class GazeSlider extends StatelessWidget {
 
   /// Builds the content of a step; null = an empty step.
   final GazeSliderStepBuilder? stepBuilder;
+
+  /// The value of the default step, which has to be one of [values]; null (the default) = the slider has no default marker.
+  ///
+  /// While [value] differs from it, the step of this value shows a reset icon instead of its label. Asserts in debug when it is not one of [values];
+  /// in release such a default is ignored.
+  final int? defaultValue;
 
   /// Whether the slider reacts to gaze and taps. A disabled slider is drawn dimmed.
   final bool enabled;
@@ -92,6 +107,7 @@ class GazeSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    assert(defaultValue == null || values.contains(defaultValue), 'defaultValue has to be one of the values.');
     if (axis == Axis.horizontal) return _slider(context, sizes, null);
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -122,6 +138,12 @@ class GazeSlider extends StatelessWidget {
     );
   }
 
+  /// The reset icon of the current platform.
+  static IconData get _resetIcon => GazePlatform.isApple ? CupertinoIcons.arrow_counterclockwise : Icons.restart_alt;
+
+  /// Whether [step] is the default step that currently shows the reset icon.
+  bool _showsReset(GazeSliderStep step) => defaultValue != null && values.contains(defaultValue) && step.value == defaultValue && value != defaultValue;
+
   Widget _stepButton(BuildContext context, GazeSliderStep step, GazeSliderColors colors, GazeSliderSizes fitted) {
     return GazeSliderStepButton(
       route: route,
@@ -131,7 +153,9 @@ class GazeSlider extends StatelessWidget {
       duration: animationDuration,
       isCurrentValue: step.value == value,
       onSelected: () => onChanged(step.value),
-      content: stepBuilder?.call(context, step) ?? const SizedBox.shrink(),
+      content: _showsReset(step)
+          ? Icon(_resetIcon, size: math.min(fitted.selectedIconSize, fitted.stepSize * 0.6))
+          : stepBuilder?.call(context, step) ?? const SizedBox.shrink(),
     );
   }
 }

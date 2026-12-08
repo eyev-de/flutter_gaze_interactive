@@ -36,7 +36,10 @@ class GazeSliderLayout extends StatelessWidget {
     // The scaled selected step grows by half the extra scale on each side.
     final inset = sizes.edgeInset;
     if (axis == Axis.vertical) return _vertical(EdgeInsets.symmetric(vertical: inset));
-    final padding = EdgeInsets.symmetric(horizontal: inset);
+    return _horizontal(EdgeInsets.symmetric(horizontal: inset));
+  }
+
+  Widget _horizontal(EdgeInsets padding) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -55,28 +58,28 @@ class GazeSliderLayout extends StatelessWidget {
   }
 
   Widget _vertical(EdgeInsets padding) {
-    return SizedBox(
-      width: sizes.stepWidth * GazeSliderSizes.selectedScale,
-      height: height,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(
-            child: Padding(
-              padding: padding,
-              // Quarter turn counter-clockwise: the bar fills from the bottom to the top.
-              child: Center(child: RotatedBox(quarterTurns: 3, child: track)),
-            ),
+    return SizedBox(width: sizes.stepWidth * GazeSliderSizes.selectedScale, height: height, child: _verticalStack(padding));
+  }
+
+  Widget _verticalStack(EdgeInsets padding) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: Padding(
+            padding: padding,
+            // Quarter turn counter-clockwise: the bar fills from the bottom to the top.
+            child: Center(child: RotatedBox(quarterTurns: 3, child: track)),
           ),
-          // Fills the stack like the track so the steps are centered on it.
-          Positioned.fill(
-            child: Padding(
-              padding: padding,
-              child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, verticalDirection: VerticalDirection.up, children: steps),
-            ),
+        ),
+        // Fills the stack like the track so the steps are centered on it.
+        Positioned.fill(
+          child: Padding(
+            padding: padding,
+            child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, verticalDirection: VerticalDirection.up, children: steps),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
