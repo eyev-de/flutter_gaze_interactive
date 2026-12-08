@@ -239,7 +239,7 @@ packages:
       path: ".."
       relative: true
     source: path
-    version: "0.1.0"
+    version: "0.2.0"
   google_cloud:
     dependency: transitive
     description:
@@ -641,7 +641,7 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: HEAD
+      ref: "17d5ec6841644bfde5500c26e2c52ef1d803a59f"
       resolved-ref: "17d5ec6841644bfde5500c26e2c52ef1d803a59f"
       url: "https://github.com/eyev-de/dart_skyle_api.git"
     source: git
