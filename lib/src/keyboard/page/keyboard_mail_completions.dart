@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/dwell_group.dart';
-import '../../core/extensions.dart';
+import '../../theme/gaze_color_contrast.dart';
 import '../../theme/gaze_theme.dart';
 import '../../widgets/button/button.dart';
 import '../gaze_keyboard_state.dart';

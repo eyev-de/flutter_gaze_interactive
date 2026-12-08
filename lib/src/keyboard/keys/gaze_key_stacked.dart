@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/extensions.dart';
+import '../../theme/gaze_color_contrast.dart';
 import '../../theme/gaze_theme.dart';
 import '../sizes/gaze_keyboard_size_constants.dart';
 

@@ -13,6 +13,7 @@ import '../../core/dwell_group.dart';
 import '../../core/extensions.dart';
 import '../../core/gaze_platform.dart';
 import '../../l10n/gaze_strings.dart';
+import '../../theme/gaze_color_contrast.dart';
 import '../../theme/gaze_theme.dart';
 import '../../widgets/button/button.dart';
 import '../speech/keyboard_speech_locale.provider.dart';

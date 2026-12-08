@@ -6,7 +6,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import '../theme/gaze_theme.dart';
 
 /// Bounds measuring for a [GlobalKey].
 extension GlobalKeyExtension on GlobalKey {
@@ -56,9 +55,6 @@ extension GazePointerValidationExtension on BuildContext {
 /// Logical pixels the screen-clamped gaze point stays inside the right/bottom screen edge.
 const double _screenEdgeInset = 0.5;
 
-/// Dark content color used when [GazeTheme.onSurface] itself is dark.
-const Color _darkContent = Color(0xFF111111);
-
 /// Helpers for [Color].
 extension ColorExtension on Color {
   /// The RGB hex string without alpha and without a leading `#`, e.g. `FFBF6E`.
@@ -69,20 +65,6 @@ extension ColorExtension on Color {
 
   /// This color painted over [background].
   Color blendWith({required Color background}) => Color.alphaBlend(this, background);
-
-  /// The readable content color (label and icon) on this color, a dark one on a light and a light one on a dark background.
-  ///
-  /// A translucent color is painted over [backgroundColor] first (default: the theme surface), so the content is chosen for what the user actually
-  /// sees. Of a dark and a light candidate (taken from [GazeTheme.onSurface] when it fits, else near black / white) the one with the higher WCAG
-  /// contrast ratio wins; it depends on the color only, never on a special color of the theme.
-  Color onColor({required GazeTheme theme, Color? backgroundColor}) {
-    final seen = blendWith(background: backgroundColor ?? theme.surface);
-    final surfaceContent = theme.onSurface;
-    final surfaceContentIsLight = surfaceContent.computeLuminance() > 0.5;
-    final dark = surfaceContentIsLight ? _darkContent : surfaceContent;
-    final light = surfaceContentIsLight ? surfaceContent : Colors.white;
-    return seen.contrastRatioTo(dark) >= seen.contrastRatioTo(light) ? dark : light;
-  }
 
   /// The WCAG contrast ratio (1 to 21) between this color and [other], both treated as opaque.
   double contrastRatioTo(Color other) {

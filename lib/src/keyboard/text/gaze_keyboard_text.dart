@@ -7,6 +7,7 @@
 import 'package:flutter/cupertino.dart';
 
 import '../../core/extensions.dart';
+import '../../theme/gaze_color_contrast.dart';
 import '../../theme/gaze_theme.dart';
 import '../../widgets/button/button.dart';
 import '../../widgets/scrollable/scrollable.dart';

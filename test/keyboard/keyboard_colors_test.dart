@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gaze_interactive/api.dart';
 import 'package:gaze_interactive/src/core/extensions.dart';
+import 'package:gaze_interactive/src/theme/gaze_color_contrast.dart';
 
 const _theme = GazeTheme(
   accent: Color(0xFF00AA00),

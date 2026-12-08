@@ -66,7 +66,7 @@ The dwell time of a target is resolved when the snap target is built:
 
 - Nothing under `lib/src` imports `lib/api.dart`.
 - `keyboard/` depends only on `core`, `widgets`, `services`, `settings`, `theme` and `l10n` (plus the state and provider files); nothing outside `keyboard/` imports it.
-- `core/`, `settings/` and `registry/` never import `widgets/` or `keyboard/`.
+- Dependencies point down only (`test/architecture/layer_rules_test.dart`): `core/` and `l10n/` import nothing from other layers; `theme/`, `settings/`, `registry/`, `routing/`, `diagnostics/` and `pointer/` import only `core/`; `hit_test/` adds `diagnostics/`, `registry/`, `routing/`; `snap/` adds `settings/` (never `widgets/`); `services/` import only `core/` (the click sound provider also reads the root provider); `widgets/` import `core/`, `l10n/`, `snap/`, `theme/` and the root state and provider files.
 - No host-specific look, text or data: colors come from `GazeTheme`, texts from `GazeStrings`, plugins sit behind `GazeSpeechInput` / `GazeSoundPlayer`; no `dart:io`.
 
 `test/architecture/layer_rules_test.dart` reads the import and export directives of every file under `lib/src` and fails with the offending `file -> import` pairs. It runs with `flutter test`. The lint `public_member_api_docs` (see `analysis_options.yaml`) keeps the public API documented.

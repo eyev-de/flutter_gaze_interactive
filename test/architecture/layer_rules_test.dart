@@ -61,16 +61,59 @@ void main() {
     expect(offenders, isEmpty);
   });
 
-  test('the core, settings and registry layers never import the widgets', () {
-    final offenders = [
+  test('every folder under lib/src has a layer rule', () {
+    final folders = {
       for (final source in sources())
-        if (source.path.startsWith('core/') || source.path.startsWith('settings/') || source.path.startsWith('registry/'))
-          for (final import in source.imports)
-            if (import.startsWith('widgets/') || import.startsWith('keyboard/')) '${source.path} -> $import',
-    ];
-    expect(offenders, isEmpty);
+        if (source.path.contains('/')) source.path.split('/').first,
+    };
+    expect(folders.difference({..._layerDependencies.keys, 'keyboard'}), isEmpty, reason: 'Add the new folder to _layerDependencies.');
   });
+
+  for (final MapEntry(key: layer, value: allowed) in _layerDependencies.entries) {
+    test('$layer/ only depends on ${allowed.isEmpty ? 'itself' : allowed.join(', ')}', () {
+      expect(sources().where((s) => s.path.startsWith('$layer/')), isNotEmpty);
+      final offenders = [
+        for (final source in sources())
+          if (source.path.startsWith('$layer/'))
+            for (final import in source.imports)
+              if (!import.startsWith('package:'))
+                if (import.contains('/')
+                    ? import.split('/').first != layer && !allowed.contains(import.split('/').first)
+                    : !(_layerRootFiles[layer]?.contains(import) ?? false) && !(_fileRootFiles[source.path]?.contains(import) ?? false))
+                  '${source.path} -> $import',
+      ];
+      expect(offenders, isEmpty, reason: 'See "Layer rules" in ARCHITECTURE.md.');
+    });
+  }
 }
+
+/// The layers (folders under `lib/src`) each layer may import besides itself. `keyboard/` has its own tests above. The root files
+/// (`gaze_interactive_state.dart`, `gaze_interactive_provider.dart`, `context.dart`) compose everything and are not restricted.
+const _layerDependencies = <String, Set<String>>{
+  'core': {},
+  'l10n': {},
+  'theme': {'core'},
+  'settings': {'core'},
+  'registry': {'core'},
+  'routing': {'core'},
+  'diagnostics': {'core'},
+  'pointer': {'core'},
+  'hit_test': {'core', 'diagnostics', 'registry', 'routing'},
+  'snap': {'core', 'diagnostics', 'registry', 'routing', 'settings'},
+  'services': {'core'},
+  'widgets': {'core', 'l10n', 'snap', 'theme'},
+};
+
+/// Root files (imports without a folder) a whole layer may import.
+const _layerRootFiles = <String, Set<String>>{
+  'widgets': {'gaze_interactive_provider.dart', 'gaze_interactive_state.dart'},
+};
+
+/// Root files a single file may import in addition to its layer rule.
+const _fileRootFiles = <String, Set<String>>{
+  // The provider that plays the click sound reads the state through the root provider.
+  'services/click_sound.provider.dart': {'gaze_interactive_provider.dart'},
+};
 
 /// The import [target] of [file] as a path relative to `lib/src` (package imports stay as they are).
 String _resolve(File file, String target, Uri base) {

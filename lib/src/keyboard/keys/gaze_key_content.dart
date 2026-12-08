@@ -6,8 +6,8 @@
 
 import 'package:flutter/material.dart';
 
-import '../../core/extensions.dart';
 import '../../l10n/gaze_strings.dart';
+import '../../theme/gaze_color_contrast.dart';
 import '../../theme/gaze_theme.dart';
 import '../gaze_keyboard_state.dart';
 import '../layouts/keyboard_platform_type.enum.dart';

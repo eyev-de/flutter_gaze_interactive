@@ -6,7 +6,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../core/extensions.dart';
+import 'gaze_color_contrast.dart';
 
 /// The colors of the gaze widgets (keyboard, utility buttons, delete dialog, date picker, scroll indicators, slider).
 ///

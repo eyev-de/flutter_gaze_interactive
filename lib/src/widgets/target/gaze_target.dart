@@ -12,6 +12,7 @@ import '../../core/element_data.dart';
 import '../../core/element_type.dart';
 import '../../core/gaze_bounds_reporter.dart';
 import '../../gaze_interactive_provider.dart';
+import '../../snap/gaze_target_lookup.dart';
 import '../../theme/gaze_theme.dart';
 
 /// How a [GazeTarget] registers and looks.
@@ -81,8 +82,14 @@ class GazeTarget extends ConsumerStatefulWidget {
   _GazeTargetState createState() => _GazeTargetState();
 }
 
-class _GazeTargetState extends ConsumerState<GazeTarget> {
+class _GazeTargetState extends ConsumerState<GazeTarget> implements GazeTargetLookupSource {
   _GazeTargetState();
+
+  @override
+  bool get gazeInteractive => widget.properties.gazeInteractive;
+
+  @override
+  EdgeInsets get gazeHitInsets => widget.properties.gazeHitInsets;
 
   @override
   void initState() {
