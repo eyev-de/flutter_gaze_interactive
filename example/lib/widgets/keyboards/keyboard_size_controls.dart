@@ -17,8 +17,8 @@ import 'keyboard_size_preview.dart';
 /// the utility-button font and the utility-button icon - each with its own [GazeSlider].
 ///
 /// Every setting defaults to "auto" (a stored value of [gazeInteractiveKeyboardSizeAuto]): the keyboard then sizes that content to
-/// each box (see [GazeKeyboardKeySizing]). Picking a step switches just that setting to a fixed size; its own "Auto" button
-/// resets only that setting. A live preview at the bottom reflects all four current values.
+/// each box (see [GazeKeyboardKeySizing]). Picking a step switches just that setting to a fixed size; the reset arrow of its slider
+/// goes back to auto for only that setting. A live preview at the bottom reflects all four current values.
 class KeyboardSizeControls extends ConsumerWidget {
   const KeyboardSizeControls({super.key, required this.route});
 
@@ -33,9 +33,8 @@ class KeyboardSizeControls extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: ExampleTheme.spaceS,
       children: [
-        Text('Keyboard sizing', style: Theme.of(context).textTheme.titleLarge),
         Text(
-          'Each control defaults to Auto (sized per key). Pick a step to fix a size, or press its Auto to reset.',
+          'Key sizes: each control defaults to Auto (sized per key). Pick a step to fix a size; the reset arrow on the Auto step brings Auto back.',
           style: Theme.of(context).textTheme.labelSmall,
         ),
         // Each preview sits above the sliders it shows, so the keys stay in view while their sizes are changed.
@@ -46,8 +45,7 @@ class KeyboardSizeControls extends ConsumerWidget {
           title: 'Key font',
           description: 'Font size of the letters on the keyboard keys.',
           value: ref.watch(gazeKeyboardFontSizeProvider),
-          values: const [12, 16, 20, 24, 28, 32, 36, 40],
-          autoPreviewValue: GazeKeyboardKeySizing.optimalFontSize(const BoxConstraints(maxWidth: 64, maxHeight: 64)),
+          values: const [0, 12, 16, 20, 24, 28, 32, 36, 40],
           onChanged: (value) => edit((s) => s.copyWith(keyboardFontSize: value)),
           onAuto: () => edit((s) => s.copyWith(keyboardFontSize: gazeInteractiveKeyboardSizeAuto)),
         ),
@@ -56,8 +54,7 @@ class KeyboardSizeControls extends ConsumerWidget {
           title: 'Key icon',
           description: 'Size of the icons on the keyboard keys.',
           value: ref.watch(gazeKeyboardIconSizeProvider),
-          values: const [15, 20, 25, 30, 35, 40, 45, 50],
-          autoPreviewValue: GazeKeyboardKeySizing.optimalIconSize(const BoxConstraints(maxWidth: 64, maxHeight: 64)),
+          values: const [0, 15, 20, 25, 30, 35, 40, 45, 50],
           onChanged: (value) => edit((s) => s.copyWith(keyboardIconSize: value)),
           onAuto: () => edit((s) => s.copyWith(keyboardIconSize: gazeInteractiveKeyboardSizeAuto)),
         ),
@@ -69,8 +66,7 @@ class KeyboardSizeControls extends ConsumerWidget {
           title: 'Utility font',
           description: 'Font size of the labels on the utility buttons.',
           value: ref.watch(gazeKeyboardUtilityFontSizeProvider),
-          values: const [10, 14, 18, 22, 26, 30],
-          autoPreviewValue: GazeKeyboardKeySizing.optimalUtilityFontSize(const BoxConstraints(maxWidth: 90, maxHeight: 64)),
+          values: const [0, 10, 14, 18, 22, 26, 30],
           onChanged: (value) => edit((s) => s.copyWith(keyboardUtilityFontSize: value)),
           onAuto: () => edit((s) => s.copyWith(keyboardUtilityFontSize: gazeInteractiveKeyboardSizeAuto)),
         ),
@@ -79,8 +75,7 @@ class KeyboardSizeControls extends ConsumerWidget {
           title: 'Utility icon',
           description: 'Size of the icons on the utility buttons.',
           value: ref.watch(gazeKeyboardUtilityIconSizeProvider),
-          values: const [12, 18, 24, 30, 36, 45],
-          autoPreviewValue: GazeKeyboardKeySizing.optimalUtilityIconSize(const BoxConstraints(maxWidth: 90, maxHeight: 64)),
+          values: const [0, 12, 18, 24, 30, 36, 45],
           onChanged: (value) => edit((s) => s.copyWith(keyboardUtilityIconSize: value)),
           onAuto: () => edit((s) => s.copyWith(keyboardUtilityIconSize: gazeInteractiveKeyboardSizeAuto)),
         ),
@@ -89,8 +84,8 @@ class KeyboardSizeControls extends ConsumerWidget {
   }
 }
 
-/// One labelled slider bound to a single persisted size setting. When the stored [value] is "auto" the slider parks at the step nearest to
-/// [autoPreviewValue] (a representative optimal) and the "Auto" button is disabled; picking a step fixes a size and re-enables it.
+/// One labelled slider bound to a single persisted size setting. "Auto" is the first step (value 0): while the stored [value] is auto it is the
+/// selected step, otherwise it shows the reset arrow and selecting it calls [onAuto]; any other step fixes a size.
 class _KeyboardSizeSlider extends StatelessWidget {
   const _KeyboardSizeSlider({
     required this.route,
@@ -98,7 +93,6 @@ class _KeyboardSizeSlider extends StatelessWidget {
     required this.description,
     required this.value,
     required this.values,
-    required this.autoPreviewValue,
     required this.onChanged,
     required this.onAuto,
   });
@@ -108,7 +102,6 @@ class _KeyboardSizeSlider extends StatelessWidget {
   final String description;
   final double value;
   final List<int> values;
-  final double autoPreviewValue;
   final ValueChanged<double> onChanged;
   final VoidCallback onAuto;
 
@@ -118,35 +111,13 @@ class _KeyboardSizeSlider extends StatelessWidget {
     return SectionCard(
       title: title,
       description: description,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: ExampleTheme.spaceM,
-        children: [
-          GazeSlider(
-            route: route,
-            values: values,
-            value: (isAuto ? autoPreviewValue : value).round(),
-            onChanged: (v) => onChanged(v.toDouble()),
-            stepBuilder: sliderValueLabel,
-          ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: SizedBox(
-              width: 120,
-              height: 48,
-              child: GazeButton(
-                color: ExampleTheme.background,
-                onTap: isAuto ? null : onAuto,
-                properties: GazeButtonProperties(
-                  route: route,
-                  innerPadding: EdgeInsets.zero,
-                  borderRadius: BorderRadius.circular(24),
-                  text: Text('Auto', style: ExampleTheme.buttonLabel()),
-                ),
-              ),
-            ),
-          ),
-        ],
+      child: GazeSlider(
+        route: route,
+        values: values,
+        value: isAuto ? 0 : value.round(),
+        onChanged: (v) => v == 0 ? onAuto() : onChanged(v.toDouble()),
+        stepBuilder: (context, step) => step.value == 0 ? const Text('Auto', style: TextStyle(fontSize: 10)) : sliderValueLabel(context, step),
+        defaultValue: 0,
       ),
     );
   }

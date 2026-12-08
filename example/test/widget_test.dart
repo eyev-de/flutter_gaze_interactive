@@ -35,11 +35,13 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pump();
     expect(find.text('Dwell time'), findsOneWidget);
+    expect(find.text('Key colors'), findsOneWidget);
     expect(state.currentRoute, '/settings');
 
     await tester.tap(find.text('Keyboards'));
     await tester.pump();
-    expect(find.text('Keyboard sizing'), findsOneWidget);
+    expect(find.text('Gaze text field'), findsOneWidget);
+    expect(find.text('Keyboard variants'), findsOneWidget);
     expect(state.currentRoute, '/keyboards');
   });
 

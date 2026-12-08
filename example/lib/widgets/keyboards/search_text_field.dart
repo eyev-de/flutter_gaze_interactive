@@ -45,7 +45,23 @@ class _SearchTextFieldState extends ConsumerState<SearchTextField> {
       properties: GazeTextFieldProperties(
         obscureText: true,
         style: ExampleTheme.body.copyWith(fontSize: 20),
-        inputDecoration: const InputDecoration(hintText: 'Search', prefixIcon: Icon(Icons.search_sharp)),
+        // A filled field with a visible outline, so it stands out from the card (the default underline-free field vanished in it).
+        inputDecoration: InputDecoration(
+          hintText: 'Search',
+          hintStyle: ExampleTheme.body.copyWith(fontSize: 20, color: ExampleTheme.textMuted),
+          prefixIcon: const Icon(Icons.search_sharp, color: ExampleTheme.accent),
+          filled: true,
+          fillColor: ExampleTheme.background,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: ExampleTheme.borderRadius,
+            borderSide: const BorderSide(color: ExampleTheme.accent, width: 2),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: ExampleTheme.borderRadius,
+            borderSide: const BorderSide(color: ExampleTheme.accent, width: 3),
+          ),
+        ),
       ),
       onFocus: () {
         GazeKeyboard.show(

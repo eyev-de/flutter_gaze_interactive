@@ -4,65 +4,126 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gaze_interactive/api.dart';
 
+import '../../state/debug_providers.dart';
 import '../../theme/example_theme.dart';
 
-/// Live preview of the key sizes: keys with letters (key font) and keys with icons (key icon). Each key resolves "auto" with the same
-/// [GazeKeyboardKeySizing] helpers the real keyboard uses.
-class KeyboardKeysPreview extends ConsumerWidget {
+/// A key of the preview: its tile [color] and the content color on it, derived exactly like the keyboard does (see `GazeKey` and
+/// `GazeKeyboardUtilityBaseButton`).
+class _KeyLook {
+  const _KeyLook(this.color, this.onColor);
+
+  /// A normal key or utility button: the faded accent, with the contrast color of the library as content.
+  factory _KeyLook.normal(GazeTheme theme) => _KeyLook._contrast(
+    // Same fade as the keyboard keys (40 % accent).
+    theme.accent.withValues(alpha: 0.4),
+    theme,
+  );
+
+  /// A disabled key: [GazeTheme.disabledButton] with [GazeTheme.disabledContent].
+  factory _KeyLook.disabled(GazeTheme theme) => _KeyLook(theme.disabledButton, theme.disabledContent);
+
+  /// The delete utility button: [GazeTheme.destructive], with the contrast color of the library as content.
+  factory _KeyLook.destructive(GazeTheme theme) => _KeyLook._contrast(theme.destructive, theme);
+
+  factory _KeyLook._contrast(Color color, GazeTheme theme) => _KeyLook(color, theme.contentOn(color));
+
+  final Color color;
+  final Color onColor;
+}
+
+/// The key theme of the example: the same one the real keyboards use.
+GazeTheme _previewTheme(WidgetRef ref) => ref.watch(keyboardGazeThemeProvider);
+
+/// Live preview of the key sizes in the chosen key color: a disabled key, a key with a label and a key with an icon.
+/// Each key (key font / key icon) resolves "auto" with the same [GazeKeyboardKeySizing] helpers the real keyboard uses.
+class KeyboardKeysPreview extends StatelessWidget {
   const KeyboardKeysPreview({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _PreviewTile(children: [_KeysGroup()]);
+}
+
+/// Live preview of the utility button sizes: a button with an icon over a label and the delete button (utility font / utility icon).
+class KeyboardUtilityPreview extends StatelessWidget {
+  const KeyboardUtilityPreview({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _PreviewTile(children: [_UtilityGroup()]);
+}
+
+/// Preview of the keyboard theme: the disabled, label, icon, utility and delete keys, colored like the real keyboard in the current key color.
+class KeyboardThemePreview extends StatelessWidget {
+  const KeyboardThemePreview({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _PreviewTile(children: [_KeysGroup(), _UtilityGroup()]);
+}
+
+/// The normal keys: disabled, with a label and with an icon.
+class _KeysGroup extends ConsumerWidget {
+  const _KeysGroup();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final keyFont = ref.watch(gazeKeyboardFontSizeProvider);
     final keyIcon = ref.watch(gazeKeyboardIconSizeProvider);
-    return _PreviewTile(
+    final theme = _previewTheme(ref);
+    final normal = _KeyLook.normal(theme);
+    final disabled = _KeyLook.disabled(theme);
+    Widget label(_KeyLook look) => _PreviewKey(
+      color: look.color,
+      builder: (c) => Text(
+        'A',
+        style: TextStyle(color: look.onColor, fontSize: keyFont > 0 ? keyFont : GazeKeyboardKeySizing.optimalFontSize(c)),
+      ),
+    );
+    return _PreviewGroup(
+      label: 'Keys',
       children: [
-        _PreviewGroup(
-          label: 'Keys with letters',
-          children: [
-            for (final letter in ['A', 'B'])
-              _PreviewKey(
-                builder: (c) => Text(
-                  letter,
-                  style: TextStyle(color: ExampleTheme.onAccent, fontSize: keyFont > 0 ? keyFont : GazeKeyboardKeySizing.optimalFontSize(c)),
-                ),
-              ),
-          ],
-        ),
-        _PreviewGroup(
-          label: 'Keys with icons',
-          children: [
-            for (final icon in [Icons.backspace_outlined, Icons.keyboard_tab])
-              _PreviewKey(
-                builder: (c) => Icon(icon, color: ExampleTheme.onAccent, size: keyIcon > 0 ? keyIcon : GazeKeyboardKeySizing.optimalIconSize(c)),
-              ),
-          ],
+        _Captioned(caption: 'Disabled', child: label(disabled)),
+        _Captioned(caption: 'Label', child: label(normal)),
+        _Captioned(
+          caption: 'Icon',
+          child: _PreviewKey(
+            color: normal.color,
+            builder: (c) => Icon(Icons.space_bar, color: normal.onColor, size: keyIcon > 0 ? keyIcon : GazeKeyboardKeySizing.optimalIconSize(c)),
+          ),
         ),
       ],
     );
   }
 }
 
-/// Live preview of the utility button sizes: buttons with an icon over a label (utility font / utility icon).
-class KeyboardUtilityPreview extends ConsumerWidget {
-  const KeyboardUtilityPreview({super.key});
+/// The utility buttons: a normal one with icon and label, and the delete button.
+class _UtilityGroup extends ConsumerWidget {
+  const _UtilityGroup();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final utilFont = ref.watch(gazeKeyboardUtilityFontSizeProvider);
     final utilIcon = ref.watch(gazeKeyboardUtilityIconSizeProvider);
-    return _PreviewTile(
+    final theme = _previewTheme(ref);
+    return _PreviewGroup(
+      label: 'Utility buttons',
       children: [
-        _PreviewGroup(
-          label: 'Buttons with icon and text',
-          children: [
-            _PreviewUtilityButton(icon: Icons.content_copy, label: 'Copy', fontSize: utilFont, iconSize: utilIcon),
-            _PreviewUtilityButton(icon: Icons.content_paste, label: 'Paste', fontSize: utilFont, iconSize: utilIcon),
-          ],
+        _Captioned(
+          caption: 'Utility',
+          child: _PreviewUtilityButton(icon: Icons.content_copy, label: 'Copy', look: _KeyLook.normal(theme), fontSize: utilFont, iconSize: utilIcon),
+        ),
+        _Captioned(
+          caption: 'Delete',
+          child: _PreviewUtilityButton(
+            icon: CupertinoIcons.delete_left,
+            label: 'Delete',
+            look: _KeyLook.destructive(theme),
+            fontSize: utilFont,
+            iconSize: utilIcon,
+          ),
         ),
       ],
     );
@@ -70,6 +131,7 @@ class KeyboardUtilityPreview extends ConsumerWidget {
 }
 
 /// A dark, inset tile with its content centred: clearly a picture of keys, not something to look at and select.
+/// The [children] wrap onto further lines on narrow screens.
 class _PreviewTile extends StatelessWidget {
   const _PreviewTile({required this.children});
 
@@ -91,7 +153,7 @@ class _PreviewTile extends StatelessWidget {
           spacing: 16,
           children: [
             Text('Preview - not selectable', style: ExampleTheme.caption),
-            Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, spacing: 48, children: children),
+            Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.start, spacing: 32, runSpacing: 16, children: children),
           ],
         ),
       ),
@@ -101,10 +163,11 @@ class _PreviewTile extends StatelessWidget {
 
 /// A utility-button-shaped preview (icon stacked over a label) that mirrors how [GazeKeyboardUtilityBaseButton] resolves its auto sizes.
 class _PreviewUtilityButton extends StatelessWidget {
-  const _PreviewUtilityButton({required this.icon, required this.label, required this.fontSize, required this.iconSize});
+  const _PreviewUtilityButton({required this.icon, required this.label, required this.look, required this.fontSize, required this.iconSize});
 
   final IconData icon;
   final String label;
+  final _KeyLook look;
   final double fontSize;
   final double iconSize;
 
@@ -113,7 +176,7 @@ class _PreviewUtilityButton extends StatelessWidget {
     return Container(
       width: 90,
       height: 72,
-      decoration: BoxDecoration(color: ExampleTheme.accent, borderRadius: ExampleTheme.borderRadius),
+      decoration: BoxDecoration(color: look.color, borderRadius: ExampleTheme.borderRadius),
       child: LayoutBuilder(
         builder: (context, c) {
           final resolvedIcon = iconSize > 0 ? iconSize : GazeKeyboardKeySizing.optimalUtilityIconSize(c);
@@ -121,14 +184,14 @@ class _PreviewUtilityButton extends StatelessWidget {
           return Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: ExampleTheme.onAccent, size: resolvedIcon),
+              Icon(icon, color: look.onColor, size: resolvedIcon),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     label,
-                    style: TextStyle(color: ExampleTheme.onAccent, fontSize: resolvedFont),
+                    style: TextStyle(color: look.onColor, fontSize: resolvedFont),
                   ),
                 ),
               ),
@@ -142,8 +205,9 @@ class _PreviewUtilityButton extends StatelessWidget {
 
 /// A small key-shaped box that reports its constraints to [builder], so the preview content can be auto-sized exactly like a real key.
 class _PreviewKey extends StatelessWidget {
-  const _PreviewKey({required this.builder});
+  const _PreviewKey({required this.color, required this.builder});
 
+  final Color color;
   final Widget Function(BoxConstraints constraints) builder;
 
   @override
@@ -151,13 +215,33 @@ class _PreviewKey extends StatelessWidget {
     return Container(
       width: 72,
       height: 72,
-      decoration: BoxDecoration(color: ExampleTheme.accent, borderRadius: ExampleTheme.borderRadius),
+      decoration: BoxDecoration(color: color, borderRadius: ExampleTheme.borderRadius),
       child: LayoutBuilder(builder: (context, constraints) => Center(child: builder(constraints))),
     );
   }
 }
 
-/// A caption over a centred row of preview elements.
+/// A preview key with a small [caption] under it naming its role.
+class _Captioned extends StatelessWidget {
+  const _Captioned({required this.caption, required this.child});
+
+  final String caption;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        child,
+        Text(caption, style: ExampleTheme.caption.copyWith(fontSize: 12)),
+      ],
+    );
+  }
+}
+
+/// A caption over a centred, wrapping row of preview elements.
 class _PreviewGroup extends StatelessWidget {
   const _PreviewGroup({required this.label, required this.children});
 
@@ -171,7 +255,7 @@ class _PreviewGroup extends StatelessWidget {
       spacing: 8,
       children: [
         Text(label, style: ExampleTheme.caption),
-        Row(mainAxisSize: MainAxisSize.min, spacing: 12, children: children),
+        Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.start, spacing: 12, runSpacing: 12, children: children),
       ],
     );
   }
