@@ -4,11 +4,11 @@
 Flutter package (`gaze_interactive`) by eyeV GmbH that provides gaze-interactive widgets for eye-tracker and pointer device integration. Used to build accessible UIs controllable via eye gaze.
 
 ## Tech Stack
-- **Flutter** 3.41.4 (managed via FVM, see `.fvmrc`)
-- **Dart SDK** >=3.8.0 <4.0.0
+- **Flutter** pinned with FVM in `.fvmrc` (read it, do not assume a version); always `fvm flutter ...` / `fvm dart ...`
+- **Dart SDK** >=3.8.0 <4.0.0, Flutter >=3.38.0 (package constraints in `pubspec.yaml`)
 - **State management**: Riverpod (flutter_riverpod + riverpod_annotation)
 - **Code generation**: freezed, riverpod_generator, json_serializable, build_runner
-- **Other key deps**: audioplayers, speech_to_text, shared_preferences, clipboard_watcher
+- **Other key deps**: audioplayers, speech_to_text, shared_preferences, clipboard_watcher, intl, logger
 
 ## Project Structure
 ```
@@ -36,13 +36,14 @@ lib/
       pointer/          # Gaze pointer view and state
       scrollable/       # Gaze-controlled scrolling
       slider/           # GazeSlider: discrete steps as round snap targets (+ sizes, colors, track, layout)
+      snap/             # Snap visuals: GazePointerRing, GazeSnapHighlight, SnapHighlightBox
       switch_button/    # Toggle switch
       toggle_buttons/   # Toggle button group
       date_picker/      # Date picker
       view.dart         # GazeView base widget
       text_field.dart   # GazeTextField
       radio_button.dart # GazeRadioButton
-example/                # Example app
+example/                # Example app (own pubspec and tests; optional Skyle tracker input in example/lib/tracker/)
 test/                   # Tests
 ```
 
@@ -59,18 +60,25 @@ test/                   # Tests
 ## Common Commands
 ```bash
 # Run code generation (after changing Riverpod providers, freezed models, etc.)
-dart run build_runner build --delete-conflicting-outputs
+fvm dart run build_runner build --delete-conflicting-outputs
 
-# Run tests
-flutter test
+# Run tests (package)
+fvm flutter test
 
 # Analyze code
-flutter analyze
+fvm flutter analyze
+
+# Format (the repo uses a 160-column page width, set in analysis_options.yaml)
+fvm dart format .
+
+# Example app: tests and run (from example/)
+cd example && fvm flutter test
+cd example && fvm flutter run -d macos
 ```
 
 ## Code Conventions
 - Strict linting via extensive rule set in `analysis_options.yaml` (strict-casts, strict-raw-types enabled)
-- `custom_lint` analyzer plugin is active
+- `analysis_options.yaml` lists the `custom_lint` analyzer plugin, but `custom_lint` is not a dev dependency, so it does not run
 - Prefer single quotes
 - Prefer relative imports within `lib/`
 - Prefer `const` constructors
@@ -89,13 +97,14 @@ flutter analyze
 - Generated files are committed to the repo
 
 ## Git Workflow
-- Main branch: `main`
-- Development branch: `dev`
-- Feature branches typically named: `feature/*`, `fix/*`, or ticket-based like `SKYLEX-*`
-- Commit style: lowercase, descriptive (e.g., `fix(gaze_interactive): use dispose instead of deactivate`)
+- Base branch for work: `dev` (branch off it, merge back into it); `main` is the release branch
+- Work branches are named after the ticket: `feature/APPS-18-...`, `improvement/APPS-213-...`, `fix/APPS-...` (older: `SKYLEX-*`)
+- Commit style: ticket key prefix and an imperative subject, e.g. `APPS-213: Keep example scroll indicators inside the safe area`
+- `CHANGELOG.md` (Keep a Changelog) lists user-visible changes; add them under `[Unreleased]`
 
 ## Important Notes
 - `test/` is excluded from static analysis (see `analysis_options.yaml`)
 - `example/` is excluded from build_runner targets (see `build.yaml`)
+- On Android the example reads a Skyle tracker over USB (`flutter_skyle`), so it runs over wireless debugging; a hot restart there can crash the app (APPS-238), use hot reload or a full relaunch
 - The package supports macOS desktop (non-activating panel mode for eye tracker overlay)
 - Audio assets are in `lib/assets/` (click.mp3, space_click.m4a)
