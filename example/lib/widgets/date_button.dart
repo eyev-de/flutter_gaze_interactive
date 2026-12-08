@@ -32,14 +32,15 @@ class DateButton extends ConsumerWidget {
         ),
         onTap: () async {
           gaze.currentRoute = ExampleRoutes.datePicker;
+          final now = DateTime.now();
           await showDialog<void>(
             context: context,
             builder: (context) {
               return GazeDatePicker(
                 route: ExampleRoutes.datePicker,
-                initialDate: DateTime.now(),
-                firstDate: DateTime.parse('2012-12-12'),
-                lastDate: DateTime.parse('2025-12-12'),
+                initialDate: now,
+                firstDate: DateTime(now.year - 10, now.month, now.day),
+                lastDate: DateTime(now.year + 10, now.month, now.day),
                 cancelled: (context) => Navigator.of(context).pop(),
                 selected: (value, context) {
                   Navigator.of(context).pop();
