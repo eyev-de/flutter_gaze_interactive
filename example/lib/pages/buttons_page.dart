@@ -27,6 +27,7 @@ class _ButtonsPageState extends State<ButtonsPage> {
 
   DateTime _dateTime = DateTime.now();
   int _radio = 0;
+  bool _switch = true;
 
   @override
   Widget build(BuildContext context) {
@@ -35,24 +36,32 @@ class _ButtonsPageState extends State<ButtonsPage> {
       title: 'Buttons',
       children: [
         Center(child: DebugExampleButton(route: _route)),
+        Text(
+          'Look at the button until it is selected: it changes its size and corner shape every time. It is reselectable - keep looking and it '
+          'fires again after the repeat pause. The snap box follows the new shape, so you can check that snapping works for any button form.',
+          style: ExampleTheme.caption,
+          textAlign: TextAlign.center,
+        ),
         ContentRow(
           subtitle: 'Date',
           title: _dateTime.toString(),
           child: DateButton(route: _route, selected: ({required DateTime value}) => setState(() => _dateTime = value)),
         ),
         ContentRow(
-          title: 'Example Switch Button',
-          subtitle: 'Clickable without value change',
+          title: 'Switch button',
+          subtitle: _switch ? 'On - select it to turn it off' : 'Off - select it to turn it on',
           child: GazeSwitchButton(
             route: _route,
-            value: true,
-            onChanged: (_) {},
+            value: _switch,
+            onChanged: (value) => setState(() => _switch = value),
             properties: GazeSwitchButtonProperties(
               gazeInteractive: true,
               labelTextStyle: const TextStyle(fontSize: 10),
               activeColor: ExampleTheme.accent,
-              inactiveColor: ExampleTheme.textMuted,
+              inactiveColor: ExampleTheme.off,
               backgroundColor: ExampleTheme.surface,
+              // Round: half of the default 80 x 80 size (the snap box is round too).
+              borderRadius: const BorderRadius.all(Radius.circular(40)),
             ),
           ),
         ),

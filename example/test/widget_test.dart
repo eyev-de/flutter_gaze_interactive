@@ -29,7 +29,7 @@ void main() {
 
     await tester.tap(find.text('Buttons'));
     await tester.pump();
-    expect(find.text('Example Switch Button'), findsOneWidget);
+    expect(find.text('Switch button'), findsOneWidget);
     expect(state.currentRoute, '/buttons');
 
     await tester.tap(find.text('Settings'));

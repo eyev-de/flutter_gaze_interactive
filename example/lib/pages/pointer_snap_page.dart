@@ -4,6 +4,8 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gaze_interactive/api.dart';
@@ -11,6 +13,7 @@ import 'package:gaze_interactive/api.dart';
 import '../navigation/example_page.dart';
 import '../state/debug_providers.dart';
 import '../theme/example_theme.dart';
+import '../widgets/color_swatches.dart';
 import '../widgets/gaze_page.dart';
 import '../widgets/section_card.dart';
 import '../widgets/slider_value_label.dart';
@@ -22,15 +25,61 @@ class PointerSnapPage extends ConsumerWidget {
 
   static final String _route = ExamplePage.pointerSnap.route;
 
+  /// The package's default pointer style: the target of the sliders' reset arrows.
+  static const GazePointerStyle _default = GazeSettings.defaultPointerStyle;
+
+  /// Demo colors of the pointer, the package default (`GazeSettings.defaultPointerStyle`) first.
+  static final List<int> _pointerColors = [GazeSettings.defaultPointerStyle.colorArgb!, 0xFF2979FF, 0xFF00E676, 0xFFFF5252, 0xFFFFFFFF];
+
   /// Ring diameters offered by the size slider (the package default of 55 px is one of them) and the border widths of the border slider.
   static const List<int> _sizes = [20, 30, 40, 55, 70];
   static const List<int> _borderWidths = [1, 2, 3, 4, 6, 8, 10];
+
+  /// Opacity steps of the transparency slider in percent.
+  static const List<int> _opacities = [20, 40, 60, 80, 100];
+
+  /// Below this width the pointer style heading and its reset button are stacked instead of side by side.
+  static const double _narrowWidth = 480;
+
+  /// A slider of [values] whose steps keep their size (56 px) but shrink where the card is too narrow for all of them.
+  static Widget _slider({
+    required List<int> values,
+    required int value,
+    required ValueChanged<int> onChanged,
+    required GazeSliderStepBuilder stepBuilder,
+    int? defaultValue,
+  }) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const sizes = GazeSliderSizes();
+        // The steps plus the room of the enlarged selected step have to fit into the width.
+        final fitted = constraints.hasBoundedWidth ? constraints.maxWidth / (values.length + GazeSliderSizes.selectedScale - 1) : sizes.stepSize;
+        final stepSize = math.max(0.0, math.min(sizes.stepSize, fitted));
+        final scale = stepSize / sizes.stepSize;
+        return GazeSlider(
+          route: _route,
+          values: values,
+          value: value,
+          onChanged: onChanged,
+          stepBuilder: stepBuilder,
+          defaultValue: defaultValue,
+          sizes: sizes.copyWith(
+            stepSize: stepSize,
+            labelFontSize: sizes.labelFontSize * scale,
+            selectedLabelFontSize: sizes.selectedLabelFontSize * scale,
+            selectedIconSize: sizes.selectedIconSize * scale,
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.read(gazeInteractiveProvider);
     final type = ref.watch(debugGazePointerTypeProvider);
     final style = ref.watch(state.pointerStyleSetting);
+    final borderWidths = _borderWidths.where((w) => w <= style.size / 2).toList();
     // Changes go through the settings controller: they persist and the pointer redraws live.
     void edit(GazePointerStyle Function(GazePointerStyle current) change) =>
         ref.read(state.settings.notifier).edit((s) => s.copyWith(pointerStyle: change(s.pointerStyle)));
@@ -51,11 +100,25 @@ class PointerSnapPage extends ConsumerWidget {
           ),
         ),
         // The heading carries the reset: it only does something once the style differs from the package default.
-        Row(
-          children: [
-            Expanded(child: Text('Pointer style', style: Theme.of(context).textTheme.titleLarge)),
-            _ResetStyleButton(route: _route, enabled: style != GazeSettings.defaultPointerStyle, onReset: () => edit((_) => GazeSettings.defaultPointerStyle)),
-          ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final heading = Text('Pointer style', style: Theme.of(context).textTheme.titleLarge);
+            final reset = _ResetStyleButton(
+              route: _route,
+              enabled: style != GazeSettings.defaultPointerStyle,
+              onReset: () => edit((_) => GazeSettings.defaultPointerStyle),
+            );
+            // The button does not fit next to the heading on a phone: it goes below it (and shrinks to the width if that is even less).
+            if (constraints.maxWidth < _narrowWidth) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: ExampleTheme.spaceS, children: [heading, reset]);
+            }
+            return Row(
+              children: [
+                Expanded(child: heading),
+                reset,
+              ],
+            );
+          },
         ),
         SectionCard(
           title: 'Center dot',
@@ -67,107 +130,58 @@ class PointerSnapPage extends ConsumerWidget {
             properties: GazeSwitchButtonProperties(
               labelTextStyle: const TextStyle(fontSize: 10),
               activeColor: ExampleTheme.accent,
-              inactiveColor: ExampleTheme.textMuted,
+              inactiveColor: ExampleTheme.off,
               backgroundColor: ExampleTheme.surface,
+              // Round like the switch on the Buttons page.
+              borderRadius: const BorderRadius.all(Radius.circular(40)),
             ),
           ),
         ),
         SectionCard(
           title: 'Color',
           description: 'Color of the pointer ring and of the snap box.',
-          child: _ColorSwatches(
+          child: ColorSwatches(
             route: _route,
-            colorArgb: style.colorArgb,
+            colors: _pointerColors,
+            selected: style.colorArgb,
             onChanged: (argb) => edit((s) => s.copyWith(colorArgb: () => argb)),
           ),
         ),
         SectionCard(
           title: 'Transparency',
           description: 'How opaque the pointer ring is while it moves, in percent.',
-          child: GazeSlider.range(
-            route: _route,
-            min: 20,
-            max: 100,
-            step: 10,
+          child: _slider(
+            // Steps of 20: tens are too close together to tell apart on the pointer.
+            values: _opacities,
             value: (style.opacity * 100).round(),
             onChanged: (v) => edit((s) => s.copyWith(opacity: v / 100)),
             stepBuilder: sliderValueLabel,
+            defaultValue: (_default.opacity * 100).round(),
           ),
         ),
         SectionCard(
           title: 'Size',
           description: 'Diameter of the pointer ring in px.',
-          child: GazeSlider(
-            route: _route,
+          child: _slider(
             values: _sizes,
             value: style.size.round(),
             onChanged: (v) => edit((s) => s.copyWith(size: v.toDouble())),
             stepBuilder: sliderValueLabel,
+            defaultValue: _default.size.round(),
           ),
         ),
         SectionCard(
           title: 'Border width',
           description: 'Thickness of the ring in px; half of the size or more makes it a filled dot.',
-          child: GazeSlider(
-            route: _route,
-            values: _borderWidths.where((w) => w <= style.size / 2).toList(),
+          child: _slider(
+            values: borderWidths,
             value: style.borderWidth.round(),
             onChanged: (v) => edit((s) => s.copyWith(borderWidth: v.toDouble())),
             stepBuilder: sliderValueLabel,
+            defaultValue: borderWidths.contains(_default.borderWidth.round()) ? _default.borderWidth.round() : null,
           ),
         ),
       ],
-    );
-  }
-}
-
-/// A row of round color swatches as gaze buttons. The first one is the package default color.
-class _ColorSwatches extends StatelessWidget {
-  const _ColorSwatches({required this.route, required this.colorArgb, required this.onChanged});
-
-  final String route;
-  final int? colorArgb;
-  final ValueChanged<int?> onChanged;
-
-  static const double _size = 56;
-
-  /// Demo colors of the pointer, the package default (`GazeSettings.defaultPointerStyle`) first.
-  static final List<int> _colors = [GazeSettings.defaultPointerStyle.colorArgb!, 0xFF2979FF, 0xFF00E676, 0xFFFF5252, 0xFFFFFFFF];
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [for (final argb in _colors) _swatch(argb)]);
-  }
-
-  Widget _swatch(int argb) {
-    final selected = argb == colorArgb;
-    final color = Color(argb);
-    // Outer ring in the accent color with a gap to the swatch, so the selection reads on every color.
-    return Container(
-      width: _size + 12,
-      height: _size + 12,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: selected ? ExampleTheme.accent : Colors.transparent, width: 3),
-      ),
-      child: GazeButton(
-        onTap: selected ? null : () => onChanged(argb),
-        properties: GazeButtonProperties(
-          route: route,
-          gazeInteractive: !selected,
-          borderRadius: BorderRadius.circular(_size / 2),
-          innerPadding: EdgeInsets.zero,
-        ),
-        // Sized explicitly: GazeButton hands its child loose constraints, and an empty DecoratedBox would collapse to nothing.
-        child: SizedBox.square(
-          dimension: _size,
-          child: DecoratedBox(
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            child: selected ? Center(child: Icon(Icons.check, color: color.computeLuminance() > 0.5 ? Colors.black87 : Colors.white, size: 28)) : null,
-          ),
-        ),
-      ),
     );
   }
 }

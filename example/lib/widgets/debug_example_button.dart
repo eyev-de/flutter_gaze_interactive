@@ -40,6 +40,8 @@ class DebugExampleButton extends ConsumerWidget {
             properties: GazeButtonProperties(
               route: route,
               borderRadius: borderRadius,
+              // Fires again while the gaze stays on it (after the repeat pause), so it keeps changing its shape under a resting gaze.
+              reselectable: true,
               icon: const Icon(Icons.refresh, color: ExampleTheme.onAccent),
             ),
             onTap: () {
