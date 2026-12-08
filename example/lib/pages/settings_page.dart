@@ -94,26 +94,36 @@ class SettingsPage extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: ExampleTheme.spaceM,
             children: [
-              _SwatchRow(
+              _SwatchGroup(
                 label: 'Accent',
                 route: _route,
                 colors: ExampleTheme.keyboardAccents,
                 selected: ref.watch(keyboardAccentProvider),
                 onChanged: (index) => ref.read(keyboardAccentProvider.notifier).set(ExampleTheme.keyboardAccents[index]),
               ),
-              _SwatchRow(
-                label: 'Delete',
-                route: _route,
-                colors: ref.watch(keyboardDestructiveColorsProvider),
-                selected: ref.watch(keyboardDestructiveColorProvider),
-                onChanged: (index) => ref.read(keyboardDestructiveIndexProvider.notifier).set(index),
-              ),
-              _SwatchRow(
-                label: 'Disabled',
-                route: _route,
-                colors: ref.watch(keyboardDisabledColorsProvider),
-                selected: ref.watch(keyboardDisabledColorProvider),
-                onChanged: (index) => ref.read(keyboardDisabledIndexProvider.notifier).set(index),
+              // Two halves of three slots each: all swatches line up with the six accent slots above; a line marks the seam.
+              Row(
+                children: [
+                  Expanded(
+                    child: _SwatchGroup(
+                      label: 'Delete',
+                      route: _route,
+                      colors: ref.watch(keyboardDestructiveColorsProvider),
+                      selected: ref.watch(keyboardDestructiveColorProvider),
+                      onChanged: (index) => ref.read(keyboardDestructiveIndexProvider.notifier).set(index),
+                      endDivider: true,
+                    ),
+                  ),
+                  Expanded(
+                    child: _SwatchGroup(
+                      label: 'Disabled',
+                      route: _route,
+                      colors: ref.watch(keyboardDisabledColorsProvider),
+                      selected: ref.watch(keyboardDisabledColorProvider),
+                      onChanged: (index) => ref.read(keyboardDisabledIndexProvider.notifier).set(index),
+                    ),
+                  ),
+                ],
               ),
               const KeyboardThemePreview(),
             ],
@@ -148,37 +158,92 @@ class SettingsPage extends ConsumerWidget {
   }
 }
 
-/// A caption over a [ColorSwatches] row of [colors]; [selected] is one of them and [onChanged] gets the index of the tapped one.
+/// A caption over a row of equal slots, one [ColorSwatchButton] centered in each; [selected] is one of [colors] and [onChanged] gets the index of the
+/// tapped one.
 ///
-/// Works with indices: the tapped ARGB value is mapped back to its position (compared as ARGB, not as [Color]), so a color that is not an exact
-/// match can never produce a negative index.
-class _SwatchRow extends StatelessWidget {
-  const _SwatchRow({required this.label, required this.route, required this.colors, required this.selected, required this.onChanged});
+/// Every slot takes an equal share of the width, so groups with the same slot count line up. The swatch shrinks (down to a minimum) when a slot is
+/// narrower than a full swatch; the caption starts at the left edge of the first swatch. The swatches are shown lightest first (as seen on the card, so
+/// translucent ones count as darker); [onChanged] still reports the index into [colors]. The tapped ARGB value is mapped back to that index (compared as
+/// ARGB, not as [Color]), so a color that is not an exact match can never produce a negative index. With [endDivider] a thin vertical line is painted over
+/// the right edge of the swatch row, which takes no layout width.
+class _SwatchGroup extends StatelessWidget {
+  const _SwatchGroup({
+    required this.label,
+    required this.route,
+    required this.colors,
+    required this.selected,
+    required this.onChanged,
+    this.endDivider = false,
+  });
 
   final String label;
   final String route;
   final List<Color> colors;
   final Color selected;
   final ValueChanged<int> onChanged;
+  final bool endDivider;
+
+  /// Smallest swatch diameter when the slots get narrow.
+  static const double _minSwatchSize = 24;
 
   @override
   Widget build(BuildContext context) {
     final argbs = [for (final color in colors) color.toARGB32()];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 4,
-      children: [
-        Text(label, style: ExampleTheme.caption),
-        ColorSwatches(
-          route: route,
-          colors: argbs,
-          selected: selected.toARGB32(),
-          onChanged: (argb) {
-            final index = argbs.indexOf(argb);
-            if (index >= 0) onChanged(index);
-          },
-        ),
-      ],
+    // Lightness as seen on the card; List.sort is not stable, so ties fall back to the original index.
+    final lightness = [for (final color in colors) Color.alphaBlend(color, ExampleTheme.surface).computeLuminance()];
+    final order = [for (var i = 0; i < colors.length; i++) i]
+      ..sort((a, b) {
+        final byLightness = lightness[b].compareTo(lightness[a]);
+        return byLightness != 0 ? byLightness : a.compareTo(b);
+      });
+    final selectedArgb = selected.toARGB32();
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final slotWidth = constraints.maxWidth / colors.length;
+        // One swatch size for every slot, and the caption inset: half of what a slot has left around the button, plus the ring and gap around the circle.
+        final swatchSize = (slotWidth - ColorSwatchButton.ringExtent).clamp(_minSwatchSize, ColorSwatchButton.defaultSize);
+        final captionInset = (slotWidth - swatchSize - ColorSwatchButton.ringExtent) / 2 + ColorSwatchButton.circleInset;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 4,
+          children: [
+            Padding(
+              padding: EdgeInsets.only(left: captionInset),
+              child: Text(label, style: ExampleTheme.caption),
+            ),
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Row(
+                  children: [
+                    for (final i in order)
+                      Expanded(
+                        child: Center(
+                          child: ColorSwatchButton(
+                            route: route,
+                            argb: argbs[i],
+                            isSelected: argbs[i] == selectedArgb,
+                            onTap: () => onChanged(i),
+                            swatchSize: swatchSize,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                if (endDivider)
+                  Positioned(
+                    right: -0.5,
+                    top: 0,
+                    bottom: 0,
+                    child: IgnorePointer(
+                      child: SizedBox(width: 1, child: ColoredBox(color: ExampleTheme.textMuted.withValues(alpha: 0.3))),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 }

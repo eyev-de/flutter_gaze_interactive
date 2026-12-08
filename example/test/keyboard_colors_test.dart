@@ -30,8 +30,8 @@ void main() {
       for (final accent in ExampleTheme.keyboardAccents) {
         final destructive = ExampleTheme.destructiveOptions(accent);
         final disabled = ExampleTheme.disabledOptions(accent);
-        expect(destructive.length, 4);
-        expect(disabled.length, 4);
+        expect(destructive.length, 3);
+        expect(disabled.length, 3);
         expect(destructive.map((c) => c.toARGB32()).toSet().length, destructive.length);
         expect(disabled.map((c) => c.toARGB32()).toSet().length, disabled.length);
 
@@ -40,14 +40,14 @@ void main() {
         expect(theme.disabledButton, disabled.first);
         expect(theme.disabledContent, ExampleTheme.disabledContentOn(disabled.first));
 
-        final chosen = ExampleTheme.keyboardGazeTheme(accent, destructive: destructive[2], disabled: disabled[3]);
+        final chosen = ExampleTheme.keyboardGazeTheme(accent, destructive: destructive[2], disabled: disabled[2]);
         expect(chosen.destructive, destructive[2]);
-        expect(chosen.disabledButton, disabled[3]);
+        expect(chosen.disabledButton, disabled[2]);
       }
     });
 
-    test('there are five accents and none is red or pink', () {
-      expect(ExampleTheme.keyboardAccents.length, 5);
+    test('there are six accents and none is red or pink', () {
+      expect(ExampleTheme.keyboardAccents.length, 6);
       expect(ExampleTheme.keyboardAccents.first, ExampleTheme.keyboardAccent);
       for (final accent in ExampleTheme.keyboardAccents) {
         final hue = HSLColor.fromColor(accent).hue;
@@ -119,26 +119,28 @@ void main() {
       await tester.tap(find.text('Settings'));
       await tester.pump();
 
-      final swatches = find.byType(ColorSwatches);
-      expect(swatches, findsNWidgets(3));
-      final container = ProviderScope.containerOf(tester.element(swatches.first));
+      final buttons = find.byType(ColorSwatchButton);
+      // 6 accents, 3 delete and 3 disabled swatches.
+      expect(buttons, findsNWidgets(12));
+      final container = ProviderScope.containerOf(tester.element(buttons.first));
 
-      // Row 0 is the accent, row 1 delete, row 2 disabled; tap each option that is not the selected one.
-      for (final (row, indexProvider, colorProvider) in [
-        (1, keyboardDestructiveIndexProvider, keyboardDestructiveColorProvider),
-        (2, keyboardDisabledIndexProvider, keyboardDisabledColorProvider),
+      // The swatches are shown lightest first, so find each option by its color, not by its display position; tap each, selected or not.
+      for (final (indexProvider, colorProvider, optionsProvider) in [
+        (keyboardDestructiveIndexProvider, keyboardDestructiveColorProvider, keyboardDestructiveColorsProvider),
+        (keyboardDisabledIndexProvider, keyboardDisabledColorProvider, keyboardDisabledColorsProvider),
       ]) {
-        final options = container.read(row == 1 ? keyboardDestructiveColorsProvider : keyboardDisabledColorsProvider);
+        final options = container.read(optionsProvider);
         for (var i = options.length - 1; i >= 0; i--) {
-          final button = find.descendant(of: swatches.at(row), matching: find.byType(GazeButton)).at(i);
-          final onTap = tester.widget<GazeButton>(button).onTap;
+          final swatch = find.byWidgetPredicate((w) => w is ColorSwatchButton && w.argb == options[i].toARGB32());
+          expect(swatch, findsOneWidget, reason: 'option $i');
+          final onTap = tester.widget<GazeButton>(find.descendant(of: swatch, matching: find.byType(GazeButton))).onTap;
           if (onTap != null) {
             onTap();
             await tester.pump();
           }
-          expect(tester.takeException(), isNull, reason: 'row $row option $i');
-          expect(container.read(indexProvider), i, reason: 'row $row option $i');
-          expect(container.read(colorProvider), options[i], reason: 'row $row option $i');
+          expect(tester.takeException(), isNull, reason: 'option $i');
+          expect(container.read(indexProvider), i, reason: 'option $i');
+          expect(container.read(colorProvider), options[i], reason: 'option $i');
           expect(container.read(keyboardGazeThemeProvider), isNotNull);
         }
       }

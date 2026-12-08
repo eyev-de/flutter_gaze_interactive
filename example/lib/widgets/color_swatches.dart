@@ -23,37 +23,68 @@ class ColorSwatches extends StatelessWidget {
 
   final ValueChanged<int> onChanged;
 
-  static const double _size = 56;
-
   @override
   Widget build(BuildContext context) {
     // A wrap instead of a row: in a narrow card the swatches flow into a second line (a single line, spread out, wherever they fit).
-    return Wrap(alignment: WrapAlignment.spaceBetween, runSpacing: 8, children: [for (final argb in colors) _swatch(argb)]);
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      runSpacing: 8,
+      children: [for (final argb in colors) ColorSwatchButton(route: route, argb: argb, isSelected: argb == selected, onTap: () => onChanged(argb))],
+    );
   }
+}
 
-  Widget _swatch(int argb) {
-    final isSelected = argb == selected;
+/// One round color swatch as a gaze button; when [isSelected] it shows a check mark and an outer ring and is not selectable again.
+///
+/// The swatch is [swatchSize] wide; the ring and its gap add [ringExtent] to the total size.
+class ColorSwatchButton extends StatelessWidget {
+  const ColorSwatchButton({super.key, required this.route, required this.argb, required this.isSelected, required this.onTap, this.swatchSize = defaultSize});
+
+  final String route;
+
+  /// The ARGB value of the color.
+  final int argb;
+
+  final bool isSelected;
+
+  /// Called when the swatch is selected; never while [isSelected].
+  final VoidCallback onTap;
+
+  /// Diameter of the colored circle.
+  final double swatchSize;
+
+  /// The default [swatchSize].
+  static const double defaultSize = 56;
+
+  /// What the selection ring and its gap add to the [swatchSize] (the total size is `swatchSize + ringExtent`).
+  static const double ringExtent = 12;
+
+  /// Distance from the outer edge of the button to the visible colored circle (padding plus ring width).
+  static const double circleInset = 7;
+
+  @override
+  Widget build(BuildContext context) {
     final color = Color(argb);
     // Outer ring in the accent color with a gap to the swatch, so the selection reads on every color.
     return Container(
-      width: _size + 12,
-      height: _size + 12,
+      width: swatchSize + ringExtent,
+      height: swatchSize + ringExtent,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(color: isSelected ? ExampleTheme.accent : Colors.transparent, width: 3),
       ),
       child: GazeButton(
-        onTap: isSelected ? null : () => onChanged(argb),
+        onTap: isSelected ? null : onTap,
         properties: GazeButtonProperties(
           route: route,
           gazeInteractive: !isSelected,
-          borderRadius: BorderRadius.circular(_size / 2),
+          borderRadius: BorderRadius.circular(swatchSize / 2),
           innerPadding: EdgeInsets.zero,
         ),
         // Sized explicitly: GazeButton hands its child loose constraints, and an empty DecoratedBox would collapse to nothing.
         child: SizedBox.square(
-          dimension: _size,
+          dimension: swatchSize,
           child: DecoratedBox(
             // A thin outline keeps dark swatches (disabled colors) visible on the dark card.
             decoration: BoxDecoration(
@@ -61,7 +92,11 @@ class ColorSwatches extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: ExampleTheme.textMuted.withValues(alpha: 0.5), width: 1.5),
             ),
-            child: isSelected ? Center(child: Icon(Icons.check, color: ExampleTheme.onColor(color), size: 28)) : null,
+            child: isSelected
+                ? Center(
+                    child: Icon(Icons.check, color: ExampleTheme.onColor(color), size: swatchSize / 2),
+                  )
+                : null,
           ),
         ),
       ),

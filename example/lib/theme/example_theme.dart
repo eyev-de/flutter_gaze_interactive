@@ -43,11 +43,12 @@ abstract final class ExampleTheme {
   /// Default accent of the keyboard: a warm amber, clearly apart from the teal [accent] of the UI, so the keyboard does not melt into the page.
   static const Color keyboardAccent = Color(0xFFFFB300);
 
-  /// The accents offered for the keyboard keys (first is the default): amber, blue, violet, orchid, green.
+  /// The accents offered for the keyboard keys (first is the default): amber, sky, blue, violet, orchid, green.
   ///
-  /// None is red or pink, so the delete color (red family) always stands out. Orchid (hue ~305) is the fifth: it sits between violet (261) and the
-  /// red range, over 25 degrees away from every other accent and from the UI teal [accent] (174), and clearly purple-magenta, not pink.
-  static const List<Color> keyboardAccents = [keyboardAccent, Color(0xFF4C8DFF), Color(0xFFB388FF), Color(0xFFE06BE0), Color(0xFF8BC34A)];
+  /// None is red or pink, so the delete color (red family) always stands out. Sky (hue ~200) sits between the UI teal [accent] (174) and blue
+  /// (~228), at least 25 degrees from both. Orchid (hue ~305) sits between violet (261) and the red range, over 25 degrees away from every other
+  /// accent and from the teal, and is clearly purple-magenta, not pink.
+  static const List<Color> keyboardAccents = [keyboardAccent, Color(0xFF40BFFF), Color(0xFF5C7CFF), Color(0xFFB388FF), Color(0xFFE06BE0), Color(0xFF8BC34A)];
 
   /// Dark content on a light [color], light content on a dark one.
   static Color onColor(Color color) => color.computeLuminance() > 0.5 ? const Color(0xFF1A1200) : Colors.white;
@@ -74,13 +75,13 @@ abstract final class ExampleTheme {
 
   static const Color _darkContent = Color(0xFF111111);
 
-  /// Four delete colors that take their character from [accent] (first is the default); always red family (hue about 340..15).
+  /// Three delete colors that take their character from [accent] (first is the default); always red family (hue about 340..15).
   ///
   /// - Saturation and lightness follow the accent (clamped to a usable range): a bright amber gets bright reds, a pastel violet softer, lighter
   ///   raspberry tones, a muted green muted brick reds.
   /// - The hue leans toward the accent side: warm accents (amber, yellow) get warmer reds (about 1..11), cool accents (blue, violet, cyan, orchid)
   ///   cooler crimson / raspberry (about 342..354), greens a classic red (about 354..6).
-  /// - The four options differ in hue by a few degrees and in lightness / saturation (default, lighter and softer, deeper, muted).
+  /// - The three options differ in hue by a few degrees and in lightness / saturation (default, lighter and softer, deeper).
   /// - Every option is at least [_destructiveMinHueGap] degrees from [accent] in hue and has a contrast of at least [_destructiveMinContrast]
   ///   to the better of the light and the dark content color, so the label stays readable (the lightness is raised until it does).
   ///
@@ -92,8 +93,8 @@ abstract final class ExampleTheme {
     final leanHue = (hue <= 70 || hue >= 330) ? 6.0 : (hue <= 170 ? 0.0 : 348.0);
     final saturation = hsl.saturation.clamp(0.4, 0.9);
     final lightness = hsl.lightness.clamp(0.45, 0.70);
-    // (hue offset, saturation offset, lightness offset): default, lighter and softer, deeper, muted.
-    const variants = [(0.0, 0.0, 0.0), (5.0, -0.15, 0.08), (-5.0, 0.0, -0.12), (2.0, -0.25, -0.04)];
+    // (hue offset, saturation offset, lightness offset): default, lighter and softer, deeper.
+    const variants = [(0.0, 0.0, 0.0), (5.0, -0.15, 0.08), (-5.0, 0.0, -0.12)];
     return [
       for (final (dHue, dSat, dLight) in variants)
         _legibleDestructive(_awayFrom(hue, (leanHue + dHue + 360) % 360), (saturation + dSat).clamp(0.3, 1.0), (lightness + dLight).clamp(0.3, 0.8)),
@@ -130,12 +131,12 @@ abstract final class ExampleTheme {
     return light > dark ? light : dark;
   }
 
-  /// Four muted, dark backgrounds for disabled keys and buttons (first is the default): [accent] at 8 %, 14 % and 20 % over the [background],
-  /// and the neutral grey [surface].
+  /// Three muted, dark backgrounds for disabled keys and buttons (first is the default): [accent] at 8 % and 20 % over the [background], and the
+  /// neutral grey [surface].
   ///
   /// All are clearly darker and less saturated than a normal key (the accent at 40 % over the background), so a disabled key reads as "off".
   static List<Color> disabledOptions(Color accent) => [
-    for (final alpha in const [0.08, 0.14, 0.20]) Color(Color.alphaBlend(accent.withValues(alpha: alpha), background).toARGB32()),
+    for (final alpha in const [0.08, 0.20]) Color(Color.alphaBlend(accent.withValues(alpha: alpha), background).toARGB32()),
     surface,
   ];
 
