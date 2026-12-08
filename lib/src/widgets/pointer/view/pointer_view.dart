@@ -28,20 +28,30 @@ import 'pointer_visibility.provider.dart';
 /// feeds the pointer position to the gaze layer. Add it once above the app.
 class GazePointerView extends ConsumerWidget {
   /// Creates the pointer view; [state] defaults to a fresh [GazePointerState].
-  GazePointerView({Key? key, GazePointerState? state}) : _state = state ?? GazePointerState(), super(key: key);
+  GazePointerView({Key? key, GazePointerState? state, this.initialPosition = defaultInitialPosition})
+    : _state = state ?? GazePointerState(),
+      super(key: key);
+
+  /// Where the center of the pointer starts, in global coordinates, until the first gaze sample or drag arrives (mouse / touch use without
+  /// an eye tracker). Kept away from the screen center, where the content usually is.
+  static const Offset defaultInitialPosition = Offset(200, 200);
+
+  /// The start position of the pointer center; see [defaultInitialPosition].
+  final Offset initialPosition;
 
   final GazePointerState _state;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return _PointerView(state: _state);
+    return _PointerView(state: _state, initialPosition: initialPosition);
   }
 }
 
 class _PointerView extends ConsumerStatefulWidget {
-  const _PointerView({Key? key, required this.state}) : super(key: key);
+  const _PointerView({Key? key, required this.state, required this.initialPosition}) : super(key: key);
 
   final GazePointerState state;
+  final Offset initialPosition;
 
   @override
   _PointerViewState createState() => _PointerViewState();
@@ -174,8 +184,26 @@ class _PointerViewState extends ConsumerState<_PointerView> {
     );
   }
 
+  /// Before the first gaze sample (or drag) the pointer sits at [GazePointerView.initialPosition], ring and drag area alike. Runs after every
+  /// layout until the first gaze, so a resize or rotation keeps it inside the view; afterwards the pointer is left alone.
+  void _placeInitialPointer() {
+    if (!mounted || _gazeState.hasGaze) return;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return;
+    final size = ref.read(pointerSizeProvider(type: widget.state.type));
+    // The configured start, kept inside this view's area (a smaller view clamps it to its own bounds).
+    final area = box.localToGlobal(Offset.zero) & box.size;
+    final center = Offset(widget.initialPosition.dx.clamp(area.left, area.right), widget.initialPosition.dy.clamp(area.top, area.bottom));
+    final topLeft = center - Offset(size / 2, size / 2);
+    if (ref.read(pointerOffsetProvider) != topLeft) ref.read(pointerOffsetProvider.notifier).initialOffset = topLeft;
+    _gazeState.placeInitialGaze(center);
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Depending on the media size re-runs the initial placement after a resize or rotation.
+    MediaQuery.maybeSizeOf(context);
+    if (!_gazeState.hasGaze) SchedulerBinding.instance.addPostFrameCallback((_) => _placeInitialPointer());
     final _size = ref.watch(pointerSizeProvider(type: widget.state.type));
     final _pointerOffset = ref.watch(pointerOffsetProvider);
     final _opacity = ref.watch(pointerOpacityProvider);

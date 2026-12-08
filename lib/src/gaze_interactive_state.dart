@@ -244,6 +244,17 @@ class GazeInteractiveState {
   Rect? get snapViewport => _snap.targets.viewport;
   set snapViewport(Rect? rect) => _snap.targets.viewport = rect;
 
+  /// Whether a gaze sample or a dragged pointer position has arrived yet (until then pointer views show the pointer at their center).
+  bool get hasGaze => _hasGaze;
+  bool _hasGaze = false;
+
+  /// Places the free snap ring at [position] (global) before the first gaze: no snap resolution, no dwell, nothing is activated. No effect once
+  /// [hasGaze] is true. Used by the pointer view for the initial pointer position.
+  void placeInitialGaze(Offset position) {
+    if (_hasGaze) return;
+    _snap.placeRawGaze(position);
+  }
+
   /// Drops the snap state (held target, dwell, last fire). Called when the app becomes inactive or the route changes.
   void resetSnap() => _snap.reset();
 
@@ -343,6 +354,7 @@ class GazeInteractiveState {
   /// Entry point for the gaze position (global coordinates): the current pointer view handles it, the snap runtime and the entered elements follow.
   void onGaze(Offset position) {
     if (!_routing.active) return;
+    _hasGaze = true;
     _idle.touch();
     _boundsRefresher.refreshWhileAnimating();
     final pointerView = _pointers.current;
@@ -369,6 +381,7 @@ class GazeInteractiveState {
   /// library's pointer view calls it for every sample; a custom pointer (a game sprite) calls it with its own adjusted point.
   void onPointerMove(Offset position, Size size) {
     if (!_routing.active) return;
+    _hasGaze = true;
     _boundsRefresher.refreshWhileAnimating();
     // Keep this every frame - it drives gaze-scroll, which relies on the rect changing.
     ref.read(currentRectStateProvider.notifier).set(Rect.fromCenter(center: position, width: size.width, height: size.height));

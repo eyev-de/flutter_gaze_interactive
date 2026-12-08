@@ -89,6 +89,10 @@ class PointerOffset extends _$PointerOffset {
   @override
   Offset build() => const Offset(200, 200);
 
+  /// Sets the initial position without recording it in the history.
+  Offset get initialOffset => state;
+  set initialOffset(Offset offset) => state = offset;
+
   /// Moves the pointer and records the position in the history.
   void update({required Offset offset}) {
     state = offset;

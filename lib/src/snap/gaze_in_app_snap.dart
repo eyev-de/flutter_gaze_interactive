@@ -53,9 +53,11 @@ class GazeInAppSnap {
   final GazeClock _clock;
   GazeSnapTargetSet _current = GazeSnapTargetSet();
   int _fireTick = 0;
+  bool _hasGaze = false;
 
   /// Feeds one gaze sample ([gaze] in global coordinates, clamped to the screen).
   void onGaze(Offset gaze) {
+    _hasGaze = true;
     final now = _clock.now();
     _current = targets.build(gaze, heldId: engine.target?.id, exitRadius: engine.config.exitRadius);
     final settings = _settings.value;
@@ -83,6 +85,13 @@ class GazeInAppSnap {
       fireTick: _fireTick,
       targetBorderRadius: target == null ? null : _current.elements[target.id]?.visualBorderRadius,
     );
+  }
+
+  /// Places the free ring at [position] (global) without running the engine: no target resolution, no dwell, nothing can fire. The pointer view uses
+  /// it to show the ring at the view center before the first gaze sample; ignored once a gaze sample was fed.
+  void placeRawGaze(Offset position) {
+    if (_hasGaze) return;
+    view.value = GazeSnapViewState(rawGaze: position, fireTick: _fireTick);
   }
 
   /// The gaze stream went silent: drops the held target (the last fire is kept, so the element does not fire again right away on re-entry).
