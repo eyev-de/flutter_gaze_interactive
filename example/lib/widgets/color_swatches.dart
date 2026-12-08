@@ -56,11 +56,17 @@ class ColorSwatchButton extends StatelessWidget {
   /// The default [swatchSize].
   static const double defaultSize = 56;
 
-  /// What the selection ring and its gap add to the [swatchSize] (the total size is `swatchSize + ringExtent`).
-  static const double ringExtent = 12;
+  /// Gap between the selection ring and the colored circle.
+  static const double _ringGap = 4;
 
-  /// Distance from the outer edge of the button to the visible colored circle (padding plus ring width).
-  static const double circleInset = 7;
+  /// Width of the selection ring.
+  static const double _ringWidth = 3;
+
+  /// Distance from the outer edge of the button to the visible colored circle (ring gap plus ring width).
+  static const double circleInset = _ringGap + _ringWidth;
+
+  /// What the ring and its gap add to the [swatchSize] on both sides (the total size is `swatchSize + ringExtent`).
+  static const double ringExtent = 2 * circleInset;
 
   @override
   Widget build(BuildContext context) {
@@ -69,10 +75,10 @@ class ColorSwatchButton extends StatelessWidget {
     return Container(
       width: swatchSize + ringExtent,
       height: swatchSize + ringExtent,
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(_ringGap),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: isSelected ? ExampleTheme.accent : Colors.transparent, width: 3),
+        border: Border.all(color: isSelected ? ExampleTheme.accent : Colors.transparent, width: _ringWidth),
       ),
       child: GazeButton(
         onTap: isSelected ? null : onTap,
