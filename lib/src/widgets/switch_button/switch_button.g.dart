@@ -11,23 +11,13 @@ part of 'switch_button.dart';
 /// Briefly turns false after a toggle (300 ms) to hide the ON / OFF label while the switch animates; true while idle.
 
 @ProviderFor(SwitchButtonToggleWithDelay)
-final switchButtonToggleWithDelayProvider =
-    SwitchButtonToggleWithDelayFamily._();
+final switchButtonToggleWithDelayProvider = SwitchButtonToggleWithDelayFamily._();
 
 /// Briefly turns false after a toggle (300 ms) to hide the ON / OFF label while the switch animates; true while idle.
-final class SwitchButtonToggleWithDelayProvider
-    extends $NotifierProvider<SwitchButtonToggleWithDelay, bool> {
+final class SwitchButtonToggleWithDelayProvider extends $NotifierProvider<SwitchButtonToggleWithDelay, bool> {
   /// Briefly turns false after a toggle (300 ms) to hide the ON / OFF label while the switch animates; true while idle.
-  SwitchButtonToggleWithDelayProvider._({
-    required SwitchButtonToggleWithDelayFamily super.from,
-    required GlobalKey<State<StatefulWidget>> super.argument,
-  }) : super(
-         retry: null,
-         name: r'switchButtonToggleWithDelayProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
+  SwitchButtonToggleWithDelayProvider._({required SwitchButtonToggleWithDelayFamily super.from, required GlobalKey<State<StatefulWidget>> super.argument})
+    : super(retry: null, name: r'switchButtonToggleWithDelayProvider', isAutoDispose: true, dependencies: null, $allTransitiveDependencies: null);
 
   @override
   String debugGetCreateSourceHash() => _$switchButtonToggleWithDelayHash();
@@ -45,16 +35,12 @@ final class SwitchButtonToggleWithDelayProvider
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(bool value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<bool>(value),
-    );
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<bool>(value));
   }
 
   @override
   bool operator ==(Object other) {
-    return other is SwitchButtonToggleWithDelayProvider &&
-        other.argument == argument;
+    return other is SwitchButtonToggleWithDelayProvider && other.argument == argument;
   }
 
   @override
@@ -63,34 +49,18 @@ final class SwitchButtonToggleWithDelayProvider
   }
 }
 
-String _$switchButtonToggleWithDelayHash() =>
-    r'83d29e0ceaa438ea15b1ff7c26cd11c083a944a8';
+String _$switchButtonToggleWithDelayHash() => r'83d29e0ceaa438ea15b1ff7c26cd11c083a944a8';
 
 /// Briefly turns false after a toggle (300 ms) to hide the ON / OFF label while the switch animates; true while idle.
 
 final class SwitchButtonToggleWithDelayFamily extends $Family
-    with
-        $ClassFamilyOverride<
-          SwitchButtonToggleWithDelay,
-          bool,
-          bool,
-          bool,
-          GlobalKey<State<StatefulWidget>>
-        > {
+    with $ClassFamilyOverride<SwitchButtonToggleWithDelay, bool, bool, bool, GlobalKey<State<StatefulWidget>>> {
   SwitchButtonToggleWithDelayFamily._()
-    : super(
-        retry: null,
-        name: r'switchButtonToggleWithDelayProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
+    : super(retry: null, name: r'switchButtonToggleWithDelayProvider', dependencies: null, $allTransitiveDependencies: null, isAutoDispose: true);
 
   /// Briefly turns false after a toggle (300 ms) to hide the ON / OFF label while the switch animates; true while idle.
 
-  SwitchButtonToggleWithDelayProvider call({
-    required GlobalKey<State<StatefulWidget>> key,
-  }) => SwitchButtonToggleWithDelayProvider._(argument: key, from: this);
+  SwitchButtonToggleWithDelayProvider call({required GlobalKey<State<StatefulWidget>> key}) => SwitchButtonToggleWithDelayProvider._(argument: key, from: this);
 
   @override
   String toString() => r'switchButtonToggleWithDelayProvider';
@@ -107,14 +77,7 @@ abstract class _$SwitchButtonToggleWithDelay extends $Notifier<bool> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<bool, bool>,
-              bool,
-              Object?,
-              Object?
-            >;
+    final element = ref.element as $ClassProviderElement<AnyNotifier<bool, bool>, bool, Object?, Object?>;
     return element.handleCreate(ref, () => build(key: _$args));
   }
 }
@@ -125,19 +88,10 @@ abstract class _$SwitchButtonToggleWithDelay extends $Notifier<bool> {
 final switchButtonChangedProvider = SwitchButtonChangedFamily._();
 
 /// Whether the value of the switch changed with the last widget update, as opposed to a rebuild with the same value.
-final class SwitchButtonChangedProvider
-    extends $NotifierProvider<SwitchButtonChanged, bool?> {
+final class SwitchButtonChangedProvider extends $NotifierProvider<SwitchButtonChanged, bool?> {
   /// Whether the value of the switch changed with the last widget update, as opposed to a rebuild with the same value.
-  SwitchButtonChangedProvider._({
-    required SwitchButtonChangedFamily super.from,
-    required GlobalKey<State<StatefulWidget>> super.argument,
-  }) : super(
-         retry: null,
-         name: r'switchButtonChangedProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
+  SwitchButtonChangedProvider._({required SwitchButtonChangedFamily super.from, required GlobalKey<State<StatefulWidget>> super.argument})
+    : super(retry: null, name: r'switchButtonChangedProvider', isAutoDispose: true, dependencies: null, $allTransitiveDependencies: null);
 
   @override
   String debugGetCreateSourceHash() => _$switchButtonChangedHash();
@@ -155,10 +109,7 @@ final class SwitchButtonChangedProvider
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(bool? value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<bool?>(value),
-    );
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<bool?>(value));
   }
 
   @override
@@ -172,34 +123,17 @@ final class SwitchButtonChangedProvider
   }
 }
 
-String _$switchButtonChangedHash() =>
-    r'6f647605224b7827a5ffd198be9eae756c4ce8ca';
+String _$switchButtonChangedHash() => r'6f647605224b7827a5ffd198be9eae756c4ce8ca';
 
 /// Whether the value of the switch changed with the last widget update, as opposed to a rebuild with the same value.
 
-final class SwitchButtonChangedFamily extends $Family
-    with
-        $ClassFamilyOverride<
-          SwitchButtonChanged,
-          bool?,
-          bool?,
-          bool?,
-          GlobalKey<State<StatefulWidget>>
-        > {
+final class SwitchButtonChangedFamily extends $Family with $ClassFamilyOverride<SwitchButtonChanged, bool?, bool?, bool?, GlobalKey<State<StatefulWidget>>> {
   SwitchButtonChangedFamily._()
-    : super(
-        retry: null,
-        name: r'switchButtonChangedProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
+    : super(retry: null, name: r'switchButtonChangedProvider', dependencies: null, $allTransitiveDependencies: null, isAutoDispose: true);
 
   /// Whether the value of the switch changed with the last widget update, as opposed to a rebuild with the same value.
 
-  SwitchButtonChangedProvider call({
-    required GlobalKey<State<StatefulWidget>> key,
-  }) => SwitchButtonChangedProvider._(argument: key, from: this);
+  SwitchButtonChangedProvider call({required GlobalKey<State<StatefulWidget>> key}) => SwitchButtonChangedProvider._(argument: key, from: this);
 
   @override
   String toString() => r'switchButtonChangedProvider';
@@ -216,14 +150,7 @@ abstract class _$SwitchButtonChanged extends $Notifier<bool?> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<bool?, bool?>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<bool?, bool?>,
-              bool?,
-              Object?,
-              Object?
-            >;
+    final element = ref.element as $ClassProviderElement<AnyNotifier<bool?, bool?>, bool?, Object?, Object?>;
     return element.handleCreate(ref, () => build(key: _$args));
   }
 }

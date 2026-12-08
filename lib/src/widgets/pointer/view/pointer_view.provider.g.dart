@@ -14,8 +14,7 @@ part of 'pointer_view.provider.dart';
 final pointerIsMovingProvider = PointerIsMovingProvider._();
 
 /// Whether the gaze moved recently; turns false after 1.2 s without movement.
-final class PointerIsMovingProvider
-    extends $NotifierProvider<PointerIsMoving, bool> {
+final class PointerIsMovingProvider extends $NotifierProvider<PointerIsMoving, bool> {
   /// Whether the gaze moved recently; turns false after 1.2 s without movement.
   PointerIsMovingProvider._()
     : super(
@@ -37,10 +36,7 @@ final class PointerIsMovingProvider
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(bool value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<bool>(value),
-    );
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<bool>(value));
   }
 }
 
@@ -54,14 +50,7 @@ abstract class _$PointerIsMoving extends $Notifier<bool> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<bool, bool>,
-              bool,
-              Object?,
-              Object?
-            >;
+    final element = ref.element as $ClassProviderElement<AnyNotifier<bool, bool>, bool, Object?, Object?>;
     return element.handleCreate(ref, build);
   }
 }
@@ -72,8 +61,7 @@ abstract class _$PointerIsMoving extends $Notifier<bool> {
 final pointerOpacityProvider = PointerOpacityProvider._();
 
 /// Gaze Pointer appears shortly and is then faded out -> current opacity
-final class PointerOpacityProvider
-    extends $NotifierProvider<PointerOpacity, double> {
+final class PointerOpacityProvider extends $NotifierProvider<PointerOpacity, double> {
   /// Gaze Pointer appears shortly and is then faded out -> current opacity
   PointerOpacityProvider._()
     : super(
@@ -95,10 +83,7 @@ final class PointerOpacityProvider
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(double value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<double>(value),
-    );
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<double>(value));
   }
 }
 
@@ -112,14 +97,7 @@ abstract class _$PointerOpacity extends $Notifier<double> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<double, double>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<double, double>,
-              double,
-              Object?,
-              Object?
-            >;
+    final element = ref.element as $ClassProviderElement<AnyNotifier<double, double>, double, Object?, Object?>;
     return element.handleCreate(ref, build);
   }
 }
@@ -130,19 +108,10 @@ abstract class _$PointerOpacity extends $Notifier<double> {
 final pointerColorProvider = PointerColorFamily._();
 
 /// Gaze Pointer Color: the color of the pointer style, for every [GazePointerType].
-final class PointerColorProvider
-    extends $NotifierProvider<PointerColor, Color> {
+final class PointerColorProvider extends $NotifierProvider<PointerColor, Color> {
   /// Gaze Pointer Color: the color of the pointer style, for every [GazePointerType].
-  PointerColorProvider._({
-    required PointerColorFamily super.from,
-    required GazePointerType super.argument,
-  }) : super(
-         retry: null,
-         name: r'pointerColorProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
+  PointerColorProvider._({required PointerColorFamily super.from, required GazePointerType super.argument})
+    : super(retry: null, name: r'pointerColorProvider', isAutoDispose: true, dependencies: null, $allTransitiveDependencies: null);
 
   @override
   String debugGetCreateSourceHash() => _$pointerColorHash();
@@ -160,10 +129,7 @@ final class PointerColorProvider
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(Color value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<Color>(value),
-    );
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<Color>(value));
   }
 
   @override
@@ -181,28 +147,12 @@ String _$pointerColorHash() => r'c4170ecb754d9539e1a5930c186f5ec3ffd47fbc';
 
 /// Gaze Pointer Color: the color of the pointer style, for every [GazePointerType].
 
-final class PointerColorFamily extends $Family
-    with
-        $ClassFamilyOverride<
-          PointerColor,
-          Color,
-          Color,
-          Color,
-          GazePointerType
-        > {
-  PointerColorFamily._()
-    : super(
-        retry: null,
-        name: r'pointerColorProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
+final class PointerColorFamily extends $Family with $ClassFamilyOverride<PointerColor, Color, Color, Color, GazePointerType> {
+  PointerColorFamily._() : super(retry: null, name: r'pointerColorProvider', dependencies: null, $allTransitiveDependencies: null, isAutoDispose: true);
 
   /// Gaze Pointer Color: the color of the pointer style, for every [GazePointerType].
 
-  PointerColorProvider call({required GazePointerType type}) =>
-      PointerColorProvider._(argument: type, from: this);
+  PointerColorProvider call({required GazePointerType type}) => PointerColorProvider._(argument: type, from: this);
 
   @override
   String toString() => r'pointerColorProvider';
@@ -219,14 +169,7 @@ abstract class _$PointerColor extends $Notifier<Color> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<Color, Color>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<Color, Color>,
-              Color,
-              Object?,
-              Object?
-            >;
+    final element = ref.element as $ClassProviderElement<AnyNotifier<Color, Color>, Color, Object?, Object?>;
     return element.handleCreate(ref, () => build(type: _$args));
   }
 }
@@ -239,16 +182,8 @@ final pointerSizeProvider = PointerSizeFamily._();
 /// Gaze Pointer Circle Size
 final class PointerSizeProvider extends $NotifierProvider<PointerSize, double> {
   /// Gaze Pointer Circle Size
-  PointerSizeProvider._({
-    required PointerSizeFamily super.from,
-    required GazePointerType super.argument,
-  }) : super(
-         retry: null,
-         name: r'pointerSizeProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
+  PointerSizeProvider._({required PointerSizeFamily super.from, required GazePointerType super.argument})
+    : super(retry: null, name: r'pointerSizeProvider', isAutoDispose: true, dependencies: null, $allTransitiveDependencies: null);
 
   @override
   String debugGetCreateSourceHash() => _$pointerSizeHash();
@@ -266,10 +201,7 @@ final class PointerSizeProvider extends $NotifierProvider<PointerSize, double> {
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(double value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<double>(value),
-    );
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<double>(value));
   }
 
   @override
@@ -287,28 +219,12 @@ String _$pointerSizeHash() => r'12d4d1b2dabc346caae2b953b6e12888f9fd8a00';
 
 /// Gaze Pointer Circle Size
 
-final class PointerSizeFamily extends $Family
-    with
-        $ClassFamilyOverride<
-          PointerSize,
-          double,
-          double,
-          double,
-          GazePointerType
-        > {
-  PointerSizeFamily._()
-    : super(
-        retry: null,
-        name: r'pointerSizeProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
+final class PointerSizeFamily extends $Family with $ClassFamilyOverride<PointerSize, double, double, double, GazePointerType> {
+  PointerSizeFamily._() : super(retry: null, name: r'pointerSizeProvider', dependencies: null, $allTransitiveDependencies: null, isAutoDispose: true);
 
   /// Gaze Pointer Circle Size
 
-  PointerSizeProvider call({required GazePointerType type}) =>
-      PointerSizeProvider._(argument: type, from: this);
+  PointerSizeProvider call({required GazePointerType type}) => PointerSizeProvider._(argument: type, from: this);
 
   @override
   String toString() => r'pointerSizeProvider';
@@ -325,14 +241,7 @@ abstract class _$PointerSize extends $Notifier<double> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<double, double>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<double, double>,
-              double,
-              Object?,
-              Object?
-            >;
+    final element = ref.element as $ClassProviderElement<AnyNotifier<double, double>, double, Object?, Object?>;
     return element.handleCreate(ref, () => build(type: _$args));
   }
 }
@@ -343,19 +252,10 @@ abstract class _$PointerSize extends $Notifier<double> {
 final pointerOffsetProvider = PointerOffsetProvider._();
 
 /// Gaze Pointer Offset: the top left of the drawn pointer.
-final class PointerOffsetProvider
-    extends $NotifierProvider<PointerOffset, Offset> {
+final class PointerOffsetProvider extends $NotifierProvider<PointerOffset, Offset> {
   /// Gaze Pointer Offset: the top left of the drawn pointer.
   PointerOffsetProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'pointerOffsetProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
+    : super(from: null, argument: null, retry: null, name: r'pointerOffsetProvider', isAutoDispose: true, dependencies: null, $allTransitiveDependencies: null);
 
   @override
   String debugGetCreateSourceHash() => _$pointerOffsetHash();
@@ -366,10 +266,7 @@ final class PointerOffsetProvider
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(Offset value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<Offset>(value),
-    );
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<Offset>(value));
   }
 }
 
@@ -383,14 +280,7 @@ abstract class _$PointerOffset extends $Notifier<Offset> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<Offset, Offset>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<Offset, Offset>,
-              Offset,
-              Object?,
-              Object?
-            >;
+    final element = ref.element as $ClassProviderElement<AnyNotifier<Offset, Offset>, Offset, Object?, Object?>;
     return element.handleCreate(ref, build);
   }
 }
@@ -401,12 +291,7 @@ abstract class _$PointerOffset extends $Notifier<Offset> {
 final pointerHistoryProvider = PointerHistoryProvider._();
 
 /// The recent pointer positions, newest first.
-final class PointerHistoryProvider
-    extends
-        $NotifierProvider<
-          PointerHistory,
-          Queue<(GlobalKey<State<StatefulWidget>>, Offset)>
-        > {
+final class PointerHistoryProvider extends $NotifierProvider<PointerHistory, Queue<(GlobalKey<State<StatefulWidget>>, Offset)>> {
   /// The recent pointer positions, newest first.
   PointerHistoryProvider._()
     : super(
@@ -427,16 +312,8 @@ final class PointerHistoryProvider
   PointerHistory create() => PointerHistory();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(
-    Queue<(GlobalKey<State<StatefulWidget>>, Offset)> value,
-  ) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride:
-          $SyncValueProvider<Queue<(GlobalKey<State<StatefulWidget>>, Offset)>>(
-            value,
-          ),
-    );
+  Override overrideWithValue(Queue<(GlobalKey<State<StatefulWidget>>, Offset)> value) {
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<Queue<(GlobalKey<State<StatefulWidget>>, Offset)>>(value));
   }
 }
 
@@ -444,25 +321,16 @@ String _$pointerHistoryHash() => r'5287b52caf12e35d985f7e96088f9c299b829105';
 
 /// The recent pointer positions, newest first.
 
-abstract class _$PointerHistory
-    extends $Notifier<Queue<(GlobalKey<State<StatefulWidget>>, Offset)>> {
+abstract class _$PointerHistory extends $Notifier<Queue<(GlobalKey<State<StatefulWidget>>, Offset)>> {
   Queue<(GlobalKey<State<StatefulWidget>>, Offset)> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref =
-        this.ref
-            as $Ref<
-              Queue<(GlobalKey<State<StatefulWidget>>, Offset)>,
-              Queue<(GlobalKey<State<StatefulWidget>>, Offset)>
-            >;
+    final ref = this.ref as $Ref<Queue<(GlobalKey<State<StatefulWidget>>, Offset)>, Queue<(GlobalKey<State<StatefulWidget>>, Offset)>>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<
-                Queue<(GlobalKey<State<StatefulWidget>>, Offset)>,
-                Queue<(GlobalKey<State<StatefulWidget>>, Offset)>
-              >,
+              AnyNotifier<Queue<(GlobalKey<State<StatefulWidget>>, Offset)>, Queue<(GlobalKey<State<StatefulWidget>>, Offset)>>,
               Queue<(GlobalKey<State<StatefulWidget>>, Offset)>,
               Object?,
               Object?

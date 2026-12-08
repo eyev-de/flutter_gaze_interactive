@@ -14,8 +14,7 @@ part of 'clipboard_provider.dart';
 final clipboardTextProvider = ClipboardTextProvider._();
 
 /// Watches the system clipboard and holds its current plain text, so the paste button knows what it would insert.
-final class ClipboardTextProvider
-    extends $NotifierProvider<ClipboardText, String> {
+final class ClipboardTextProvider extends $NotifierProvider<ClipboardText, String> {
   /// Watches the system clipboard and holds its current plain text, so the paste button knows what it would insert.
   ClipboardTextProvider._()
     : super(
@@ -37,10 +36,7 @@ final class ClipboardTextProvider
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(String value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<String>(value),
-    );
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<String>(value));
   }
 }
 
@@ -54,14 +50,7 @@ abstract class _$ClipboardText extends $Notifier<String> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<String, String>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<String, String>,
-              String,
-              Object?,
-              Object?
-            >;
+    final element = ref.element as $ClassProviderElement<AnyNotifier<String, String>, String, Object?, Object?>;
     return element.handleCreate(ref, build);
   }
 }
