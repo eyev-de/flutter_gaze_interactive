@@ -90,7 +90,8 @@ class GazeKey extends ConsumerWidget {
 
     // Whether this cell renders a button depends only on the content/state, not on the size: a blank (spacer) cell just takes its space.
     if (GazeKeyContent.isBlank(content: content, shift: shiftState, signs: signsState, stacked: stacked, keyboardState: keyboardState)) {
-      return Flexible(flex: widthRatio.round(), child: const SizedBox.shrink());
+      // A Spacer, not a loose Flexible with an empty child: the cell must fill its flex share, or the keys after it shift.
+      return Spacer(flex: widthRatio.round());
     }
     return Flexible(
       flex: widthRatio.round(),
