@@ -24,7 +24,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  final state = GazeInteractiveState(settingsStore: SharedPreferencesGazeSettingsStore(prefs));
+  final state = GazeInteractiveState(settingsStore: GazeSharedPreferencesSettingsStore(prefs));
 
   // Your eye tracker (or a mouse listener): screen coordinates in logical pixels.
   tracker.gazeStream.listen((point) => state.onGaze(Offset(point.x, point.y)));
@@ -74,7 +74,7 @@ The `example/` app shows every component, the settings and optional gaze input f
 ```dart
 GazeKeyboard.show(
   context,
-  GazeKeyboardState(node: focusNode, route: '/keyboard', controller: controller, type: KeyboardType.extended),
+  GazeKeyboardState(node: focusNode, route: '/keyboard', controller: controller, type: GazeKeyboardType.extended),
   () => state.currentRoute = '/keyboard', // before it opens
   (ctx) => Navigator.of(ctx).pop(), // submit / close keys
   (ctx) => state.currentRoute = '/', // after it closed
@@ -83,7 +83,7 @@ GazeKeyboard.show(
 
 ## Settings
 
-All user settings (dwell times, recover time, scroll factor, click sound, reselection acceleration, keyboard sizes, pointer style) are one immutable `GazeSettings`. A `GazeSettingsStore` loads and saves it: `SharedPreferencesGazeSettingsStore` keeps it on the device (`readOnly: true` for secondary engines), `InMemoryGazeSettingsStore` is for tests and examples.
+All user settings (dwell times, recover time, scroll factor, click sound, reselection acceleration, keyboard sizes, pointer style) are one immutable `GazeSettings`. A `GazeSettingsStore` loads and saves it: `GazeSharedPreferencesSettingsStore` keeps it on the device (`readOnly: true` for secondary engines), `GazeInMemorySettingsStore` is for tests and examples.
 
 ```dart
 // Change and persist.
@@ -109,11 +109,11 @@ MaterialApp(
 
 ## Speech and sound
 
-Dictation of the keyboard microphone button runs behind `GazeSpeechInput` (default `SpeechToTextGazeSpeechInput`), the click sound behind `GazeSoundPlayer` (default `AudioplayersGazeSoundPlayer`). Pass your own to `GazeInteractiveState(speechInput: ..., soundPlayer: ...)`; the defaults touch their plugin only when first used.
+Dictation of the keyboard microphone button runs behind `GazeSpeechInput` (default: a speech_to_text adapter), the click sound behind `GazeSoundPlayer` (default: an audioplayers adapter). Pass your own to `GazeInteractiveState(speechInput: ..., soundPlayer: ...)`; the defaults touch their plugin only when first used.
 
 ## External snap hosts
 
-A host whose gaze is snapped outside the app (for example an OS-level overlay like Skyle X that snaps onto targets of another window) switches the in-app snap off with `state.snapActive = false` and activates the selectables itself through `GazeElementData.onActivate`. It can reuse the pure `GazeSnapEngine` (with `GazeSnapConfig`, `GazeSnapTarget` and a `GazeSnapResolver`): no timers, clocks or platform code, the caller passes time and targets with every sample and acts on the returned `GazeSnapUpdate`. The visuals (`GazePointerRing`, `GazeSnapHighlight`, `SnapHighlightBox`) are provider-free and can be reused as well.
+A host whose gaze is snapped outside the app (for example an OS-level overlay like Skyle X that snaps onto targets of another window) switches the in-app snap off with `state.snapActive = false` and activates the selectables itself through `GazeElementData.onActivate`. It can reuse the pure `GazeSnapEngine` (with `GazeSnapConfig`, `GazeSnapTarget` and a `GazeSnapResolver`): no timers, clocks or platform code, the caller passes time and targets with every sample and acts on the returned `GazeSnapUpdate`. The visuals (`GazePointerRing`, `GazeSnapHighlight`, `GazeSnapHighlightBox`) are provider-free and can be reused as well.
 
 ## Architecture
 

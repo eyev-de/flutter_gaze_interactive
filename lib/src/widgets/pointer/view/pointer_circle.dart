@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../gaze_interactive_provider.dart';
-import '../pointer_type.enum.dart';
+import '../gaze_pointer_type.enum.dart';
 import 'pointer_view.provider.dart';
 
 /// The filled circle of a pointer; a passive pointer can be replaced by `GazeInteractiveState.passivePointerBuilder`.

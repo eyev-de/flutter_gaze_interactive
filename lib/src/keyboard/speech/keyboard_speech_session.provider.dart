@@ -18,7 +18,7 @@ part 'keyboard_speech_session.provider.g.dart';
 
 /// Whether the dictation button is listening (the state of the microphone button).
 @riverpod
-class KeyboardSpeechToTextIsListening extends _$KeyboardSpeechToTextIsListening {
+class GazeKeyboardSpeechToTextIsListening extends _$GazeKeyboardSpeechToTextIsListening {
   @override
   bool build() => false;
 
@@ -31,7 +31,7 @@ class KeyboardSpeechToTextIsListening extends _$KeyboardSpeechToTextIsListening 
 
 /// The text around the cursor when the dictation started.
 @riverpod
-class KeyboardSpeechToTextStatus extends _$KeyboardSpeechToTextStatus {
+class GazeKeyboardSpeechToTextStatus extends _$GazeKeyboardSpeechToTextStatus {
   @override
   KeyboardTextFieldStatus? build() => null;
 
@@ -42,7 +42,7 @@ class KeyboardSpeechToTextStatus extends _$KeyboardSpeechToTextStatus {
 
 /// Runs a dictation on the `GazeSpeechInput` of the gaze state and writes the recognized words into a text controller.
 @Riverpod(keepAlive: true)
-class KeyboardSpeechToText extends _$KeyboardSpeechToText {
+class GazeKeyboardSpeechToText extends _$GazeKeyboardSpeechToText {
   StreamSubscription<String>? _subscription;
 
   @override
@@ -59,20 +59,20 @@ class KeyboardSpeechToText extends _$KeyboardSpeechToText {
 
   /// Ends the dictation.
   Future<void> stop() async {
-    ref.read(keyboardSpeechToTextIsListeningProvider.notifier).dismiss();
+    ref.read(gazeKeyboardSpeechToTextIsListeningProvider.notifier).dismiss();
     await state.stop();
   }
 
-  /// Starts a dictation in the current locale; the recognized words are inserted at the position stored in [keyboardSpeechToTextStatusProvider].
+  /// Starts a dictation in the current locale; the recognized words are inserted at the position stored in [gazeKeyboardSpeechToTextStatusProvider].
   Future<void> listen({required TextEditingController controller}) async {
     await _subscription?.cancel();
-    final words = state.listen(localeId: ref.read(keyboardSpeechToTextLocaleProvider));
+    final words = state.listen(localeId: ref.read(gazeKeyboardSpeechToTextLocaleProvider));
     _subscription = words.listen((recognized) => _apply(controller, recognized), onError: (Object error) => debugPrint('Speech input: $error'));
   }
 
   void _apply(TextEditingController controller, String recognized) {
     if (!ref.mounted) return;
-    final status = ref.read(keyboardSpeechToTextStatusProvider);
+    final status = ref.read(gazeKeyboardSpeechToTextStatusProvider);
     if (status == null) return;
     if (status.cursor == -1) {
       controller.text = '';

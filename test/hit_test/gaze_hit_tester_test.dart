@@ -6,8 +6,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gaze_interactive/src/core/element_data.dart';
-import 'package:gaze_interactive/src/core/element_type.dart';
+import 'package:gaze_interactive/src/core/gaze_element_data.dart';
+import 'package:gaze_interactive/src/core/gaze_element_type.enum.dart';
 import 'package:gaze_interactive/src/core/gaze_clock.dart';
 import 'package:gaze_interactive/src/core/gaze_ref_holder.dart';
 import 'package:gaze_interactive/src/core/gaze_shape.dart';

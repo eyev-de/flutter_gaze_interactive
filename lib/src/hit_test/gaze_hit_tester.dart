@@ -6,10 +6,10 @@
 
 import 'package:flutter/widgets.dart';
 
-import '../core/element_data.dart';
-import '../core/element_type.dart';
 import '../core/extensions.dart';
-import '../core/gaze_pointer.util.dart';
+import '../core/gaze_element_data.dart';
+import '../core/gaze_element_type.enum.dart';
+import '../core/gaze_pointer_util.dart';
 import '../core/gaze_shape.dart';
 import '../diagnostics/gaze_error_reporter.dart';
 import '../diagnostics/gaze_reachability_tracker.dart';

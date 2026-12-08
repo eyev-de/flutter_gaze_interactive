@@ -8,8 +8,8 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
-import '../core/element_data.dart';
 import '../core/gaze_clock.dart';
+import '../core/gaze_element_data.dart';
 import '../diagnostics/gaze_error_reporter.dart';
 import '../registry/gaze_element_registry.dart';
 import '../settings/gaze_settings_controller.dart';

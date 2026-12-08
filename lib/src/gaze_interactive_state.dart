@@ -11,15 +11,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
 
-import 'core/dwell_group.dart';
-import 'core/element_data.dart';
-import 'core/element_type.dart';
+import 'core/gaze_click_sound_type.enum.dart';
+import 'core/gaze_click_sound_volume.enum.dart';
 import 'core/gaze_clock.dart';
+import 'core/gaze_dwell_group.enum.dart';
+import 'core/gaze_element_data.dart';
+import 'core/gaze_element_type.enum.dart';
 import 'core/gaze_pointer_style.dart';
 import 'core/gaze_ref_holder.dart';
-import 'core/simple_notifiers.dart';
-import 'core/sound_type.enum.dart';
-import 'core/sound_volume.enum.dart';
+import 'core/gaze_simple_notifiers.dart';
 import 'diagnostics/gaze_diagnostic_sink.dart';
 import 'diagnostics/gaze_error_reporter.dart';
 import 'diagnostics/gaze_reachability_tracker.dart';
@@ -181,13 +181,13 @@ class GazeInteractiveState {
   set active(bool value) => _routing.active = value;
 
   /// Provider of [active].
-  NotifierProvider<BoolNotifier, bool> get activeStateProvider => _routing.activeProvider;
+  NotifierProvider<GazeBoolNotifier, bool> get activeStateProvider => _routing.activeProvider;
 
   /// Provider of [currentRoute].
-  NotifierProvider<SimpleNotifier<String>, String> get currentRouteStateProvider => _routing.currentRouteProvider;
+  NotifierProvider<GazeSimpleNotifier<String>, String> get currentRouteStateProvider => _routing.currentRouteProvider;
 
   /// The rect of the gaze pointer, updated with every sample (drives gaze scrolling).
-  final currentRectStateProvider = NotifierProvider<SimpleNotifier<Rect>, Rect>(() => SimpleNotifier(Rect.zero));
+  final currentRectStateProvider = NotifierProvider<GazeSimpleNotifier<Rect>, Rect>(() => GazeSimpleNotifier(Rect.zero));
 
   /// Route-only pre-filter that decides whether an element belongs to the current route, evaluated per element before any bounds work. Null = an
   /// element belongs when its route is null or equal to the current one.
@@ -403,7 +403,7 @@ class GazeInteractiveState {
   /// Plays the configured click sound; with [defaultVolume] the default volume instead of the configured one.
   Future<void> playClickSound({bool defaultVolume = false}) async {
     final settings = currentSettings;
-    final volume = defaultVolume ? SoundVolume.getDefault() : SoundVolume.getByNumber(settings.clickSoundVolume);
-    await soundPlayer.playClick(type: SoundType.getByName(settings.clickSoundType), volume: volume);
+    final volume = defaultVolume ? GazeClickSoundVolume.getDefault() : GazeClickSoundVolume.getByNumber(settings.clickSoundVolume);
+    await soundPlayer.playClick(type: GazeClickSoundType.getByName(settings.clickSoundType), volume: volume);
   }
 }

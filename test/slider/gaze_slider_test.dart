@@ -41,7 +41,7 @@ Future<_Harness> _mount(
   ThemeData? theme,
   Widget Function(GazeSlider slider)? replace,
 }) async {
-  final state = GazeInteractiveState(settingsStore: InMemoryGazeSettingsStore());
+  final state = GazeInteractiveState(settingsStore: GazeInMemorySettingsStore());
   final changes = <int>[];
   final slider = GazeSlider(
     route: 'test',

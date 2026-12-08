@@ -10,8 +10,8 @@ import '../../l10n/gaze_strings.dart';
 import '../../theme/gaze_color_contrast.dart';
 import '../../theme/gaze_theme.dart';
 import '../gaze_keyboard_state.dart';
-import '../layouts/keyboard_platform_type.enum.dart';
-import '../layouts/keyboard_type.enum.dart';
+import '../layouts/gaze_keyboard_platform_type.enum.dart';
+import '../layouts/gaze_keyboard_type.enum.dart';
 import 'gaze_key_stacked.dart';
 import 'gaze_key_type.enum.dart';
 import 'gaze_key_variant.dart';
@@ -88,7 +88,7 @@ class GazeKeyContent extends StatelessWidget {
 
   /// The variant of a list [content] that is shown: the mobile layouts pick by shift and signs, all others by shift only.
   static dynamic _variant({required List<dynamic> list, required bool shift, required bool signs, required GazeKeyboardState keyboardState}) {
-    final mobile = keyboardState.keyboardPlatformType == KeyboardPlatformType.mobile && keyboardState.type != KeyboardType.speak;
+    final mobile = keyboardState.keyboardPlatformType == GazeKeyboardPlatformType.mobile && keyboardState.type != GazeKeyboardType.speak;
     return mobile ? gazeKeyVariant(list: list, signs: signs, shift: shift) : list[shift ? 1 : 0];
   }
 

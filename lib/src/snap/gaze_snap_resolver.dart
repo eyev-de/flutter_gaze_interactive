@@ -50,9 +50,9 @@ abstract interface class GazeSnapResolver {
 /// 2. otherwise the target with the smallest edge distance that is strictly below [maxRadius].
 ///
 /// This reproduces "overlay targets first" plus the fork's `SnapResolver` (containment, then nearest within a radius).
-class RectSnapResolver implements GazeSnapResolver {
+class GazeRectSnapResolver implements GazeSnapResolver {
   /// Creates a resolver with the capture radius [maxRadius] (0 = containment only).
-  const RectSnapResolver({this.maxRadius = 0});
+  const GazeRectSnapResolver({this.maxRadius = 0});
 
   /// Maximum edge distance a target may be from the gaze and still be a nearest candidate. 0 means containment only.
   final double maxRadius;

@@ -6,7 +6,7 @@
 
 import 'package:flutter/widgets.dart';
 
-import '../core/element_data.dart';
+import '../core/gaze_element_data.dart';
 
 /// Implemented by the `State` of the widget that registers a selectable (the `GazeTarget`): the snap runtime reads these two values live from the
 /// `State` under the element's key, so the snap layer does not depend on the widgets.

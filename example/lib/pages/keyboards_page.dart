@@ -43,7 +43,7 @@ class KeyboardsPage extends StatelessWidget {
           description:
               'The default for general text, such as search or form fields: letters with a shift key and the layers for numbers and symbols, a space bar and a hide key. '
               'Above the keys: delete and delete word, undo and redo, select, cursor left / right, copy, paste, cut and delete all, plus a microphone for dictation.',
-          child: KeyboardLauncherButton(route: _route, type: KeyboardType.extended, label: 'Show keyboard (extended)', placeholder: 'Extended keyboard'),
+          child: KeyboardLauncherButton(route: _route, type: GazeKeyboardType.extended, label: 'Show keyboard (extended)', placeholder: 'Extended keyboard'),
         ),
         SectionCard(
           title: 'Editor',
@@ -52,7 +52,7 @@ class KeyboardsPage extends StatelessWidget {
               'so you can move through several lines.',
           child: KeyboardLauncherButton(
             route: _route,
-            type: KeyboardType.editor,
+            type: GazeKeyboardType.editor,
             label: 'Show keyboard (editor)',
             placeholder: 'Editor keyboard',
             icon: Icons.edit_note,
@@ -65,7 +65,7 @@ class KeyboardsPage extends StatelessWidget {
               'so the keys stay big while you mostly talk and only correct words by gaze.',
           child: KeyboardLauncherButton(
             route: _route,
-            type: KeyboardType.speak,
+            type: GazeKeyboardType.speak,
             label: 'Show keyboard (speak)',
             placeholder: 'Speak keyboard',
             icon: Icons.record_voice_over,
@@ -78,7 +78,7 @@ class KeyboardsPage extends StatelessWidget {
               'which an address does not need.',
           child: KeyboardLauncherButton(
             route: _route,
-            type: KeyboardType.email,
+            type: GazeKeyboardType.email,
             label: 'Show keyboard (email)',
             placeholder: 'Email keyboard',
             icon: Icons.email,

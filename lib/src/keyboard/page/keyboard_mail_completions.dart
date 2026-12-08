@@ -7,12 +7,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/dwell_group.dart';
+import '../../core/gaze_dwell_group.enum.dart';
 import '../../theme/gaze_color_contrast.dart';
 import '../../theme/gaze_theme.dart';
-import '../../widgets/button/button.dart';
+import '../../widgets/button/gaze_button.dart';
 import '../gaze_keyboard_state.dart';
-import '../layouts/keyboards.dart';
+import '../layouts/gaze_keyboard_layouts.dart';
 import '../text/text_editing_controller_notifier.dart';
 
 /// The row of mail completions (such as `@gmail.com`) of an email keyboard; a tap appends the completion to the text.
@@ -36,7 +36,7 @@ class KeyboardMailCompletions extends StatelessWidget {
           // Inset by exactly one key of the keys grid below on each side, matching the text field and utility rows.
           const Spacer(),
           Flexible(
-            flex: Keyboards.keyColumns(state) - 2,
+            flex: GazeKeyboardLayouts.keyColumns(state) - 2,
             child: Row(
               children: state.mailCompletions.map((completion) => _KeyboardMailCompletion(completion: completion, state: state, node: node)).toList(),
             ),

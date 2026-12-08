@@ -6,7 +6,7 @@
 
 import 'package:flutter/widgets.dart';
 
-import '../text/text_graphemes.extension.dart';
+import '../text/gaze_text_graphemes.extension.dart';
 import 'gaze_hardware_key_command.dart';
 
 /// The selection after a cursor [command] on [value]. Steps by grapheme cluster (never into an emoji's surrogate pair);

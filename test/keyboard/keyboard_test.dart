@@ -19,10 +19,10 @@ void main() {
     node: FocusNode(),
     route: '/dialog',
     placeholder: 'Search',
-    type: KeyboardType.editor,
+    type: GazeKeyboardType.editor,
     controller: TextEditingController(),
     undoHistoryController: UndoHistoryController(),
-    selectedKeyboardPlatformType: KeyboardPlatformType.mobile,
+    selectedKeyboardPlatformType: GazeKeyboardPlatformType.mobile,
   );
   const List<String> content = ['q', 'Q', '1', '['];
   final List<dynamic> contentShift = (germanMobileLayout(state)[1][0] as GazeKey).content as List<dynamic>;

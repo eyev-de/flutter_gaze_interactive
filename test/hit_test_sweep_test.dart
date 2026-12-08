@@ -50,7 +50,7 @@ Future<void> _warmUp(WidgetTester tester, GazeInteractiveState state) async {
 
 Future<_Harness> _mount(WidgetTester tester, {Widget? child, String route = 'a'}) async {
   SharedPreferences.setMockInitialValues({});
-  final state = GazeInteractiveState(settingsStore: SharedPreferencesGazeSettingsStore(await SharedPreferences.getInstance()));
+  final state = GazeInteractiveState(settingsStore: GazeSharedPreferencesSettingsStore(await SharedPreferences.getInstance()));
   final harness = _Harness(state);
   state
     ..diagnosticNowMs = (() => harness.nowMs)
@@ -218,7 +218,7 @@ void main() {
         ],
       );
       SharedPreferences.setMockInitialValues({});
-      final state = GazeInteractiveState(settingsStore: SharedPreferencesGazeSettingsStore(await SharedPreferences.getInstance()));
+      final state = GazeInteractiveState(settingsStore: GazeSharedPreferencesSettingsStore(await SharedPreferences.getInstance()));
       Future<void> mount({required bool left}) async {
         await tester.pumpWidget(
           GazeContext(

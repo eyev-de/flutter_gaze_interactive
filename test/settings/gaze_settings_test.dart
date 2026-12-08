@@ -6,6 +6,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gaze_interactive/api.dart';
+import 'package:gaze_interactive/src/core/constants.dart';
 
 void main() {
   group('GazeSettings', () {

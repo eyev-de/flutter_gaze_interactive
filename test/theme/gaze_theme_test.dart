@@ -24,17 +24,17 @@ const _custom = GazeTheme(
 );
 
 Future<void> _pumpCopyButton(WidgetTester tester, {ThemeData? theme}) async {
-  final state = GazeKeyboardState(controller: TextEditingController(), route: 'test', selectedKeyboardPlatformType: KeyboardPlatformType.desktop);
+  final state = GazeKeyboardState(controller: TextEditingController(), route: 'test', selectedKeyboardPlatformType: GazeKeyboardPlatformType.desktop);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [gazeInteractiveProvider.overrideWithValue(GazeInteractiveState(settingsStore: InMemoryGazeSettingsStore()))],
+      overrides: [gazeInteractiveProvider.overrideWithValue(GazeInteractiveState(settingsStore: GazeInMemorySettingsStore()))],
       child: MaterialApp(
         theme: theme,
         home: Scaffold(
           body: SizedBox(
             width: 100,
             height: 100,
-            child: CopyButton(state: state, node: FocusNode()),
+            child: GazeKeyboardCopyButton(state: state, node: FocusNode()),
           ),
         ),
       ),

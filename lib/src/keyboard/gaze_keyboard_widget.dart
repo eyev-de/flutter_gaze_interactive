@@ -7,11 +7,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../core/simple_notifiers.dart';
+import '../core/gaze_simple_notifiers.dart';
 import 'gaze_keyboard_state.dart';
 import 'keys/gaze_key.dart';
 import 'keys/gaze_key_type.enum.dart';
-import 'layouts/keyboards.dart';
+import 'layouts/gaze_keyboard_layouts.dart';
 
 /// The keys grid of the keyboard: the rows of the layout of [state], without the number row / alt / ctrl keys the state turns off.
 class GazeKeyboardWidget extends ConsumerWidget {
@@ -22,12 +22,12 @@ class GazeKeyboardWidget extends ConsumerWidget {
   final GazeKeyboardState state;
 
   /// Provider that makes the keys grid rebuild with [state] while [GazeKeyboardState.withProvider] is set.
-  late final stateProvider = NotifierProvider<SimpleNotifier<GazeKeyboardState>, GazeKeyboardState>(() => SimpleNotifier(state));
+  late final stateProvider = NotifierProvider<GazeSimpleNotifier<GazeKeyboardState>, GazeKeyboardState>(() => GazeSimpleNotifier(state));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = this.state.withProvider ? ref.watch(stateProvider) : this.state;
-    final keys = Keyboards.get(state.language, state);
+    final keys = GazeKeyboardLayouts.get(state.language, state);
     if (!state.withNumbers) keys.removeAt(0);
     if (!state.withAlt) keys[keys.length - 1].removeWhere((key) => key is GazeKey && key.type == GazeKeyType.alt);
     if (!state.withCtrl) keys[keys.length - 1].removeWhere((key) => key is GazeKey && key.type == GazeKeyType.ctrl);

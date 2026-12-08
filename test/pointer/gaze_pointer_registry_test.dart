@@ -6,7 +6,7 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gaze_interactive/src/core/element_data.dart';
+import 'package:gaze_interactive/src/core/gaze_element_data.dart';
 import 'package:gaze_interactive/src/pointer/gaze_pointer_registry.dart';
 
 GazePointerData _view({bool drawsHighlight = false, bool appLevel = false, bool Function()? onActiveRoute}) => GazePointerData(key: GlobalKey(), onGaze: (_) {})

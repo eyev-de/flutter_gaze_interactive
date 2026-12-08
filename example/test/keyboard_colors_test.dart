@@ -113,7 +113,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
-      final state = GazeInteractiveState(settingsStore: InMemoryGazeSettingsStore());
+      final state = GazeInteractiveState(settingsStore: GazeInMemorySettingsStore());
       await tester.pumpWidget(GazeContext(state: state, child: const MyApp()));
       await tester.pump();
       await tester.tap(find.text('Settings'));

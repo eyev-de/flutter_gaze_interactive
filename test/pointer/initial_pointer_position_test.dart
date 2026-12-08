@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gaze_interactive/api.dart';
 import 'package:gaze_interactive/src/widgets/pointer/view/pointer_view.provider.dart';
-import 'package:gaze_interactive/src/widgets/pointer/pointer_type.enum.dart';
+import 'package:gaze_interactive/src/widgets/pointer/gaze_pointer_type.enum.dart';
 import 'package:gaze_interactive/src/widgets/snap/gaze_snap_highlight.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -31,7 +31,7 @@ Widget _content(ValueNotifier<int> taps) => Positioned.fromRect(
 
 Future<_Run> _mount(WidgetTester tester, {required bool appLevel}) async {
   SharedPreferences.setMockInitialValues({});
-  final state = GazeInteractiveState(settingsStore: SharedPreferencesGazeSettingsStore(await SharedPreferences.getInstance()));
+  final state = GazeInteractiveState(settingsStore: GazeSharedPreferencesSettingsStore(await SharedPreferences.getInstance()));
   final taps = ValueNotifier(0);
   state.routeFilter = (itemRoute, currentRoute) => itemRoute == null || itemRoute == currentRoute;
   final pointer = GazePointerView();

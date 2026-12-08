@@ -6,7 +6,7 @@
 
 import 'package:flutter/widgets.dart';
 
-import '../core/element_data.dart';
+import '../core/gaze_element_data.dart';
 
 /// Why [element] is not really on screen, or null when it is.
 ///

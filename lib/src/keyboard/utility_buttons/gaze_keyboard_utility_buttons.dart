@@ -9,24 +9,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/gaze_strings.dart';
 import '../gaze_keyboard_state.dart';
-import '../layouts/keyboard_type.enum.dart';
-import 'copy.button.dart';
-import 'cut.button.dart';
-import 'delete_all.button.dart';
-import 'delete_word.button.dart';
-import 'move_cursor_down.button.dart';
-import 'move_cursor_left.button.dart';
-import 'move_cursor_right.button.dart';
-import 'move_cursor_up.button.dart';
-import 'paste.button.dart';
-import 'redo.button.dart';
-import 'select.button.dart';
-import 'undo.button.dart';
+import '../layouts/gaze_keyboard_type.enum.dart';
+import 'gaze_keyboard_copy_button.dart';
+import 'gaze_keyboard_cut_button.dart';
+import 'gaze_keyboard_delete_all_button.dart';
+import 'gaze_keyboard_delete_word_button.dart';
+import 'gaze_keyboard_move_cursor_down_button.dart';
+import 'gaze_keyboard_move_cursor_left_button.dart';
+import 'gaze_keyboard_move_cursor_right_button.dart';
+import 'gaze_keyboard_move_cursor_up_button.dart';
+import 'gaze_keyboard_paste_button.dart';
+import 'gaze_keyboard_redo_button.dart';
+import 'gaze_keyboard_select_button.dart';
+import 'gaze_keyboard_undo_button.dart';
 
 /// The row of utility buttons below the text field: undo / redo, select, cursor, copy, paste, cut, delete word and delete all.
 class GazeKeyboardUtilityButtons extends ConsumerWidget {
   /// Creates the utility button row of the keyboard [state], every button [keyWidth] wide.
-  GazeKeyboardUtilityButtons({super.key, required this.state, required this.node, required this.keyWidth, this.type = KeyboardType.extended});
+  GazeKeyboardUtilityButtons({super.key, required this.state, required this.node, required this.keyWidth, this.type = GazeKeyboardType.extended});
 
   /// The keyboard the buttons edit.
   final GazeKeyboardState state;
@@ -34,8 +34,8 @@ class GazeKeyboardUtilityButtons extends ConsumerWidget {
   /// The focus node of the text field, requested when a button is pressed.
   final FocusNode node;
 
-  /// The keyboard type: only [KeyboardType.editor] shows the cursor up / down buttons.
-  final KeyboardType? type;
+  /// The keyboard type: only [GazeKeyboardType.editor] shows the cursor up / down buttons.
+  final GazeKeyboardType? type;
 
   /// Width of one key of the keys grid below - every utility button is exactly one key wide.
   final double keyWidth;
@@ -52,55 +52,55 @@ class GazeKeyboardUtilityButtons extends ConsumerWidget {
         if (state.undoHistoryController != null) ...[
           SizedBox(
             width: keyWidth,
-            child: UndoButton(state: state, node: node),
+            child: GazeKeyboardUndoButton(state: state, node: node),
           ),
           SizedBox(
             width: keyWidth,
-            child: RedoButton(state: state, node: node),
+            child: GazeKeyboardRedoButton(state: state, node: node),
           ),
         ],
         const Spacer(),
         SizedBox(
           width: keyWidth,
-          child: SelectButton(state: state, node: node),
+          child: GazeKeyboardSelectButton(state: state, node: node),
         ),
         SizedBox(
           width: keyWidth,
-          child: MoveCursorLeftButton(state: state, node: node),
+          child: GazeKeyboardMoveCursorLeftButton(state: state, node: node),
         ),
         SizedBox(
           width: keyWidth,
-          child: MoveCursorRightButton(state: state, node: node),
+          child: GazeKeyboardMoveCursorRightButton(state: state, node: node),
         ),
-        if (state.onMoveCursorUp != null && state.type == KeyboardType.editor)
+        if (state.onMoveCursorUp != null && state.type == GazeKeyboardType.editor)
           SizedBox(
             width: keyWidth,
-            child: MoveCursorUpButton(state: state, node: node),
+            child: GazeKeyboardMoveCursorUpButton(state: state, node: node),
           ),
-        if (state.onMoveCursorDown != null && state.type == KeyboardType.editor)
+        if (state.onMoveCursorDown != null && state.type == GazeKeyboardType.editor)
           SizedBox(
             width: keyWidth,
-            child: MoveCursorDownButton(state: state, node: node),
+            child: GazeKeyboardMoveCursorDownButton(state: state, node: node),
           ),
         SizedBox(
           width: keyWidth,
-          child: CopyButton(state: state, node: node, label: selecting ? strings.copy : strings.copyAll),
+          child: GazeKeyboardCopyButton(state: state, node: node, label: selecting ? strings.copy : strings.copyAll),
         ),
         SizedBox(
           width: keyWidth,
-          child: PasteButton(state: state, node: node),
+          child: GazeKeyboardPasteButton(state: state, node: node),
         ),
         SizedBox(
           width: keyWidth,
-          child: CutButton(state: state, node: node, label: selecting ? strings.cut : strings.cutAll),
+          child: GazeKeyboardCutButton(state: state, node: node, label: selecting ? strings.cut : strings.cutAll),
         ),
         SizedBox(
           width: keyWidth,
-          child: DeleteWordButton(state: state, node: node),
+          child: GazeKeyboardDeleteWordButton(state: state, node: node),
         ),
         SizedBox(
           width: keyWidth,
-          child: DeleteAllButton(controller: state.controller, node: node, route: state.route, state: state),
+          child: GazeKeyboardDeleteAllButton(controller: state.controller, node: node, route: state.route, state: state),
         ),
       ],
     );

@@ -11,7 +11,7 @@ import 'package:gaze_interactive/api.dart';
 
 void main() {
   testWidgets('the animation settle refresh survives a bound ref whose widget is gone', (tester) async {
-    final state = GazeInteractiveState(settingsStore: InMemoryGazeSettingsStore());
+    final state = GazeInteractiveState(settingsStore: GazeInMemorySettingsStore());
     await tester.pumpWidget(
       ProviderScope(
         child: Consumer(

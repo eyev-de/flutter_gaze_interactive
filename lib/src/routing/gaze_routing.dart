@@ -9,7 +9,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/gaze_ref_holder.dart';
-import '../core/simple_notifiers.dart';
+import '../core/gaze_simple_notifiers.dart';
 
 /// The current route and the active flag of the gaze layer, plus the rule that decides which elements belong to the current route.
 class GazeRouting {
@@ -19,10 +19,10 @@ class GazeRouting {
   final GazeRefHolder _refs;
 
   /// Whether gaze is processed at all.
-  final activeProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(true));
+  final activeProvider = NotifierProvider<GazeBoolNotifier, bool>(() => GazeBoolNotifier(true));
 
   /// The route whose elements react to the gaze.
-  final currentRouteProvider = NotifierProvider<SimpleNotifier<String>, String>(() => SimpleNotifier(''));
+  final currentRouteProvider = NotifierProvider<GazeSimpleNotifier<String>, String>(() => GazeSimpleNotifier(''));
 
   /// Route-only pre-filter that decides whether an element of `itemRoute` belongs to `currentRoute`. Null = an element belongs when its route
   /// is null or equal to the current one.

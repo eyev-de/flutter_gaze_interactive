@@ -100,7 +100,7 @@ Future<_Run> _mount(
   GazePointerStyle? style,
 }) async {
   SharedPreferences.setMockInitialValues({});
-  final state = GazeInteractiveState(settingsStore: SharedPreferencesGazeSettingsStore(await SharedPreferences.getInstance()));
+  final state = GazeInteractiveState(settingsStore: GazeSharedPreferencesSettingsStore(await SharedPreferences.getInstance()));
   final taps = ValueNotifier(0);
   final run = _Run(tester, state, taps);
   state.diagnosticNowMs = () => run.now;

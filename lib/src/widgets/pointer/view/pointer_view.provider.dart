@@ -13,7 +13,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/limited_queue.dart';
 import '../../../gaze_interactive_provider.dart';
-import '../pointer_type.enum.dart';
+import '../gaze_pointer_type.enum.dart';
 import 'pointer_visibility.provider.dart';
 
 part 'pointer_view.provider.g.dart';

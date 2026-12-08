@@ -270,7 +270,7 @@ final class PointerOffsetProvider extends $NotifierProvider<PointerOffset, Offse
   }
 }
 
-String _$pointerOffsetHash() => r'b865fafaeea979307ea9327532cc8cfc2748eb1b';
+String _$pointerOffsetHash() => r'2009720838d30d71df721eed8c4652808e80fbb2';
 
 /// Gaze Pointer Offset: the top left of the drawn pointer.
 

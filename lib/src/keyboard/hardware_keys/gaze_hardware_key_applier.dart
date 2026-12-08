@@ -10,14 +10,14 @@ import 'package:flutter/services.dart';
 
 import '../gaze_keyboard_state.dart';
 import '../keys/gaze_key_type.enum.dart';
-import '../layouts/keyboard_type.enum.dart';
-import '../text/text_edits.extension.dart';
+import '../layouts/gaze_keyboard_type.enum.dart';
+import '../text/gaze_text_edits.extension.dart';
 import 'gaze_hardware_cursor.dart';
 import 'gaze_hardware_key_action.dart';
 import 'gaze_hardware_key_command.dart';
 
 /// Applies [action] to the gaze keyboard [state] through the same edit path the gaze keys use (the
-/// [TextEditingControllerExtension] edits, `onKey`, the undo history controller). Returns whether the key was consumed.
+/// [GazeTextEdits] edits, `onKey`, the undo history controller). Returns whether the key was consumed.
 ///
 /// Enter inserts a newline in the editor keyboard only - exactly like the gaze enter key, which does nothing else on
 /// the other keyboard types; there the event is not consumed, so an app shortcut can still react to it. Tab inserts a
@@ -46,12 +46,12 @@ bool applyGazeHardwareKeyAction(GazeKeyboardState state, GazeHardwareKeyAction a
       controller.selection = gazeHardwareMoveSelection(controller.value, action.command, extend: action.extendSelection);
       return true;
     case GazeHardwareKeyCommand.enter:
-      if (state.type != KeyboardType.editor) return false;
+      if (state.type != GazeKeyboardType.editor) return false;
       state.onKey?.call(data: '\n', type: GazeKeyType.enter);
       controller.insert('\n', state.type, formatters, smartPunctuation: false);
       return true;
     case GazeHardwareKeyCommand.tab:
-      if (state.type == KeyboardType.editor) {
+      if (state.type == GazeKeyboardType.editor) {
         state.onKey?.call(data: '\t', type: GazeKeyType.tab);
         controller.insert('\t', state.type, formatters, smartPunctuation: false);
       }

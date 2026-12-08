@@ -17,7 +17,7 @@ const _gap = 20.0;
 /// Mounts one [GazeButton] whose visual box ends [_gap] px above the bottom-left screen corner, plus the real [GazePointerView].
 Future<GazeInteractiveState> _mount(WidgetTester tester, {required GazeButtonProperties properties, Size size = const Size(60, 40)}) async {
   SharedPreferences.setMockInitialValues({'gazeInteractiveGazePointerSize': _pointerSizePref});
-  final state = GazeInteractiveState(settingsStore: SharedPreferencesGazeSettingsStore(await SharedPreferences.getInstance()));
+  final state = GazeInteractiveState(settingsStore: GazeSharedPreferencesSettingsStore(await SharedPreferences.getInstance()));
   await tester.pumpWidget(
     GazeContext(
       state: state,

@@ -7,10 +7,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/dwell_group.dart';
-import '../../core/element_data.dart';
-import '../../core/element_type.dart';
 import '../../core/gaze_bounds_reporter.dart';
+import '../../core/gaze_dwell_group.enum.dart';
+import '../../core/gaze_element_data.dart';
+import '../../core/gaze_element_type.enum.dart';
 import '../../gaze_interactive_provider.dart';
 import '../../snap/gaze_target_lookup.dart';
 import '../../theme/gaze_theme.dart';

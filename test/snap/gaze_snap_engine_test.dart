@@ -294,7 +294,7 @@ void main() {
     });
 
     group('nearest candidates', () {
-      const resolver = RectSnapResolver(maxRadius: 30);
+      const resolver = GazeRectSnapResolver(maxRadius: 30);
       // Gap of 20 between the targets: a nearest candidate can be at most 10 closer than the held target.
       final left = _t('left', const Rect.fromLTRB(0, 0, 100, 100));
       final right = _t('right', const Rect.fromLTRB(120, 0, 220, 100));
@@ -327,7 +327,7 @@ void main() {
 
       test('far apart targets: a clearly closer nearest candidate switches after two samples', () {
         final far = _t('far', const Rect.fromLTRB(150, 0, 250, 100));
-        final engine = GazeSnapEngine(resolver: const RectSnapResolver(maxRadius: 100));
+        final engine = GazeSnapEngine(resolver: const GazeRectSnapResolver(maxRadius: 100));
         _step(engine, _inA, 1000, [a, far]);
         // At x = 140: a is 40 away (still within... best = far at 10), 10 + 16 < 40.
         expect(_step(engine, const Offset(140, 50), 1050, [a, far]).target?.id, 'a');
@@ -752,7 +752,7 @@ void main() {
     });
 
     test('the resolver is pluggable', () {
-      final engine = GazeSnapEngine(resolver: const RectSnapResolver(maxRadius: 50));
+      final engine = GazeSnapEngine(resolver: const GazeRectSnapResolver(maxRadius: 50));
       final u = _step(engine, const Offset(120, 50), 1000, [a]);
       expect(u.target?.id, 'a');
     });

@@ -7,10 +7,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/dwell_group.dart';
 import '../../core/extensions.dart';
+import '../../core/gaze_dwell_group.enum.dart';
 import '../../theme/gaze_theme.dart';
-import '../../widgets/button/button.dart';
+import '../../widgets/button/gaze_button.dart';
 import '../gaze_keyboard_state.dart';
 import '../sizes/gaze_keyboard_computed_sizes.provider.dart';
 import '../sizes/gaze_keyboard_key_sizing.dart';

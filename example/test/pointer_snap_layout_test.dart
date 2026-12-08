@@ -22,7 +22,7 @@ Future<List<String>> _pumpPage(WidgetTester tester, Size size) async {
   FlutterError.onError = (details) => errors.add(details.exceptionAsString());
   addTearDown(() => FlutterError.onError = previous);
 
-  final state = GazeInteractiveState(settingsStore: InMemoryGazeSettingsStore());
+  final state = GazeInteractiveState(settingsStore: GazeInMemorySettingsStore());
   await tester.pumpWidget(
     GazeContext(
       state: state,

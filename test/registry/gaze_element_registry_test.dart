@@ -6,7 +6,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gaze_interactive/src/core/element_data.dart';
+import 'package:gaze_interactive/src/core/gaze_element_data.dart';
 import 'package:gaze_interactive/src/registry/gaze_element_registry.dart';
 
 GazeElementData _element({String? route, GlobalKey? key, Rect? bounds}) => GazeElementData(key: key ?? GlobalKey(), route: route)..cachedBounds = bounds;

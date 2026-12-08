@@ -7,10 +7,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/dwell_group.dart';
+import '../../core/gaze_dwell_group.enum.dart';
 import '../../theme/gaze_color_contrast.dart';
 import '../../theme/gaze_theme.dart';
-import '../../widgets/button/button.dart';
+import '../../widgets/button/gaze_button.dart';
 import '../gaze_keyboard_state.dart';
 import '../sizes/gaze_keyboard_key_sizing.dart';
 import '../sizes/gaze_keyboard_size_settings.provider.dart';
@@ -32,7 +32,7 @@ class GazeKeyboardSubmitButton extends ConsumerWidget {
 
   void _onTap(BuildContext context, WidgetRef ref) {
     ref.read(state.disableStateProvider.notifier).set(false);
-    ref.read(keyboardSpeechToTextProvider.notifier).stop();
+    ref.read(gazeKeyboardSpeechToTextProvider.notifier).stop();
     onBack?.call(context);
   }
 

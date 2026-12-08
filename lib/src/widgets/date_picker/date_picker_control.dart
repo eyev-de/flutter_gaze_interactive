@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../theme/gaze_theme.dart';
-import '../button/button.dart';
+import '../button/gaze_button.dart';
 import 'extensions.dart';
 
 /// The header of the date picker: the picked date, the year button and the buttons to page to the previous / next month.

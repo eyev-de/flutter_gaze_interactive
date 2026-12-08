@@ -25,7 +25,7 @@ const double _maxPointerBorderWidth = 10;
 
 /// Look of the gaze pointer ring and of the snap highlight box that is drawn in the same style.
 ///
-/// Shared by the in-app snap visuals of gaze_interactive (`GazePointerRing`, `SnapHighlightBox`, `GazeSnapHighlight`) and an external overlay pointer, so both
+/// Shared by the in-app snap visuals of gaze_interactive (`GazePointerRing`, `GazeSnapHighlightBox`, `GazeSnapHighlight`) and an external overlay pointer, so both
 /// draw exactly the same thing. The model is persistence-agnostic: it round-trips through JSON ([toJson] / [GazePointerStyle.fromJson]) but owns no prefs keys - the hosting
 /// app decides where the JSON is stored.
 @immutable

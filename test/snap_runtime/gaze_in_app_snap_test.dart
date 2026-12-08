@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gaze_interactive/api.dart';
 import 'package:gaze_interactive/src/widgets/pointer/view/pointer_circle.dart';
-import 'package:gaze_interactive/src/widgets/snap/snap_highlight_box.dart';
+import 'package:gaze_interactive/src/widgets/snap/gaze_snap_highlight_box.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _route = 'a';
@@ -65,7 +65,7 @@ Widget _button({
 
 Future<_Harness> _mount(WidgetTester tester, List<Widget> children, {Map<String, Object> prefs = const {}, bool pointerView = true, Widget? extra}) async {
   SharedPreferences.setMockInitialValues(prefs);
-  final state = GazeInteractiveState(settingsStore: SharedPreferencesGazeSettingsStore(await SharedPreferences.getInstance()));
+  final state = GazeInteractiveState(settingsStore: GazeSharedPreferencesSettingsStore(await SharedPreferences.getInstance()));
   final harness = _Harness(tester, state);
   state.diagnosticNowMs = () => harness.nowMs;
   await tester.pumpWidget(
@@ -305,20 +305,20 @@ void main() {
       expect(h.state.snapView.value.progress, 0);
       await tester.pump(const Duration(milliseconds: 1));
       await h.settle();
-      expect(find.byType(SnapHighlightBox), findsNothing);
+      expect(find.byType(GazeSnapHighlightBox), findsNothing);
     });
   });
 
   group('snap visuals', () {
-    testWidgets('a SnapHighlightBox sits on the button while it is snapped and the ring while free', (tester) async {
+    testWidgets('a GazeSnapHighlightBox sits on the button while it is snapped and the ring while free', (tester) async {
       final h = await _mount(tester, [_button(rect: _a, onTap: () {}, dwellMs: 1500)]);
       await h.look(const Offset(600, 400), 200);
-      expect(find.byType(SnapHighlightBox), findsNothing);
+      expect(find.byType(GazeSnapHighlightBox), findsNothing);
       expect(find.byType(GazePointerRing), findsOneWidget);
       await h.look(_a.center, 400);
-      expect(find.byType(SnapHighlightBox), findsOneWidget);
+      expect(find.byType(GazeSnapHighlightBox), findsOneWidget);
       expect(find.byType(GazePointerRing), findsNothing);
-      final box = tester.getRect(find.byType(SnapHighlightBox));
+      final box = tester.getRect(find.byType(GazeSnapHighlightBox));
       expect(box.center.dx, closeTo(_a.center.dx, 1));
       expect(box.center.dy, closeTo(_a.center.dy, 1));
       expect(box.contains(_a.topLeft), isTrue);

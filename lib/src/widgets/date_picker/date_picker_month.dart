@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/gaze_strings.dart';
 import '../../theme/gaze_theme.dart';
-import '../button/button.dart';
+import '../button/gaze_button.dart';
 import 'extensions.dart';
 
 /// One month of the date picker: the weekday header and the grid of day buttons.

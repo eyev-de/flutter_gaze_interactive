@@ -6,7 +6,7 @@
 
 import 'package:flutter/widgets.dart';
 
-import '../core/element_data.dart';
+import '../core/gaze_element_data.dart';
 
 /// The registered pointer views and which of them receives the gaze and draws the snap highlight.
 class GazePointerRegistry {

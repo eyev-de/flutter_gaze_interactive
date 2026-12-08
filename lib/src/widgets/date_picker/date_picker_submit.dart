@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/gaze_strings.dart';
 import '../../theme/gaze_theme.dart';
-import '../button/button.dart';
+import '../button/gaze_button.dart';
 
 /// The footer of the date picker: the cancel and the select button.
 class DatePickerSubmit extends StatelessWidget {

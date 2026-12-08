@@ -4,8 +4,8 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
-import '../core/element_data.dart';
 import '../core/gaze_clock.dart';
+import '../core/gaze_element_data.dart';
 import 'gaze_diagnostic_sink.dart';
 import 'gaze_sweep_stats.dart';
 

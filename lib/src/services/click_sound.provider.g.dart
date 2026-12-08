@@ -11,24 +11,25 @@ part of 'click_sound.provider.dart';
 /// Plays the configured click sound; awaitable by host apps (e.g. to preview the sound in the settings). With `defaultVolume` set the default volume
 /// is used instead of the configured one.
 
-@ProviderFor(buttonMaybePlaySound)
-final buttonMaybePlaySoundProvider = ButtonMaybePlaySoundFamily._();
+@ProviderFor(gazeButtonMaybePlaySound)
+final gazeButtonMaybePlaySoundProvider = GazeButtonMaybePlaySoundFamily._();
 
 /// Plays the configured click sound; awaitable by host apps (e.g. to preview the sound in the settings). With `defaultVolume` set the default volume
 /// is used instead of the configured one.
 
-final class ButtonMaybePlaySoundProvider extends $FunctionalProvider<AsyncValue<void>, void, FutureOr<void>> with $FutureModifier<void>, $FutureProvider<void> {
+final class GazeButtonMaybePlaySoundProvider extends $FunctionalProvider<AsyncValue<void>, void, FutureOr<void>>
+    with $FutureModifier<void>, $FutureProvider<void> {
   /// Plays the configured click sound; awaitable by host apps (e.g. to preview the sound in the settings). With `defaultVolume` set the default volume
   /// is used instead of the configured one.
-  ButtonMaybePlaySoundProvider._({required ButtonMaybePlaySoundFamily super.from, required bool super.argument})
-    : super(retry: null, name: r'buttonMaybePlaySoundProvider', isAutoDispose: true, dependencies: null, $allTransitiveDependencies: null);
+  GazeButtonMaybePlaySoundProvider._({required GazeButtonMaybePlaySoundFamily super.from, required bool super.argument})
+    : super(retry: null, name: r'gazeButtonMaybePlaySoundProvider', isAutoDispose: true, dependencies: null, $allTransitiveDependencies: null);
 
   @override
-  String debugGetCreateSourceHash() => _$buttonMaybePlaySoundHash();
+  String debugGetCreateSourceHash() => _$gazeButtonMaybePlaySoundHash();
 
   @override
   String toString() {
-    return r'buttonMaybePlaySoundProvider'
+    return r'gazeButtonMaybePlaySoundProvider'
         ''
         '($argument)';
   }
@@ -40,12 +41,12 @@ final class ButtonMaybePlaySoundProvider extends $FunctionalProvider<AsyncValue<
   @override
   FutureOr<void> create(Ref ref) {
     final argument = this.argument as bool;
-    return buttonMaybePlaySound(ref, defaultVolume: argument);
+    return gazeButtonMaybePlaySound(ref, defaultVolume: argument);
   }
 
   @override
   bool operator ==(Object other) {
-    return other is ButtonMaybePlaySoundProvider && other.argument == argument;
+    return other is GazeButtonMaybePlaySoundProvider && other.argument == argument;
   }
 
   @override
@@ -54,20 +55,20 @@ final class ButtonMaybePlaySoundProvider extends $FunctionalProvider<AsyncValue<
   }
 }
 
-String _$buttonMaybePlaySoundHash() => r'02f7e6ccb2207f5ae153ca929ec2e4847bc34236';
+String _$gazeButtonMaybePlaySoundHash() => r'a6c564dca41c3ce252de74d77acdc96e82a1fc9b';
 
 /// Plays the configured click sound; awaitable by host apps (e.g. to preview the sound in the settings). With `defaultVolume` set the default volume
 /// is used instead of the configured one.
 
-final class ButtonMaybePlaySoundFamily extends $Family with $FunctionalFamilyOverride<FutureOr<void>, bool> {
-  ButtonMaybePlaySoundFamily._()
-    : super(retry: null, name: r'buttonMaybePlaySoundProvider', dependencies: null, $allTransitiveDependencies: null, isAutoDispose: true);
+final class GazeButtonMaybePlaySoundFamily extends $Family with $FunctionalFamilyOverride<FutureOr<void>, bool> {
+  GazeButtonMaybePlaySoundFamily._()
+    : super(retry: null, name: r'gazeButtonMaybePlaySoundProvider', dependencies: null, $allTransitiveDependencies: null, isAutoDispose: true);
 
   /// Plays the configured click sound; awaitable by host apps (e.g. to preview the sound in the settings). With `defaultVolume` set the default volume
   /// is used instead of the configured one.
 
-  ButtonMaybePlaySoundProvider call({bool defaultVolume = false}) => ButtonMaybePlaySoundProvider._(argument: defaultVolume, from: this);
+  GazeButtonMaybePlaySoundProvider call({bool defaultVolume = false}) => GazeButtonMaybePlaySoundProvider._(argument: defaultVolume, from: this);
 
   @override
-  String toString() => r'buttonMaybePlaySoundProvider';
+  String toString() => r'gazeButtonMaybePlaySoundProvider';
 }

@@ -15,20 +15,20 @@ Future<void> _pumpCopyButton(
   String? label,
   GazeKeyboardUtilityButton Function(GazeKeyboardState state, String? label)? button,
 }) async {
-  final state = GazeKeyboardState(controller: TextEditingController(), route: 'test', selectedKeyboardPlatformType: KeyboardPlatformType.desktop);
+  final state = GazeKeyboardState(controller: TextEditingController(), route: 'test', selectedKeyboardPlatformType: GazeKeyboardPlatformType.desktop);
   Widget app = MaterialApp(
     home: Scaffold(
       body: SizedBox(
         width: 100,
         height: 100,
-        child: button?.call(state, label) ?? CopyButton(state: state, node: FocusNode(), label: label),
+        child: button?.call(state, label) ?? GazeKeyboardCopyButton(state: state, node: FocusNode(), label: label),
       ),
     ),
   );
   if (strings != null) app = GazeStringsScope(strings: strings, child: app);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [gazeInteractiveProvider.overrideWithValue(GazeInteractiveState(settingsStore: InMemoryGazeSettingsStore()))],
+      overrides: [gazeInteractiveProvider.overrideWithValue(GazeInteractiveState(settingsStore: GazeInMemorySettingsStore()))],
       child: app,
     ),
   );
@@ -100,7 +100,8 @@ void main() {
     });
 
     testWidgets('the cursor buttons show the cursor text of the scope unless a label is given', (tester) async {
-      MoveCursorUpButton up(GazeKeyboardState state, String? label) => MoveCursorUpButton(state: state, node: FocusNode(), label: label);
+      GazeKeyboardMoveCursorUpButton up(GazeKeyboardState state, String? label) =>
+          GazeKeyboardMoveCursorUpButton(state: state, node: FocusNode(), label: label);
       await _pumpCopyButton(
         tester,
         strings: const GazeStrings(cursor: 'Zeiger'),
@@ -117,7 +118,7 @@ void main() {
     });
 
     testWidgets('the date picker header shows the weekdays of the strings', (tester) async {
-      final gaze = GazeInteractiveState(settingsStore: InMemoryGazeSettingsStore());
+      final gaze = GazeInteractiveState(settingsStore: GazeInMemorySettingsStore());
       Widget picker() => ProviderScope(
         overrides: [gazeInteractiveProvider.overrideWithValue(gaze)],
         child: MaterialApp(

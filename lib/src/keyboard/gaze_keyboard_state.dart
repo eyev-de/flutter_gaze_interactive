@@ -9,15 +9,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/gaze_platform.dart';
-import '../core/simple_notifiers.dart';
+import '../core/gaze_simple_notifiers.dart';
 import 'keys/gaze_key_type.enum.dart';
-import 'layouts/keyboard_language.enum.dart';
-import 'layouts/keyboard_platform_type.enum.dart';
-import 'layouts/keyboard_type.enum.dart';
+import 'layouts/gaze_keyboard_language.enum.dart';
+import 'layouts/gaze_keyboard_platform_type.enum.dart';
+import 'layouts/gaze_keyboard_type.enum.dart';
 
 /// Configuration and runtime state of one keyboard: the text controller, the feature switches, the host callbacks and the per-keyboard toggle providers.
 class GazeKeyboardState {
-  /// Creates the state; [language] defaults to [Language.system] and the platform type to the running platform.
+  /// Creates the state; [language] defaults to [GazeKeyboardLanguage.system] and the platform type to the running platform.
   GazeKeyboardState({
     required this.controller,
     this.undoHistoryController,
@@ -28,20 +28,20 @@ class GazeKeyboardState {
     this.withCtrl = true,
     this.withAlt = true,
     this.withNumbers = true,
-    this.type = KeyboardType.extended,
-    Language? language,
+    this.type = GazeKeyboardType.extended,
+    GazeKeyboardLanguage? language,
     this.onMoveCursorDown,
     this.onMoveCursorUp,
     this.onTabClose,
     this.onKey,
-    KeyboardPlatformType? selectedKeyboardPlatformType,
+    GazeKeyboardPlatformType? selectedKeyboardPlatformType,
     this.inputFormatters = const [],
     this.validationView,
     this.headerView,
     this.submitIcon = Icons.check,
     this.submitLabel,
     this.mailCompletions = defaultMailCompletions,
-  }) : language = language ?? Language.system,
+  }) : language = language ?? GazeKeyboardLanguage.system,
        keyboardPlatformType = selectedKeyboardPlatformType ?? getPlatformFromSystem();
 
   /// The controller holding the entered text; every key edit goes through it.
@@ -72,10 +72,10 @@ class GazeKeyboardState {
   final bool withNumbers;
 
   /// The kind of text the keyboard edits; it picks the layout variant (for example email).
-  final KeyboardType type;
+  final GazeKeyboardType type;
 
   /// The layout language; may change while the keyboard is open.
-  Language language;
+  GazeKeyboardLanguage language;
 
   /// Called for every edit with the typed or deleted text in `data` and the kind of key in `type`.
   void Function({Object? data, required GazeKeyType type})? onKey;
@@ -90,37 +90,37 @@ class GazeKeyboardState {
   void Function(BuildContext)? onTabClose;
 
   /// Whether the mobile or the desktop layout variant is used.
-  KeyboardPlatformType keyboardPlatformType;
+  GazeKeyboardPlatformType keyboardPlatformType;
 
   /// The keyboard platform type of the running platform: mobile on iOS and Android, else desktop.
-  static KeyboardPlatformType getPlatformFromSystem() => GazePlatform.isMobile ? KeyboardPlatformType.mobile : KeyboardPlatformType.desktop;
+  static GazeKeyboardPlatformType getPlatformFromSystem() => GazePlatform.isMobile ? GazeKeyboardPlatformType.mobile : GazeKeyboardPlatformType.desktop;
 
-  /// The mail completions of an [KeyboardType.email] keyboard when the host passes none.
+  /// The mail completions of a [GazeKeyboardType.email] keyboard when the host passes none.
   static const defaultMailCompletions = ['@gmail.com', '@icloud.com', '@outlook.com', '@yahoo.com'];
 
   /// Whether shift is active for the next key.
-  final shiftStateProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(false));
+  final shiftStateProvider = NotifierProvider<GazeBoolNotifier, bool>(() => GazeBoolNotifier(false));
 
   /// Whether caps lock is active.
-  final capsLockStateProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(false));
+  final capsLockStateProvider = NotifierProvider<GazeBoolNotifier, bool>(() => GazeBoolNotifier(false));
 
   /// Whether alt (alt gr) is active for the next key.
-  final altStateProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(false));
+  final altStateProvider = NotifierProvider<GazeBoolNotifier, bool>(() => GazeBoolNotifier(false));
 
   /// IOS specific button, letters or signs (numbers and special characters)
-  final signsStateProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(false));
+  final signsStateProvider = NotifierProvider<GazeBoolNotifier, bool>(() => GazeBoolNotifier(false));
 
   /// Whether ctrl is active for the next key.
-  final ctrlStateProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(false));
+  final ctrlStateProvider = NotifierProvider<GazeBoolNotifier, bool>(() => GazeBoolNotifier(false));
 
   /// Whether the selection mode is on, so the cursor buttons extend a selection.
-  final selectingStateProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(false));
+  final selectingStateProvider = NotifierProvider<GazeBoolNotifier, bool>(() => GazeBoolNotifier(false));
 
   /// Whether the current selection is a whole word picked by the selection mode.
-  final selectingWordStateProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(false));
+  final selectingWordStateProvider = NotifierProvider<GazeBoolNotifier, bool>(() => GazeBoolNotifier(false));
 
   /// Whether the keys and utility buttons are disabled, for example while speech input is running.
-  final disableStateProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(false));
+  final disableStateProvider = NotifierProvider<GazeBoolNotifier, bool>(() => GazeBoolNotifier(false));
 
   /// Input formatters applied to every edit of the text.
   final List<TextInputFormatter> inputFormatters;
@@ -143,7 +143,7 @@ class GazeKeyboardState {
   /// out - "Send", "Comment" (user decision 2026-09-14). Passed in already translated: this package has no localization.
   final String? submitLabel;
 
-  /// The completions (such as `@gmail.com`) offered above the keys of an [KeyboardType.email] keyboard; the host decides which, for example by region.
+  /// The completions (such as `@gmail.com`) offered above the keys of a [GazeKeyboardType.email] keyboard; the host decides which, for example by region.
   final List<String> mailCompletions;
 
   /// Replaces the keys grid with an app-provided view while non-null (e.g. an emoji keyboard) - same box, same height:

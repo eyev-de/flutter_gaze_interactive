@@ -7,7 +7,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../core/constants.dart';
-import '../core/dwell_group.dart';
+import '../core/gaze_dwell_group.enum.dart';
 import '../core/gaze_pointer_style.dart';
 
 /// Immutable snapshot of every user setting of gaze_interactive.
@@ -50,10 +50,10 @@ class GazeSettings {
   /// Radius in logical px around a fixation point inside which the gaze counts as still.
   final double fixationRadius;
 
-  /// Click sound volume step (`SoundVolume.value`).
+  /// Click sound volume step (`GazeClickSoundVolume.value`).
   final int clickSoundVolume;
 
-  /// Click sound name (`SoundType.name`).
+  /// Click sound name (`GazeClickSoundType.name`).
   final String clickSoundType;
 
   /// Factor applied to the dwell of a reselectable element that is selected again.

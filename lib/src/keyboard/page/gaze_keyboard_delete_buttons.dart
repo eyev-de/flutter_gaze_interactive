@@ -9,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/gaze_strings.dart';
 import '../gaze_keyboard_state.dart';
-import '../utility_buttons/delete.button.dart';
+import '../utility_buttons/gaze_keyboard_delete_button.dart';
 
 /// Delete char and delete word to the right of the text field; collapses into one two-key wide delete button while text is selected.
 class GazeKeyboardDeleteButtons extends ConsumerWidget {
@@ -35,13 +35,13 @@ class GazeKeyboardDeleteButtons extends ConsumerWidget {
       return SizedBox(
         width: 2 * keyWidth,
         height: height + 2, // Compensating the top and bottom padding
-        child: DeleteButton(state: state, node: node, label: GazeStrings.of(context).select),
+        child: GazeKeyboardDeleteButton(state: state, node: node, label: GazeStrings.of(context).select),
       );
     }
     return SizedBox(
       width: 2 * keyWidth,
       height: height + 2, // Compensating the top and bottom padding
-      child: DeleteButton(state: state, node: node),
+      child: GazeKeyboardDeleteButton(state: state, node: node),
     );
   }
 }

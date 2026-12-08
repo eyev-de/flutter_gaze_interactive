@@ -10,29 +10,29 @@ part of 'keyboard_speech_locale.provider.dart';
 // ignore_for_file: type=lint, type=warning
 /// The language of the dictation, defaults to the system locale (e.g. `de-DE`).
 
-@ProviderFor(KeyboardSpeechToTextLocale)
-final keyboardSpeechToTextLocaleProvider = KeyboardSpeechToTextLocaleProvider._();
+@ProviderFor(GazeKeyboardSpeechToTextLocale)
+final gazeKeyboardSpeechToTextLocaleProvider = GazeKeyboardSpeechToTextLocaleProvider._();
 
 /// The language of the dictation, defaults to the system locale (e.g. `de-DE`).
-final class KeyboardSpeechToTextLocaleProvider extends $NotifierProvider<KeyboardSpeechToTextLocale, String> {
+final class GazeKeyboardSpeechToTextLocaleProvider extends $NotifierProvider<GazeKeyboardSpeechToTextLocale, String> {
   /// The language of the dictation, defaults to the system locale (e.g. `de-DE`).
-  KeyboardSpeechToTextLocaleProvider._()
+  GazeKeyboardSpeechToTextLocaleProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'keyboardSpeechToTextLocaleProvider',
+        name: r'gazeKeyboardSpeechToTextLocaleProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$keyboardSpeechToTextLocaleHash();
+  String debugGetCreateSourceHash() => _$gazeKeyboardSpeechToTextLocaleHash();
 
   @$internal
   @override
-  KeyboardSpeechToTextLocale create() => KeyboardSpeechToTextLocale();
+  GazeKeyboardSpeechToTextLocale create() => GazeKeyboardSpeechToTextLocale();
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(String value) {
@@ -40,11 +40,11 @@ final class KeyboardSpeechToTextLocaleProvider extends $NotifierProvider<Keyboar
   }
 }
 
-String _$keyboardSpeechToTextLocaleHash() => r'8675c3e7bed782dee37018527c804b0cb1161711';
+String _$gazeKeyboardSpeechToTextLocaleHash() => r'ed945fef36fbc572ecc22e89ba296526a7b080d1';
 
 /// The language of the dictation, defaults to the system locale (e.g. `de-DE`).
 
-abstract class _$KeyboardSpeechToTextLocale extends $Notifier<String> {
+abstract class _$GazeKeyboardSpeechToTextLocale extends $Notifier<String> {
   String build();
   @$mustCallSuper
   @override
@@ -57,29 +57,29 @@ abstract class _$KeyboardSpeechToTextLocale extends $Notifier<String> {
 
 /// The languages the speech input offers.
 
-@ProviderFor(KeyboardSpeechToTextLocales)
-final keyboardSpeechToTextLocalesProvider = KeyboardSpeechToTextLocalesProvider._();
+@ProviderFor(GazeKeyboardSpeechToTextLocales)
+final gazeKeyboardSpeechToTextLocalesProvider = GazeKeyboardSpeechToTextLocalesProvider._();
 
 /// The languages the speech input offers.
-final class KeyboardSpeechToTextLocalesProvider extends $NotifierProvider<KeyboardSpeechToTextLocales, AsyncValue<List<GazeSpeechLocale>>> {
+final class GazeKeyboardSpeechToTextLocalesProvider extends $NotifierProvider<GazeKeyboardSpeechToTextLocales, AsyncValue<List<GazeSpeechLocale>>> {
   /// The languages the speech input offers.
-  KeyboardSpeechToTextLocalesProvider._()
+  GazeKeyboardSpeechToTextLocalesProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'keyboardSpeechToTextLocalesProvider',
+        name: r'gazeKeyboardSpeechToTextLocalesProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$keyboardSpeechToTextLocalesHash();
+  String debugGetCreateSourceHash() => _$gazeKeyboardSpeechToTextLocalesHash();
 
   @$internal
   @override
-  KeyboardSpeechToTextLocales create() => KeyboardSpeechToTextLocales();
+  GazeKeyboardSpeechToTextLocales create() => GazeKeyboardSpeechToTextLocales();
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(AsyncValue<List<GazeSpeechLocale>> value) {
@@ -87,11 +87,11 @@ final class KeyboardSpeechToTextLocalesProvider extends $NotifierProvider<Keyboa
   }
 }
 
-String _$keyboardSpeechToTextLocalesHash() => r'b1251950ce4989617a9322f574cbdc6d91edfa23';
+String _$gazeKeyboardSpeechToTextLocalesHash() => r'79ae36b1ea6aad0dc143bcfae926aa456418b67f';
 
 /// The languages the speech input offers.
 
-abstract class _$KeyboardSpeechToTextLocales extends $Notifier<AsyncValue<List<GazeSpeechLocale>>> {
+abstract class _$GazeKeyboardSpeechToTextLocales extends $Notifier<AsyncValue<List<GazeSpeechLocale>>> {
   AsyncValue<List<GazeSpeechLocale>> build();
   @$mustCallSuper
   @override
@@ -111,29 +111,29 @@ abstract class _$KeyboardSpeechToTextLocales extends $Notifier<AsyncValue<List<G
 
 /// Whether the speech input works and offers the dictation locale: null before the first check.
 
-@ProviderFor(KeyboardSpeechToTextAvailable)
-final keyboardSpeechToTextAvailableProvider = KeyboardSpeechToTextAvailableProvider._();
+@ProviderFor(GazeKeyboardSpeechToTextAvailable)
+final gazeKeyboardSpeechToTextAvailableProvider = GazeKeyboardSpeechToTextAvailableProvider._();
 
 /// Whether the speech input works and offers the dictation locale: null before the first check.
-final class KeyboardSpeechToTextAvailableProvider extends $NotifierProvider<KeyboardSpeechToTextAvailable, AsyncValue<bool?>> {
+final class GazeKeyboardSpeechToTextAvailableProvider extends $NotifierProvider<GazeKeyboardSpeechToTextAvailable, AsyncValue<bool?>> {
   /// Whether the speech input works and offers the dictation locale: null before the first check.
-  KeyboardSpeechToTextAvailableProvider._()
+  GazeKeyboardSpeechToTextAvailableProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'keyboardSpeechToTextAvailableProvider',
+        name: r'gazeKeyboardSpeechToTextAvailableProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$keyboardSpeechToTextAvailableHash();
+  String debugGetCreateSourceHash() => _$gazeKeyboardSpeechToTextAvailableHash();
 
   @$internal
   @override
-  KeyboardSpeechToTextAvailable create() => KeyboardSpeechToTextAvailable();
+  GazeKeyboardSpeechToTextAvailable create() => GazeKeyboardSpeechToTextAvailable();
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(AsyncValue<bool?> value) {
@@ -141,11 +141,11 @@ final class KeyboardSpeechToTextAvailableProvider extends $NotifierProvider<Keyb
   }
 }
 
-String _$keyboardSpeechToTextAvailableHash() => r'c0d73c9d1e8f1fc486a8243c82bb531bdbd844f9';
+String _$gazeKeyboardSpeechToTextAvailableHash() => r'2397fa57b52d8e3b1f2562b5968a916ecd393071';
 
 /// Whether the speech input works and offers the dictation locale: null before the first check.
 
-abstract class _$KeyboardSpeechToTextAvailable extends $Notifier<AsyncValue<bool?>> {
+abstract class _$GazeKeyboardSpeechToTextAvailable extends $Notifier<AsyncValue<bool?>> {
   AsyncValue<bool?> build();
   @$mustCallSuper
   @override

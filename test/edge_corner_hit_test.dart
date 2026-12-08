@@ -18,7 +18,7 @@ const _pointerSizePref = 80.0;
 /// Mounts one [GazeButton] flush in the corner given by [alignment] plus the real [GazePointerView].
 Future<GazeInteractiveState> _mount(WidgetTester tester, {Alignment alignment = Alignment.bottomLeft}) async {
   SharedPreferences.setMockInitialValues({'gazeInteractiveGazePointerSize': _pointerSizePref});
-  final state = GazeInteractiveState(settingsStore: SharedPreferencesGazeSettingsStore(await SharedPreferences.getInstance()));
+  final state = GazeInteractiveState(settingsStore: GazeSharedPreferencesSettingsStore(await SharedPreferences.getInstance()));
   await tester.pumpWidget(
     GazeContext(
       state: state,

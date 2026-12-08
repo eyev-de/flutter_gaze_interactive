@@ -10,29 +10,29 @@ part of 'keyboard_speech_session.provider.dart';
 // ignore_for_file: type=lint, type=warning
 /// Whether the dictation button is listening (the state of the microphone button).
 
-@ProviderFor(KeyboardSpeechToTextIsListening)
-final keyboardSpeechToTextIsListeningProvider = KeyboardSpeechToTextIsListeningProvider._();
+@ProviderFor(GazeKeyboardSpeechToTextIsListening)
+final gazeKeyboardSpeechToTextIsListeningProvider = GazeKeyboardSpeechToTextIsListeningProvider._();
 
 /// Whether the dictation button is listening (the state of the microphone button).
-final class KeyboardSpeechToTextIsListeningProvider extends $NotifierProvider<KeyboardSpeechToTextIsListening, bool> {
+final class GazeKeyboardSpeechToTextIsListeningProvider extends $NotifierProvider<GazeKeyboardSpeechToTextIsListening, bool> {
   /// Whether the dictation button is listening (the state of the microphone button).
-  KeyboardSpeechToTextIsListeningProvider._()
+  GazeKeyboardSpeechToTextIsListeningProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'keyboardSpeechToTextIsListeningProvider',
+        name: r'gazeKeyboardSpeechToTextIsListeningProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$keyboardSpeechToTextIsListeningHash();
+  String debugGetCreateSourceHash() => _$gazeKeyboardSpeechToTextIsListeningHash();
 
   @$internal
   @override
-  KeyboardSpeechToTextIsListening create() => KeyboardSpeechToTextIsListening();
+  GazeKeyboardSpeechToTextIsListening create() => GazeKeyboardSpeechToTextIsListening();
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(bool value) {
@@ -40,11 +40,11 @@ final class KeyboardSpeechToTextIsListeningProvider extends $NotifierProvider<Ke
   }
 }
 
-String _$keyboardSpeechToTextIsListeningHash() => r'a83f38824105c6f822b7de5ee8b5f2b55d8a934e';
+String _$gazeKeyboardSpeechToTextIsListeningHash() => r'c6cfac2b4b49ca947bcb95e443ef4de63d288b4f';
 
 /// Whether the dictation button is listening (the state of the microphone button).
 
-abstract class _$KeyboardSpeechToTextIsListening extends $Notifier<bool> {
+abstract class _$GazeKeyboardSpeechToTextIsListening extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
@@ -57,29 +57,29 @@ abstract class _$KeyboardSpeechToTextIsListening extends $Notifier<bool> {
 
 /// The text around the cursor when the dictation started.
 
-@ProviderFor(KeyboardSpeechToTextStatus)
-final keyboardSpeechToTextStatusProvider = KeyboardSpeechToTextStatusProvider._();
+@ProviderFor(GazeKeyboardSpeechToTextStatus)
+final gazeKeyboardSpeechToTextStatusProvider = GazeKeyboardSpeechToTextStatusProvider._();
 
 /// The text around the cursor when the dictation started.
-final class KeyboardSpeechToTextStatusProvider extends $NotifierProvider<KeyboardSpeechToTextStatus, KeyboardTextFieldStatus?> {
+final class GazeKeyboardSpeechToTextStatusProvider extends $NotifierProvider<GazeKeyboardSpeechToTextStatus, KeyboardTextFieldStatus?> {
   /// The text around the cursor when the dictation started.
-  KeyboardSpeechToTextStatusProvider._()
+  GazeKeyboardSpeechToTextStatusProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'keyboardSpeechToTextStatusProvider',
+        name: r'gazeKeyboardSpeechToTextStatusProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$keyboardSpeechToTextStatusHash();
+  String debugGetCreateSourceHash() => _$gazeKeyboardSpeechToTextStatusHash();
 
   @$internal
   @override
-  KeyboardSpeechToTextStatus create() => KeyboardSpeechToTextStatus();
+  GazeKeyboardSpeechToTextStatus create() => GazeKeyboardSpeechToTextStatus();
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(KeyboardTextFieldStatus? value) {
@@ -87,11 +87,11 @@ final class KeyboardSpeechToTextStatusProvider extends $NotifierProvider<Keyboar
   }
 }
 
-String _$keyboardSpeechToTextStatusHash() => r'e76435bd1cb1da0658cf46b502e3f907646da181';
+String _$gazeKeyboardSpeechToTextStatusHash() => r'a3f1cd675655ec2c19907a2b543d53777ea105bc';
 
 /// The text around the cursor when the dictation started.
 
-abstract class _$KeyboardSpeechToTextStatus extends $Notifier<KeyboardTextFieldStatus?> {
+abstract class _$GazeKeyboardSpeechToTextStatus extends $Notifier<KeyboardTextFieldStatus?> {
   KeyboardTextFieldStatus? build();
   @$mustCallSuper
   @override
@@ -105,29 +105,29 @@ abstract class _$KeyboardSpeechToTextStatus extends $Notifier<KeyboardTextFieldS
 
 /// Runs a dictation on the `GazeSpeechInput` of the gaze state and writes the recognized words into a text controller.
 
-@ProviderFor(KeyboardSpeechToText)
-final keyboardSpeechToTextProvider = KeyboardSpeechToTextProvider._();
+@ProviderFor(GazeKeyboardSpeechToText)
+final gazeKeyboardSpeechToTextProvider = GazeKeyboardSpeechToTextProvider._();
 
 /// Runs a dictation on the `GazeSpeechInput` of the gaze state and writes the recognized words into a text controller.
-final class KeyboardSpeechToTextProvider extends $NotifierProvider<KeyboardSpeechToText, GazeSpeechInput> {
+final class GazeKeyboardSpeechToTextProvider extends $NotifierProvider<GazeKeyboardSpeechToText, GazeSpeechInput> {
   /// Runs a dictation on the `GazeSpeechInput` of the gaze state and writes the recognized words into a text controller.
-  KeyboardSpeechToTextProvider._()
+  GazeKeyboardSpeechToTextProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'keyboardSpeechToTextProvider',
+        name: r'gazeKeyboardSpeechToTextProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$keyboardSpeechToTextHash();
+  String debugGetCreateSourceHash() => _$gazeKeyboardSpeechToTextHash();
 
   @$internal
   @override
-  KeyboardSpeechToText create() => KeyboardSpeechToText();
+  GazeKeyboardSpeechToText create() => GazeKeyboardSpeechToText();
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(GazeSpeechInput value) {
@@ -135,11 +135,11 @@ final class KeyboardSpeechToTextProvider extends $NotifierProvider<KeyboardSpeec
   }
 }
 
-String _$keyboardSpeechToTextHash() => r'6f476cd1d82e18a20707e2bfa1dbc0a35d6fc5b9';
+String _$gazeKeyboardSpeechToTextHash() => r'1e6bb02ef9f51f6d5637f5c4bf814965cc549f5a';
 
 /// Runs a dictation on the `GazeSpeechInput` of the gaze state and writes the recognized words into a text controller.
 
-abstract class _$KeyboardSpeechToText extends $Notifier<GazeSpeechInput> {
+abstract class _$GazeKeyboardSpeechToText extends $Notifier<GazeSpeechInput> {
   GazeSpeechInput build();
   @$mustCallSuper
   @override

@@ -7,12 +7,12 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/gaze_theme.dart';
-import '../../widgets/pointer/view/pointer_view.dart';
+import '../../widgets/pointer/view/gaze_pointer_view.dart';
 import '../gaze_keyboard_state.dart';
 import '../gaze_keyboard_widget.dart';
-import '../layouts/keyboard_type.enum.dart';
-import '../layouts/keyboards.dart';
-import '../text/gaze_keyboard_text.dart';
+import '../layouts/gaze_keyboard_layouts.dart';
+import '../layouts/gaze_keyboard_type.enum.dart';
+import '../text/gaze_keyboard_text_widget.dart';
 import '../utility_buttons/gaze_keyboard_utility_buttons.dart';
 import 'gaze_keyboard_delete_buttons.dart';
 import 'gaze_keyboard_submit_button.dart';
@@ -53,12 +53,12 @@ class _GazeKeyboardPageState extends State<GazeKeyboardPage> {
         // Scale everything with the display: the text field and utility rows are exactly one key row high.
         // The screen is divided into key-row units: the keys grid takes keyRows of them, the text field and
         // utility rows one each (plus the mail completions row for email), and the top spacer keeps two.
-        final keyRows = Keyboards.rowCount(state);
-        final contentRows = 2 + (state.type == KeyboardType.email ? 1 : 0);
+        final keyRows = GazeKeyboardLayouts.rowCount(state);
+        final contentRows = 2 + (state.type == GazeKeyboardType.email ? 1 : 0);
         final double height = (constraints.maxHeight - 20) / (keyRows + contentRows + 2);
         // One key of the keys grid below: every utility button is exactly one key wide and the rows span the
         // full screen width, aligning with the keys grid.
-        final keyColumns = Keyboards.keyColumns(state);
+        final keyColumns = GazeKeyboardLayouts.keyColumns(state);
         final double keyWidth = constraints.maxWidth / keyColumns;
         // Paint the background across the whole screen (including the bottom
         // safe-area inset, e.g. the home indicator) so no transparent gap shows
@@ -117,7 +117,7 @@ class _GazeKeyboardPageState extends State<GazeKeyboardPage> {
                     // Validation widget for the entered text - centered directly below the text field
                     if (state.validationView != null) Center(child: state.validationView),
                     // Mail proposals
-                    if (state.type == KeyboardType.email)
+                    if (state.type == GazeKeyboardType.email)
                       SizedBox(
                         height: height,
                         child: KeyboardMailCompletions(state: state, node: _node),

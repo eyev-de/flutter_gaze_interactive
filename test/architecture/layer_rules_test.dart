@@ -69,6 +69,62 @@ void main() {
     expect(folders.difference({..._layerDependencies.keys, 'keyboard'}), isEmpty, reason: 'Add the new folder to _layerDependencies.');
   });
 
+  group('lib/api.dart', () {
+    final api = File('lib/api.dart').readAsStringSync();
+    final exports = RegExp(r'''^export\s+['"]([^'"]+)['"]([^;]*);''', multiLine: true).allMatches(api).toList();
+
+    /// The symbols named in the `show` clauses.
+    Set<String> exportedSymbols() => {
+      for (final match in exports)
+        for (final name in match.group(2)!.replaceFirst(RegExp(r'^\s*show\s+'), '').split(','))
+          if (name.trim().isNotEmpty) name.trim(),
+    };
+
+    test('only exports files of lib/src with an explicit show list', () {
+      expect(exports, isNotEmpty);
+      final offenders = [
+        for (final match in exports)
+          if (!match.group(1)!.startsWith('src/') || !RegExp(r'^\s*show\s+\w').hasMatch(match.group(2)!)) match.group(0)!,
+      ];
+      expect(offenders, isEmpty, reason: 'Every export is "export \'src/...\' show A, B;" - no bare, hide or package exports.');
+    });
+
+    test('exports no generated files', () {
+      expect([
+        for (final match in exports)
+          if (RegExp(r'\.(g|freezed)\.dart$').hasMatch(match.group(1)!)) match.group(1)!,
+      ], isEmpty);
+    });
+
+    test('every exported symbol carries the gaze prefix', () {
+      // Types start with Gaze, functions, providers and constants with gaze (APPS-253).
+      expect(exportedSymbols().where((s) => !s.startsWith('Gaze') && !s.startsWith('gaze')), isEmpty);
+    });
+
+    test('exports no internals', () {
+      // Implementation details that hosts must not depend on (APPS-249). Library tests import them from lib/src.
+      const internals = {
+        // keyboard
+        'GazeKeyboardHardwareKeys', 'GazeTextGraphemes',
+        // scrolling
+        'GazeScrollableImpl', 'GazeScrollableIndicatorState',
+        // snap engine helpers (the engine applies them itself)
+        'distanceToRectEdge', 'rectIntersectionOverUnion', 'gazeLeftSnapFire', 'isSameSnapSpot', 'snapDwellStartMs', 'gazeSnapHopDuration',
+        'GazePointerCenterDot',
+        // defaults are read from GazeSettings, the plugin adapters are the defaults of GazeInteractiveState, the controller is wrapped by the state
+        'gazeInteractiveDefaultClickSoundType', 'gazeInteractiveDefaultFixationRadius', 'gazeInteractiveDefaultReselectionAcceleration',
+        'gazeInteractiveDefaultKeyboardFontSize', 'gazeInteractiveDefaultKeyboardIconSize', 'gazeInteractiveDefaultKeyboardUtilityFontSize',
+        'gazeInteractiveDefaultKeyboardUtilityIconSize',
+        'AudioplayersGazeSoundPlayer', 'SpeechToTextGazeSpeechInput', 'GazeSettingsController',
+        // unused models
+        'GazeSwitchButtonState', 'GazeTextPartStyleDefinitions',
+        // earlier hidden internals
+        'GazeShape', 'GazePointerUtil', 'KeyboardTextFieldStatus',
+      };
+      expect(exportedSymbols().intersection(internals), isEmpty, reason: 'Do not export implementation details; see lib/api.dart.');
+    });
+  });
+
   for (final MapEntry(key: layer, value: allowed) in _layerDependencies.entries) {
     test('$layer/ only depends on ${allowed.isEmpty ? 'itself' : allowed.join(', ')}', () {
       expect(sources().where((s) => s.path.startsWith('$layer/')), isNotEmpty);

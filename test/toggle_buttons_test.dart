@@ -12,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Future<Widget> _app({required Axis axis, required int active, double? width}) async {
   SharedPreferences.setMockInitialValues({});
-  final state = GazeInteractiveState(settingsStore: SharedPreferencesGazeSettingsStore(await SharedPreferences.getInstance()));
+  final state = GazeInteractiveState(settingsStore: GazeSharedPreferencesSettingsStore(await SharedPreferences.getInstance()));
   final widget = GazeToggleButtons(
     route: 'test',
     axis: axis,

@@ -16,7 +16,7 @@ part 'keyboard_speech_locale.provider.g.dart';
 
 /// The language of the dictation, defaults to the system locale (e.g. `de-DE`).
 @Riverpod(keepAlive: true)
-class KeyboardSpeechToTextLocale extends _$KeyboardSpeechToTextLocale {
+class GazeKeyboardSpeechToTextLocale extends _$GazeKeyboardSpeechToTextLocale {
   @override
   String build() => systemLocaleId();
 
@@ -27,7 +27,7 @@ class KeyboardSpeechToTextLocale extends _$KeyboardSpeechToTextLocale {
 
 /// The languages the speech input offers.
 @Riverpod(keepAlive: true)
-class KeyboardSpeechToTextLocales extends _$KeyboardSpeechToTextLocales {
+class GazeKeyboardSpeechToTextLocales extends _$GazeKeyboardSpeechToTextLocales {
   @override
   AsyncValue<List<GazeSpeechLocale>> build() {
     _load();
@@ -45,7 +45,7 @@ class KeyboardSpeechToTextLocales extends _$KeyboardSpeechToTextLocales {
 
 /// Whether the speech input works and offers the dictation locale: null before the first check.
 @Riverpod(keepAlive: true)
-class KeyboardSpeechToTextAvailable extends _$KeyboardSpeechToTextAvailable {
+class GazeKeyboardSpeechToTextAvailable extends _$GazeKeyboardSpeechToTextAvailable {
   @override
   AsyncValue<bool?> build() {
     init();
@@ -60,7 +60,7 @@ class KeyboardSpeechToTextAvailable extends _$KeyboardSpeechToTextAvailable {
 
   Future<bool> _initialize() async {
     if (await _blockedInMacOSDebug(ref)) return false;
-    final locale = ref.read(keyboardSpeechToTextLocaleProvider);
+    final locale = ref.read(gazeKeyboardSpeechToTextLocaleProvider);
     final available = await ref.read(gazeInteractiveProvider).speechInput.initialize(localeId: locale == 'en-UK' ? 'en-GB' : locale);
     return ref.mounted && available;
   }

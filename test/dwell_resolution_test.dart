@@ -16,7 +16,7 @@ const _keyboardDurationKey = 'gazeInteractiveKeyboardDuration';
 /// Mounts a minimal tree that binds the state's ref.
 Future<GazeInteractiveState> _mount(WidgetTester tester, Map<String, Object> prefs) async {
   SharedPreferences.setMockInitialValues(prefs);
-  final state = GazeInteractiveState(settingsStore: SharedPreferencesGazeSettingsStore(await SharedPreferences.getInstance()));
+  final state = GazeInteractiveState(settingsStore: GazeSharedPreferencesSettingsStore(await SharedPreferences.getInstance()));
   await tester.pumpWidget(
     ProviderScope(
       overrides: [gazeInteractiveProvider.overrideWithValue(state)],

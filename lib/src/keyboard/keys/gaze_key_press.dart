@@ -8,10 +8,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../gaze_keyboard_state.dart';
-import '../layouts/keyboard_platform_type.enum.dart';
-import '../layouts/keyboard_type.enum.dart';
+import '../layouts/gaze_keyboard_platform_type.enum.dart';
+import '../layouts/gaze_keyboard_type.enum.dart';
 import '../speech/keyboard_speech_session.provider.dart';
-import '../text/text_edits.extension.dart';
+import '../text/gaze_text_edits.extension.dart';
 import 'gaze_key_content.dart';
 import 'gaze_key_type.enum.dart';
 import 'gaze_key_variant.dart';
@@ -38,7 +38,7 @@ Object? gazeKeyPressedData({
       case GazeKeyType.tab:
       case GazeKeyType.win:
       case GazeKeyType.none:
-        if (keyboardState.keyboardPlatformType == KeyboardPlatformType.mobile && keyboardState.type != KeyboardType.speak) {
+        if (keyboardState.keyboardPlatformType == GazeKeyboardPlatformType.mobile && keyboardState.type != GazeKeyboardType.speak) {
           return gazeKeyVariant(list: content, signs: signs, shift: shift);
         }
         return (shift ? content[1] : content[0]) as String?;
@@ -73,16 +73,16 @@ void applyGazeKeyPress(WidgetRef ref, BuildContext context, GazeKeyboardState ke
     case GazeKeyType.del:
       keyboardState.controller.backspace(keyboardState.inputFormatters);
     case GazeKeyType.enter:
-      if (keyboardState.type == KeyboardType.editor) keyboardState.controller.insert('\n', keyboardState.type, keyboardState.inputFormatters);
+      if (keyboardState.type == GazeKeyboardType.editor) keyboardState.controller.insert('\n', keyboardState.type, keyboardState.inputFormatters);
     case GazeKeyType.tab:
-      if (keyboardState.type == KeyboardType.editor) keyboardState.controller.insert('\t', keyboardState.type, keyboardState.inputFormatters);
+      if (keyboardState.type == GazeKeyboardType.editor) keyboardState.controller.insert('\t', keyboardState.type, keyboardState.inputFormatters);
     case GazeKeyType.ctrl:
       ref.read(keyboardState.ctrlStateProvider.notifier).set(!ctrl);
     case GazeKeyType.alt:
       ref.read(keyboardState.altStateProvider.notifier).set(!alt);
     case GazeKeyType.close:
       ref.read(keyboardState.disableStateProvider.notifier).set(false);
-      ref.read(keyboardSpeechToTextProvider.notifier).stop();
+      ref.read(gazeKeyboardSpeechToTextProvider.notifier).stop();
       keyboardState.onTabClose?.call(context);
     case GazeKeyType.win:
       break;

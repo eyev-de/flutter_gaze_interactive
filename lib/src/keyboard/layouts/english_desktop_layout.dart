@@ -10,7 +10,7 @@ import '../../core/gaze_platform.dart';
 import '../gaze_keyboard_state.dart';
 import '../keys/gaze_key.dart';
 import '../keys/gaze_key_type.enum.dart';
-import 'keyboard_type.enum.dart';
+import 'gaze_keyboard_type.enum.dart';
 
 /// The English desktop keys of the keyboard of [state]: a list of rows.
 List<List<Widget>> englishDesktopLayout(GazeKeyboardState state) {
@@ -79,7 +79,7 @@ List<List<Widget>> englishDesktopLayout(GazeKeyboardState state) {
       if (!GazePlatform.isMobile) GazeKey(content: 'alt gr', widthRatio: 1.5, type: GazeKeyType.alt, keyboardState: state),
       if (GazePlatform.isWindows) GazeKey(content: 'win', widthRatio: 1.2, type: GazeKeyType.win, keyboardState: state),
       if (!GazePlatform.isMobile) GazeKey(content: 'ctrl', widthRatio: 1.5, type: GazeKeyType.ctrl, keyboardState: state),
-      if (state.type == KeyboardType.extended) GazeKey(content: Icons.keyboard_hide, widthRatio: 2, type: GazeKeyType.close, keyboardState: state),
+      if (state.type == GazeKeyboardType.extended) GazeKey(content: Icons.keyboard_hide, widthRatio: 2, type: GazeKeyType.close, keyboardState: state),
     ],
   ];
 }

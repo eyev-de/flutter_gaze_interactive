@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/extensions.dart';
-import '../pointer_type.enum.dart';
+import '../gaze_pointer_type.enum.dart';
 import 'pointer_circle.dart';
 import 'pointer_view.provider.dart';
 

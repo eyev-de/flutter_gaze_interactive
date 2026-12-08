@@ -189,8 +189,8 @@ void main() {
         controller: TextEditingController(),
         undoHistoryController: undo,
         route: '/test',
-        type: KeyboardType.editor,
-        selectedKeyboardPlatformType: KeyboardPlatformType.desktop,
+        type: GazeKeyboardType.editor,
+        selectedKeyboardPlatformType: GazeKeyboardPlatformType.desktop,
       );
     });
 
@@ -300,7 +300,7 @@ void main() {
       final scrollController = ScrollController();
       addTearDown(scrollController.dispose);
       SharedPreferences.setMockInitialValues({});
-      final gazeState = GazeInteractiveState(settingsStore: SharedPreferencesGazeSettingsStore(await SharedPreferences.getInstance()));
+      final gazeState = GazeInteractiveState(settingsStore: GazeSharedPreferencesSettingsStore(await SharedPreferences.getInstance()));
       await tester.pumpWidget(
         ProviderScope(
           overrides: [gazeInteractiveProvider.overrideWithValue(gazeState)],

@@ -132,7 +132,7 @@ class GazeSnapUpdate {
 /// on the result. One instance holds the state of one snap session; [reset] closes it.
 class GazeSnapEngine {
   /// Creates an engine with [config] and [resolver].
-  GazeSnapEngine({this.config = const GazeSnapConfig(), this.resolver = const RectSnapResolver()});
+  GazeSnapEngine({this.config = const GazeSnapConfig(), this.resolver = const GazeRectSnapResolver()});
 
   /// Tuning of the engine.
   final GazeSnapConfig config;

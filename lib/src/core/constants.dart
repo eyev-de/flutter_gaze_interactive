@@ -31,10 +31,10 @@ const gazeInteractiveMinRecoverTime = 1500;
 /// Upper bound of the recover time in ms (not validated by the library).
 const gazeInteractiveMaxRecoverTime = 3000;
 
-/// Default click sound volume step (0, 3, 5, 7 or 10, see `SoundVolume`).
+/// Default click sound volume step (0, 3, 5, 7 or 10, see `GazeClickSoundVolume`).
 const gazeInteractiveDefaultClickSoundVolume = 5;
 
-/// Default click sound, by `SoundType.name`.
+/// Default click sound, by `GazeClickSoundType.name`.
 const gazeInteractiveDefaultClickSoundType = 'Typewriter';
 
 /// Default color of the passive gaze pointer as an RGB hex string (without alpha).

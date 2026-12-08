@@ -15,7 +15,7 @@ Future<void> _pump(WidgetTester tester, GazeDatePicker picker) async {
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [gazeInteractiveProvider.overrideWithValue(GazeInteractiveState(settingsStore: InMemoryGazeSettingsStore()))],
+      overrides: [gazeInteractiveProvider.overrideWithValue(GazeInteractiveState(settingsStore: GazeInMemorySettingsStore()))],
       child: MaterialApp(home: Scaffold(body: picker)),
     ),
   );

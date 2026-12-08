@@ -20,7 +20,7 @@
 | `widgets/` | `GazeButton`, `GazeTarget`, `GazeSlider`, `GazeScrollable`, `GazeView`, toggles, text field, date picker, pointer view, snap visuals |
 | `keyboard/` | Self-contained keyboard layer: `GazeKeyboard.show`, `layouts/`, `keys/`, `sizes/`, `text/`, `utility_buttons/`, `speech/`, `hardware_keys/`, `page/` |
 | `gaze_interactive_state.dart` | `GazeInteractiveState`: thin facade for hosts and widgets that composes the parts above |
-| `gaze_interactive_provider.dart`, `context.dart` | `gazeInteractiveProvider` and `GazeContext` (provides the state to the widget tree) |
+| `gaze_interactive_provider.dart`, `gaze_context.dart` | `gazeInteractiveProvider` and `GazeContext` (provides the state to the widget tree) |
 
 ## Data flow of a gaze sample
 
@@ -60,11 +60,12 @@ The dwell time of a target is resolved when the snap target is built:
 
 ## Settings flow
 
-`GazeSettingsStore.load()` -> `GazeSettingsController` (holds the current `GazeSettings`, usable before the first frame) -> `GazeSettingsNotifier` (the `state.settings` provider, follows the controller) -> per-setting providers (`state.duration`, ... select one field). Changes go the other way: `notifier.edit((s) => s.copyWith(...))` -> controller `update` -> `GazeSettingsStore.save()`. `persist: false` changes only the in-memory value. `SharedPreferencesGazeSettingsStore` is the only code that touches shared_preferences.
+`GazeSettingsStore.load()` -> `GazeSettingsController` (holds the current `GazeSettings`, usable before the first frame) -> `GazeSettingsNotifier` (the `state.settings` provider, follows the controller) -> per-setting providers (`state.duration`, ... select one field). Changes go the other way: `notifier.edit((s) => s.copyWith(...))` -> controller `update` -> `GazeSettingsStore.save()`. `persist: false` changes only the in-memory value. `GazeSharedPreferencesSettingsStore` is the only code that touches shared_preferences.
 
 ## Layer rules
 
 - Nothing under `lib/src` imports `lib/api.dart`.
+- `lib/api.dart` exports only what hosts use or extend (widgets, state, settings, services interfaces, snap engine and visuals for custom overlays); implementation details stay in `lib/src` and are imported there by the library tests (`test/architecture/layer_rules_test.dart` checks the export list).
 - `keyboard/` depends only on `core`, `widgets`, `services`, `settings`, `theme` and `l10n` (plus the state and provider files); nothing outside `keyboard/` imports it.
 - Dependencies point down only (`test/architecture/layer_rules_test.dart`): `core/` and `l10n/` import nothing from other layers; `theme/`, `settings/`, `registry/`, `routing/`, `diagnostics/` and `pointer/` import only `core/`; `hit_test/` adds `diagnostics/`, `registry/`, `routing/`; `snap/` adds `settings/` (never `widgets/`); `services/` import only `core/` (the click sound provider also reads the root provider); `widgets/` import `core/`, `l10n/`, `snap/`, `theme/` and the root state and provider files.
 - No host-specific look, text or data: colors come from `GazeTheme`, texts from `GazeStrings`, plugins sit behind `GazeSpeechInput` / `GazeSoundPlayer`; no `dart:io`.

@@ -10,12 +10,14 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gaze_interactive/api.dart';
 import 'package:gaze_interactive/src/core/system_locale.dart';
+import 'package:gaze_interactive/src/services/audioplayers_gaze_sound_player.dart';
+import 'package:gaze_interactive/src/services/speech_to_text_gaze_speech_input.dart';
 
 class _FakeSoundPlayer implements GazeSoundPlayer {
-  final clicks = <(SoundType, SoundVolume)>[];
+  final clicks = <(GazeClickSoundType, GazeClickSoundVolume)>[];
 
   @override
-  Future<void> playClick({required SoundType type, required SoundVolume volume}) async => clicks.add((type, volume));
+  Future<void> playClick({required GazeClickSoundType type, required GazeClickSoundVolume volume}) async => clicks.add((type, volume));
 }
 
 class _FakeSpeechInput implements GazeSpeechInput {
@@ -39,7 +41,7 @@ class _FakeSpeechInput implements GazeSpeechInput {
 }
 
 GazeInteractiveState _state({GazeSoundPlayer? soundPlayer, GazeSpeechInput? speechInput, GazeSettings settings = const GazeSettings()}) {
-  return GazeInteractiveState(settingsStore: InMemoryGazeSettingsStore(settings), soundPlayer: soundPlayer, speechInput: speechInput);
+  return GazeInteractiveState(settingsStore: GazeInMemorySettingsStore(settings), soundPlayer: soundPlayer, speechInput: speechInput);
 }
 
 void main() {
@@ -51,14 +53,14 @@ void main() {
         settings: const GazeSettings(clickSoundType: 'Laptop Keyboard', clickSoundVolume: 7),
       );
       await state.playClickSound();
-      expect(player.clicks, [(SoundType.laptopKeyboard, SoundVolume.val7)]);
+      expect(player.clicks, [(GazeClickSoundType.laptopKeyboard, GazeClickSoundVolume.val7)]);
     });
 
     test('defaultVolume plays the default volume instead of the configured one', () async {
       final player = _FakeSoundPlayer();
       final state = _state(soundPlayer: player, settings: const GazeSettings(clickSoundVolume: 10));
       await state.playClickSound(defaultVolume: true);
-      expect(player.clicks.single.$2, SoundVolume.getDefault());
+      expect(player.clicks.single.$2, GazeClickSoundVolume.getDefault());
     });
 
     test('an unsupported configured volume fails the returned future, never the caller', () async {

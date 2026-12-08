@@ -10,22 +10,22 @@ import 'package:gaze_interactive/api.dart';
 
 import '../theme/example_theme.dart';
 
-final debugButtonRadiusProvider = NotifierProvider<SimpleNotifier<BorderRadius>, BorderRadius>(() => SimpleNotifier(BorderRadius.zero));
+final debugButtonRadiusProvider = NotifierProvider<GazeSimpleNotifier<BorderRadius>, BorderRadius>(() => GazeSimpleNotifier(BorderRadius.zero));
 
-final debugGazePointerTypeProvider = NotifierProvider<SimpleNotifier<GazePointerType>, GazePointerType>(() => SimpleNotifier(GazePointerType.passive));
+final debugGazePointerTypeProvider = NotifierProvider<GazeSimpleNotifier<GazePointerType>, GazePointerType>(() => GazeSimpleNotifier(GazePointerType.passive));
 
 /// The accent of the keyboard keys (special keys, submit button; normal keys use a faded form of it). Example state only, not persisted.
-final keyboardAccentProvider = NotifierProvider<SimpleNotifier<Color>, Color>(() => SimpleNotifier(ExampleTheme.keyboardAccent));
+final keyboardAccentProvider = NotifierProvider<GazeSimpleNotifier<Color>, Color>(() => GazeSimpleNotifier(ExampleTheme.keyboardAccent));
 
 /// Index of the chosen delete color in [ExampleTheme.destructiveOptions]; an index, so the choice survives an accent change. Not persisted.
 ///
 /// Read the color through [keyboardDestructiveColorProvider], which clamps the index.
-final keyboardDestructiveIndexProvider = NotifierProvider<SimpleNotifier<int>, int>(() => SimpleNotifier(0));
+final keyboardDestructiveIndexProvider = NotifierProvider<GazeSimpleNotifier<int>, int>(() => GazeSimpleNotifier(0));
 
 /// Index of the chosen disabled color in [ExampleTheme.disabledOptions]; an index, so the choice survives an accent change. Not persisted.
 ///
 /// Read the color through [keyboardDisabledColorProvider], which clamps the index.
-final keyboardDisabledIndexProvider = NotifierProvider<SimpleNotifier<int>, int>(() => SimpleNotifier(0));
+final keyboardDisabledIndexProvider = NotifierProvider<GazeSimpleNotifier<int>, int>(() => GazeSimpleNotifier(0));
 
 /// The delete color options for the current accent.
 final keyboardDestructiveColorsProvider = Provider<List<Color>>((ref) => ExampleTheme.destructiveOptions(ref.watch(keyboardAccentProvider)));

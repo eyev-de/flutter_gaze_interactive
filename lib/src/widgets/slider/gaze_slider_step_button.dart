@@ -6,7 +6,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../button/button.dart';
+import '../button/gaze_button.dart';
 import 'gaze_slider_colors.dart';
 import 'gaze_slider_sizes.dart';
 import 'gaze_slider_step.dart';

@@ -24,7 +24,7 @@ class KeyboardLauncherButton extends ConsumerStatefulWidget {
   });
 
   final String route;
-  final KeyboardType type;
+  final GazeKeyboardType type;
   final String label;
   final String placeholder;
   final IconData icon;
@@ -55,11 +55,11 @@ class _KeyboardLauncherButtonState extends ConsumerState<KeyboardLauncherButton>
         node: _focusNode,
         route: ExampleRoutes.keyboard,
         placeholder: widget.placeholder,
-        language: Language.english,
+        language: GazeKeyboardLanguage.english,
         type: widget.type,
         controller: _controller,
         undoHistoryController: _undoHistoryController,
-        selectedKeyboardPlatformType: KeyboardPlatformType.mobile,
+        selectedKeyboardPlatformType: GazeKeyboardPlatformType.mobile,
       ),
       () => gaze.currentRoute = ExampleRoutes.keyboard,
       (ctx) => Navigator.of(ctx).pop(),

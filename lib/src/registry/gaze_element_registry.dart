@@ -8,8 +8,8 @@ import 'dart:collection';
 
 import 'package:flutter/widgets.dart';
 
-import '../core/element_data.dart';
 import '../core/extensions.dart';
+import '../core/gaze_element_data.dart';
 
 /// The registered gaze elements (everything except pointer views) and their cached paint bounds.
 class GazeElementRegistry {

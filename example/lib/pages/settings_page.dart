@@ -133,7 +133,7 @@ class SettingsPage extends ConsumerWidget {
         _SliderCard(
           title: 'Click volume',
           description: 'Volume of the click the keyboard keys and keyboard buttons play when selected (other buttons are silent); 0 turns it off.',
-          values: [for (final volume in SoundVolume.values) volume.value],
+          values: [for (final volume in GazeClickSoundVolume.values) volume.value],
           value: ref.watch(state.clickSoundVolume),
           onChanged: (v) => editAndPreviewSound((s) => s.copyWith(clickSoundVolume: v)),
           defaultValue: gazeInteractiveDefaultClickSoundVolume,
@@ -144,7 +144,7 @@ class SettingsPage extends ConsumerWidget {
           child: GazeToggleButtons(
             route: _route,
             buttons: [
-              for (final type in SoundType.values)
+              for (final type in GazeClickSoundType.values)
                 GazeToggleButton(
                   active: soundType == type.name,
                   label: Text(type.name),

@@ -24,12 +24,13 @@ const _theme = GazeTheme(
   scrollIndicatorActiveIcon: Color(0xFF000000),
 );
 
-GazeKeyboardState _state() => GazeKeyboardState(controller: TextEditingController(), route: 'test', selectedKeyboardPlatformType: KeyboardPlatformType.desktop);
+GazeKeyboardState _state() =>
+    GazeKeyboardState(controller: TextEditingController(), route: 'test', selectedKeyboardPlatformType: GazeKeyboardPlatformType.desktop);
 
 Future<void> _pump(WidgetTester tester, Widget child, {GazeTheme theme = _theme, Color primary = const Color(0xFF00BBBB)}) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [gazeInteractiveProvider.overrideWithValue(GazeInteractiveState(settingsStore: InMemoryGazeSettingsStore()))],
+      overrides: [gazeInteractiveProvider.overrideWithValue(GazeInteractiveState(settingsStore: GazeInMemorySettingsStore()))],
       child: MaterialApp(
         theme: ThemeData(primaryColor: primary, extensions: [theme]),
         home: Scaffold(
@@ -70,7 +71,7 @@ void main() {
     await _pump(
       tester,
       Expanded(
-        child: UndoButton(state: state, node: FocusNode()),
+        child: GazeKeyboardUndoButton(state: state, node: FocusNode()),
       ),
     );
     final button = tester.widget<GazeButton>(find.byType(GazeButton));
@@ -86,7 +87,7 @@ void main() {
     await _pump(
       tester,
       Expanded(
-        child: DeleteButton(state: state, node: FocusNode()),
+        child: GazeKeyboardDeleteButton(state: state, node: FocusNode()),
       ),
     );
     // Empty text: disabled.

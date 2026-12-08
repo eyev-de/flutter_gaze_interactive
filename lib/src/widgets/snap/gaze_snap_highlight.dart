@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/gaze_pointer_style.dart';
 import 'gaze_pointer_ring.dart';
-import 'snap_highlight_box.dart';
+import 'gaze_snap_highlight_box.dart';
 
 /// Duration of the click-confirm pulse that plays when [GazeSnapHighlight.fireTick] changes.
 const Duration _firePulseDuration = Duration(milliseconds: 340);
@@ -80,7 +80,7 @@ class _GazeSnapHighlightState extends State<GazeSnapHighlight> with TickerProvid
   /// first touched from dispose() would look up a deactivated ancestor and assert.
   late final AnimationController _firePulse;
 
-  /// Linear 0 = pointer ring at the real gaze, 1 = highlight box on the target; eased per direction ([_opening], see [snapMorphEased]).
+  /// Linear 0 = pointer ring at the real gaze, 1 = highlight box on the target; eased per direction ([_opening], see [gazeSnapMorphEased]).
   late final AnimationController _morph;
   bool _opening = true;
 
@@ -94,7 +94,7 @@ class _GazeSnapHighlightState extends State<GazeSnapHighlight> with TickerProvid
   void initState() {
     super.initState();
     _firePulse = AnimationController(vsync: this, duration: _firePulseDuration);
-    _morph = AnimationController(vsync: this, duration: snapMorphDuration);
+    _morph = AnimationController(vsync: this, duration: gazeSnapMorphDuration);
     // Mounted while already snapped (page switch): show the box right away instead of replaying the morph.
     _target = widget.targetRect;
     _targetRadius = widget.targetBorderRadius;
@@ -121,7 +121,7 @@ class _GazeSnapHighlightState extends State<GazeSnapHighlight> with TickerProvid
   /// re-mapped to keep the eased one continuous (no jump when a close is interrupted by the next snap, or vice versa).
   void _morphTo({required bool opening}) {
     if (opening != _opening && _morph.isAnimating) {
-      final shown = snapMorphEased(_morph.value, opening: _opening);
+      final shown = gazeSnapMorphEased(_morph.value, opening: _opening);
       _morph.value = opening ? 1 - math.pow(1 - shown, 1 / 3).toDouble() : math.pow(shown, 1 / 3).toDouble();
     }
     _opening = opening;
@@ -154,7 +154,7 @@ class _GazeSnapHighlightState extends State<GazeSnapHighlight> with TickerProvid
             gaze: widget.rawGaze,
             progress: widget.progress,
             // Without the free ring (another layer draws the gaze ring) the box must not morph out of a second ring: it appears as the box right away.
-            morph: widget.showRingWhenFree ? snapMorphEased(_morph.value, opening: _opening) : 1,
+            morph: widget.showRingWhenFree ? gazeSnapMorphEased(_morph.value, opening: _opening) : 1,
             firePulse: _firePulse,
           );
         },
@@ -186,7 +186,7 @@ class _FreeRing extends StatelessWidget {
   }
 }
 
-/// The running morph / snapped state: contraction and hop tweens around [SnapMorph].
+/// The running morph / snapped state: contraction and hop tweens around [GazeSnapMorph].
 class _SnapMorphLayer extends StatelessWidget {
   const _SnapMorphLayer({
     required this.style,
@@ -204,7 +204,7 @@ class _SnapMorphLayer extends StatelessWidget {
   final Offset gaze;
   final double progress;
 
-  /// Eased, see [snapMorphEased].
+  /// Eased, see [gazeSnapMorphEased].
   final double morph;
   final Animation<double> firePulse;
 
@@ -226,7 +226,7 @@ class _SnapMorphLayer extends StatelessWidget {
         // target itself.
         return TweenAnimationBuilder<_SnapShape>(
           tween: _SnapShapeTween(end: _SnapShape(target, targetRadius)),
-          duration: snapHopDuration,
+          duration: gazeSnapHopDuration,
           curve: Curves.easeOutCubic,
           builder: (context, shape, _) {
             final box = shape.rect.inflate(inflatePx);
@@ -236,7 +236,7 @@ class _SnapMorphLayer extends StatelessWidget {
                 Positioned.fill(
                   child: AnimatedBuilder(
                     animation: firePulse,
-                    builder: (context, _) => SnapMorph(
+                    builder: (context, _) => GazeSnapMorph(
                       style: style,
                       gaze: gaze,
                       box: box,

@@ -17,7 +17,7 @@ lib/
   src/
     gaze_interactive_state.dart     # GazeInteractiveState: thin facade composing the parts below
     gaze_interactive_provider.dart  # gazeInteractiveProvider
-    context.dart        # GazeContext widget
+    gaze_context.dart   # GazeContext widget
     core/               # Core utilities, models, extensions, constants, clock, ref holder
     registry/           # GazeElementRegistry (registered elements, cached bounds), GazeBoundsRefresher
     hit_test/           # GazeHitTester (sweep for non-selectables), GazeSweepGate (movement gate)
@@ -36,13 +36,13 @@ lib/
       pointer/          # Gaze pointer view and state
       scrollable/       # Gaze-controlled scrolling
       slider/           # GazeSlider: discrete steps as round snap targets (+ sizes, colors, track, layout)
-      snap/             # Snap visuals: GazePointerRing, GazeSnapHighlight, SnapHighlightBox
+      snap/             # Snap visuals: GazePointerRing, GazeSnapHighlight, GazeSnapHighlightBox
       switch_button/    # Toggle switch
       toggle_buttons/   # Toggle button group
       date_picker/      # Date picker
-      view.dart         # GazeView base widget
-      text_field.dart   # GazeTextField
-      radio_button.dart # GazeRadioButton
+      gaze_view.dart    # GazeView base widget
+      gaze_text_field.dart   # GazeTextField
+      gaze_radio_button.dart # GazeRadioButton
 example/                # Example app (own pubspec and tests; optional Skyle tracker input in example/lib/tracker/)
 test/                   # Tests
 ```
@@ -53,7 +53,7 @@ test/                   # Tests
 - Speech-to-text and the click sound sit behind `GazeSpeechInput` / `GazeSoundPlayer` (`lib/src/services/`); hosts pass their own to `GazeInteractiveState`, the defaults are the speech_to_text / audioplayers adapters (no plugin access before first use).
 - Nothing under `lib/src` imports `lib/api.dart`; `api.dart` exports with explicit `show` lists only.
 - Provided via `gazeInteractiveProvider` (Riverpod Provider), created with a `GazeSettingsStore`.
-- User settings (dwell times, pointer style, sound, scroll factor, keyboard sizes, etc.) are one immutable `GazeSettings` (`lib/src/settings/`). `GazeSettingsController` holds the current value and saves changes through the `GazeSettingsStore`; `state.settings` (a `GazeSettingsNotifier` provider) follows it and the per-setting providers (`state.duration`, ...) select from it. `SharedPreferencesGazeSettingsStore` (the only file that imports shared_preferences) keeps the existing preference keys; `readOnly: true` is for secondary engines.
+- User settings (dwell times, pointer style, sound, scroll factor, keyboard sizes, etc.) are one immutable `GazeSettings` (`lib/src/settings/`). `GazeSettingsController` holds the current value and saves changes through the `GazeSettingsStore`; `state.settings` (a `GazeSettingsNotifier` provider) follows it and the per-setting providers (`state.duration`, ...) select from it. `GazeSharedPreferencesSettingsStore` (the only file that imports shared_preferences) keeps the existing preference keys; `readOnly: true` is for secondary engines.
 - No host-specific look, text or data in the library: colors come from `GazeTheme.of(context)` (registered in `ThemeData.extensions`, else derived from the `ColorScheme`), texts from `GazeStrings.of(context)` (a `GazeStringsScope` above), mail completions and keyboard language/platform type are `GazeKeyboardState` parameters. No `dart:io`: platform checks go through `GazePlatform` (`defaultTargetPlatform`), the system locale through `systemLocale()`.
 - Generated files (`*.g.dart`, `*.freezed.dart`) are created by `build_runner`.
 
@@ -83,8 +83,8 @@ cd example && fvm flutter run -d macos
 - Prefer relative imports within `lib/`
 - Prefer `const` constructors
 - All public APIs are exported through `lib/api.dart` with explicit `show` clauses
-- File naming: snake_case with `.dart` extension; enums use `.enum.dart`, models use `.model.dart`, providers use `.provider.dart`
-- Widget files sometimes use dot-notation: e.g., `copy.button.dart`, `pointer_view.provider.dart`
+- File naming: snake_case with `.dart` extension; a file is named after the public class it holds (`GazeButton` in `gaze_button.dart`, keyboard utility buttons `gaze_keyboard_copy_button.dart`); enums use `.enum.dart`, models use `.model.dart`, providers use `.provider.dart`, notifiers `.notifier.dart`, extensions `.extension.dart`
+- Public naming (APPS-253): every symbol exported by `lib/api.dart` starts with `Gaze` (types; keyboard-specific ones `GazeKeyboard`) or `gaze` (functions, providers, constants); `test/architecture/layer_rules_test.dart` checks it
 - Every Dart file (lib, test, example) starts with exactly this header - the copyright sign is wanted, the one deliberate exception to ASCII-only:
   ```
   //  Gaze Interactive

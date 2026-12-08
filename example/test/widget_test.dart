@@ -15,7 +15,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    final state = GazeInteractiveState(settingsStore: InMemoryGazeSettingsStore());
+    final state = GazeInteractiveState(settingsStore: GazeInMemorySettingsStore());
     await tester.pumpWidget(GazeContext(state: state, child: const MyApp()));
     await tester.pump();
 
@@ -50,7 +50,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    final state = GazeInteractiveState(settingsStore: InMemoryGazeSettingsStore());
+    final state = GazeInteractiveState(settingsStore: GazeInMemorySettingsStore());
     await tester.pumpWidget(GazeContext(state: state, child: const MyApp()));
     await tester.pump();
 
@@ -73,7 +73,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    final state = GazeInteractiveState(settingsStore: InMemoryGazeSettingsStore());
+    final state = GazeInteractiveState(settingsStore: GazeInMemorySettingsStore());
     await tester.pumpWidget(GazeContext(state: state, child: const MyApp()));
     await tester.pump();
 

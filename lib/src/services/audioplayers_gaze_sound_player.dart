@@ -7,8 +7,8 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 
-import '../core/sound_type.enum.dart';
-import '../core/sound_volume.enum.dart';
+import '../core/gaze_click_sound_type.enum.dart';
+import '../core/gaze_click_sound_volume.enum.dart';
 import 'gaze_sound_player.dart';
 import 'serial_job_queue.dart';
 
@@ -40,7 +40,7 @@ class _ClickPlayer {
     }
   }
 
-  Future<void> load(SoundType type, int generation) async {
+  Future<void> load(GazeClickSoundType type, int generation) async {
     await player.setSource(AssetSource(type.source));
     loadedGeneration = generation;
   }
@@ -61,7 +61,7 @@ class AudioplayersGazeSoundPlayer implements GazeSoundPlayer {
 
   List<_ClickPlayer>? _pool;
   int _next = 0;
-  SoundType? _type;
+  GazeClickSoundType? _type;
 
   /// Bumped on every sound type change; jobs of an older generation are dropped.
   int _generation = 0;
@@ -74,7 +74,7 @@ class AudioplayersGazeSoundPlayer implements GazeSoundPlayer {
   }
 
   /// Makes [type] the current type and (re)loads all players when it changed. Synchronous part only, returns the pool.
-  List<_ClickPlayer> _prepare(SoundType type) {
+  List<_ClickPlayer> _prepare(GazeClickSoundType type) {
     final pool = _ensurePool();
     if (_type != type) {
       _type = type;
@@ -87,8 +87,8 @@ class AudioplayersGazeSoundPlayer implements GazeSoundPlayer {
   }
 
   @override
-  Future<void> playClick({required SoundType type, required SoundVolume volume}) {
-    if (volume == SoundVolume.val0) return Future<void>.value();
+  Future<void> playClick({required GazeClickSoundType type, required GazeClickSoundVolume volume}) {
+    if (volume == GazeClickSoundVolume.val0) return Future<void>.value();
     final pool = _prepare(type);
     final generation = _generation;
     final p = pool[_next];

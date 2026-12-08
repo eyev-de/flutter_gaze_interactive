@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gaze_interactive/api.dart';
 import 'package:gaze_interactive/src/keyboard/page/keyboard_mail_completions.dart';
 
-GazeKeyboardState _state({List<String>? mailCompletions, Language? language, KeyboardPlatformType? platform}) => GazeKeyboardState(
+GazeKeyboardState _state({List<String>? mailCompletions, GazeKeyboardLanguage? language, GazeKeyboardPlatformType? platform}) => GazeKeyboardState(
   controller: TextEditingController(),
   route: 'test',
   language: language,
@@ -29,23 +29,23 @@ void main() {
     });
 
     test('the language is German for German locales and English otherwise', () {
-      expect(Language.fromLocale(const Locale('de', 'AT')), Language.german);
-      expect(Language.fromLocale(const Locale('en', 'US')), Language.english);
-      expect(Language.fromLocale(const Locale('fr')), Language.english);
-      expect(_state(language: Language.german).language, Language.german);
-      expect(_state().language, Language.system);
+      expect(GazeKeyboardLanguage.fromLocale(const Locale('de', 'AT')), GazeKeyboardLanguage.german);
+      expect(GazeKeyboardLanguage.fromLocale(const Locale('en', 'US')), GazeKeyboardLanguage.english);
+      expect(GazeKeyboardLanguage.fromLocale(const Locale('fr')), GazeKeyboardLanguage.english);
+      expect(_state(language: GazeKeyboardLanguage.german).language, GazeKeyboardLanguage.german);
+      expect(_state().language, GazeKeyboardLanguage.system);
     });
 
     test('the platform type follows the target platform unless the host passes one', () {
       for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
         debugDefaultTargetPlatformOverride = platform;
-        expect(_state().keyboardPlatformType, KeyboardPlatformType.mobile);
+        expect(_state().keyboardPlatformType, GazeKeyboardPlatformType.mobile);
       }
       for (final platform in [TargetPlatform.macOS, TargetPlatform.windows, TargetPlatform.linux]) {
         debugDefaultTargetPlatformOverride = platform;
-        expect(_state().keyboardPlatformType, KeyboardPlatformType.desktop);
+        expect(_state().keyboardPlatformType, GazeKeyboardPlatformType.desktop);
       }
-      expect(_state(platform: KeyboardPlatformType.mobile).keyboardPlatformType, KeyboardPlatformType.mobile);
+      expect(_state(platform: GazeKeyboardPlatformType.mobile).keyboardPlatformType, GazeKeyboardPlatformType.mobile);
       debugDefaultTargetPlatformOverride = null;
     });
   });
@@ -54,13 +54,13 @@ void main() {
     final state = GazeKeyboardState(
       controller: TextEditingController(),
       route: 'test',
-      type: KeyboardType.email,
-      selectedKeyboardPlatformType: KeyboardPlatformType.desktop,
+      type: GazeKeyboardType.email,
+      selectedKeyboardPlatformType: GazeKeyboardPlatformType.desktop,
       mailCompletions: const ['@example.org', '@example.net'],
     );
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [gazeInteractiveProvider.overrideWithValue(GazeInteractiveState(settingsStore: InMemoryGazeSettingsStore()))],
+        overrides: [gazeInteractiveProvider.overrideWithValue(GazeInteractiveState(settingsStore: GazeInMemorySettingsStore()))],
         child: MaterialApp(
           home: Scaffold(
             body: KeyboardMailCompletions(state: state, node: FocusNode()),
