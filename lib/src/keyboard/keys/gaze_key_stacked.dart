@@ -13,7 +13,7 @@ import '../sizes/gaze_keyboard_size_constants.dart';
 /// Two characters on top of each other on a key: the first at the bottom, the second on top (shown alone while shift is active).
 class KeyboardKeyStackedString extends StatelessWidget {
   /// Creates the stacked characters of [characters] on a key of [backgroundColor].
-  KeyboardKeyStackedString({super.key, required this.characters, required this.backgroundColor, this.shift = false, this.textStyle});
+  KeyboardKeyStackedString({super.key, required this.characters, required this.backgroundColor, this.shift = false, this.textStyle, this.disabled = false});
 
   /// Whether shift is active: shows only the top character.
   final bool shift;
@@ -27,12 +27,16 @@ class KeyboardKeyStackedString extends StatelessWidget {
   /// Color of the key, decides the color of the characters.
   final Color backgroundColor;
 
+  /// Whether the key is disabled: the characters use [GazeTheme.disabledContent].
+  final bool disabled;
+
   /// Font size of the top character before scaling (the bottom one is slightly larger).
   final double defaultFontSize = 17;
 
   @override
   Widget build(BuildContext context) {
-    final textColor = backgroundColor.onColor(theme: GazeTheme.of(context), disabled: false);
+    final theme = GazeTheme.of(context);
+    final textColor = disabled ? theme.disabledContent : backgroundColor.onColor(theme: theme);
     final top = characters.length >= 2 ? characters[1] : '';
     final bottom = characters.first;
     // Scale the stacked defaults relative to the user-chosen key font size so
@@ -54,7 +58,7 @@ class KeyboardKeyStackedString extends StatelessWidget {
 /// Two [Text] widgets on top of each other on a key: the first at the bottom, the second on top (shown alone while shift is active).
 class KeyboardKeyStackedText extends StatelessWidget {
   /// Creates the stacked [texts] on a key of [backgroundColor].
-  KeyboardKeyStackedText({super.key, required this.backgroundColor, required this.texts, this.shift = false, this.textStyle});
+  KeyboardKeyStackedText({super.key, required this.backgroundColor, required this.texts, this.shift = false, this.textStyle, this.disabled = false});
 
   /// Whether shift is active: shows only the top text.
   final bool shift;
@@ -68,12 +72,16 @@ class KeyboardKeyStackedText extends StatelessWidget {
   /// Color of the key, decides the color of the texts.
   final Color backgroundColor;
 
+  /// Whether the key is disabled: the texts use [GazeTheme.disabledContent].
+  final bool disabled;
+
   /// Font size of the top text before scaling (the bottom one is slightly larger).
   final double defaultFontSize = 18;
 
   @override
   Widget build(BuildContext context) {
-    final textColor = backgroundColor.onColor(theme: GazeTheme.of(context), disabled: false);
+    final theme = GazeTheme.of(context);
+    final textColor = disabled ? theme.disabledContent : backgroundColor.onColor(theme: theme);
     final top = texts.length >= 2 ? texts[1] : Container();
     final bottom = texts.first;
     // Scale the stacked defaults relative to the user-chosen key font size so
@@ -95,7 +103,7 @@ class KeyboardKeyStackedText extends StatelessWidget {
 /// Two icons on top of each other on a key: the first at the bottom, the second on top (shown alone while shift is active).
 class KeyboardKeyStackedIcon extends StatelessWidget {
   /// Creates the stacked [icons].
-  const KeyboardKeyStackedIcon({super.key, required this.icons, this.shift = false, this.size});
+  const KeyboardKeyStackedIcon({super.key, required this.icons, this.shift = false, this.size, this.color});
 
   /// Whether shift is active: shows only the top icon.
   final bool shift;
@@ -106,13 +114,16 @@ class KeyboardKeyStackedIcon extends StatelessWidget {
   /// Size of the icons; `null` = the icon theme size.
   final double? size;
 
+  /// Color of the icons; `null` = the icon theme color.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
-    final top = icons.length >= 2 ? Icon(icons[1], size: size) : Container();
+    final top = icons.length >= 2 ? Icon(icons[1], size: size, color: color) : Container();
     return _KeyboardKeyStacked(
       shift: shift,
       topWidget: top,
-      bottomWidget: Icon(icons.first, size: size),
+      bottomWidget: Icon(icons.first, size: size, color: color),
       shiftWidget: top,
     );
   }

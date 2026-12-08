@@ -34,12 +34,20 @@ Widget buildGazeKeyContent(
   required double iconSize,
 }) {
   final gazeTheme = GazeTheme.of(context);
-  final signColor = backgroundColor.onColor(theme: gazeTheme, disabled: disabled);
+  final signColor = disabled ? gazeTheme.disabledContent : backgroundColor.onColor(theme: gazeTheme);
   final textStyle = TextStyle(fontSize: fontSize, color: signColor);
   switch (content) {
     case final List<dynamic> list:
       if (stacked && !signs) {
-        return _GazeKeyStacked(characters: list, textStyle: textStyle, shift: shift, backgroundColor: backgroundColor, iconSize: iconSize);
+        return _GazeKeyStacked(
+          characters: list,
+          textStyle: textStyle,
+          shift: shift,
+          backgroundColor: backgroundColor,
+          iconSize: iconSize,
+          disabled: disabled,
+          iconColor: signColor,
+        );
       }
       final cntnt = (keyboardState.keyboardPlatformType == KeyboardPlatformType.mobile && keyboardState.type != KeyboardType.speak)
           ? gazeKeyVariant(list: list, signs: signs, shift: shift)
@@ -74,24 +82,46 @@ Widget buildGazeKeyContent(
 }
 
 class _GazeKeyStacked extends StatelessWidget {
-  const _GazeKeyStacked({required this.characters, required this.textStyle, required this.backgroundColor, required this.iconSize, this.shift = false});
+  const _GazeKeyStacked({
+    required this.characters,
+    required this.textStyle,
+    required this.backgroundColor,
+    required this.iconSize,
+    required this.disabled,
+    required this.iconColor,
+    this.shift = false,
+  });
 
   final List<dynamic> characters;
   final TextStyle textStyle;
   final bool shift;
   final Color backgroundColor;
   final double iconSize;
+  final bool disabled;
+  final Color iconColor;
 
   @override
   Widget build(BuildContext context) {
     if (characters.isEmpty) return Container();
     if (characters.first is String) {
-      return KeyboardKeyStackedString(characters: characters as List<String>, shift: shift, backgroundColor: backgroundColor, textStyle: textStyle);
+      return KeyboardKeyStackedString(
+        characters: characters as List<String>,
+        shift: shift,
+        backgroundColor: backgroundColor,
+        textStyle: textStyle,
+        disabled: disabled,
+      );
     }
     if (characters.first is Text) {
-      return KeyboardKeyStackedText(texts: List<Text>.from(characters), shift: shift, backgroundColor: backgroundColor, textStyle: textStyle);
+      return KeyboardKeyStackedText(
+        texts: List<Text>.from(characters),
+        shift: shift,
+        backgroundColor: backgroundColor,
+        textStyle: textStyle,
+        disabled: disabled,
+      );
     }
-    if (characters.first is IconData) return KeyboardKeyStackedIcon(icons: characters as List<IconData>, shift: shift, size: iconSize);
+    if (characters.first is IconData) return KeyboardKeyStackedIcon(icons: characters as List<IconData>, shift: shift, size: iconSize, color: iconColor);
     return Container();
   }
 }

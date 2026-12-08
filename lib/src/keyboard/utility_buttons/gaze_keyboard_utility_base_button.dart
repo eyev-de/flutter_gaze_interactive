@@ -34,6 +34,7 @@ class GazeKeyboardUtilityBaseButton extends ConsumerWidget {
     this.reselectable = false,
     this.horizontal = false,
     this.gazeInteractive = true,
+    this.disabled = false,
     this.dwellMs,
   });
 
@@ -46,7 +47,7 @@ class GazeKeyboardUtilityBaseButton extends ConsumerWidget {
   /// The keyboard state; the button is disabled while its [GazeKeyboardState.disableStateProvider] is set. `null` = never disabled.
   final GazeKeyboardState? state;
 
-  /// Color of the icon; `null` = the contrast color of the button.
+  /// Color of the icon while enabled; `null` = the contrast color of the button (also the color of the label).
   final Color? iconColor;
 
   /// The label under the icon; `null` = icon only.
@@ -76,15 +77,20 @@ class GazeKeyboardUtilityBaseButton extends ConsumerWidget {
   /// Whether the button reacts to gaze dwell.
   final bool gazeInteractive;
 
+  /// Whether the button is disabled: [GazeTheme.disabledButton] background, [GazeTheme.disabledContent] icon and label, not gaze interactive.
+  /// Also set while the keyboard is disabled through [state].
+  final bool disabled;
+
   /// Dwell time override of this button in ms; `null` = the keyboard dwell time ([GazeDwellGroup.keyboard]) applies.
   final int? dwellMs;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final disabled = state != null && ref.watch(state!.disableStateProvider);
+    final disabled = this.disabled || (state != null && ref.watch(state!.disableStateProvider));
     final gazeTheme = GazeTheme.of(context);
     final buttonColor = disabled ? gazeTheme.disabledButton : backgroundColor ?? gazeTheme.accent.disabled;
-    final signColor = buttonColor.onColor(theme: gazeTheme, disabled: disabled);
+    // Icon and label always share one color: the disabled content, or the contrast color of the actual background.
+    final signColor = disabled ? gazeTheme.disabledContent : buttonColor.onColor(theme: gazeTheme);
 
     // The utility buttons have their own font / icon size settings, independent
     // from the regular keys: a configured size (> 0) wins, otherwise the size
@@ -101,11 +107,11 @@ class GazeKeyboardUtilityBaseButton extends ConsumerWidget {
           // Publish the resolved sizes so widgets outside the keyboard (e.g. the talk speak / clear buttons) can match it.
           ref.read(gazeKeyboardComputedUtilityFontSizeProvider.notifier).publish(fontSize);
           ref.read(gazeKeyboardComputedUtilityIconSizeProvider.notifier).publish(iconSize);
-          // Callers that pass no textStyle keep the default text color.
-          final labelStyle = textStyle == null ? TextStyle(fontSize: fontSize) : textStyle!.copyWith(color: signColor, fontSize: fontSize);
+          final labelStyle = (textStyle ?? const TextStyle()).copyWith(color: iconColor != null && !disabled ? iconColor : signColor, fontSize: fontSize);
           return GazeButton(
-            onTap: () => onTap?.call(), // should not be null -> avoid disabled state
+            onTap: onTap == null ? null : () => onTap!.call(),
             color: buttonColor,
+            disabledColor: buttonColor,
             properties: GazeButtonProperties(
               route: route,
               animationDuration: dwellMs,
@@ -114,9 +120,9 @@ class GazeKeyboardUtilityBaseButton extends ConsumerWidget {
               reselectable: reselectable,
               borderRadius: borderRadius,
               innerPadding: innerPadding,
-              gazeInteractive: gazeInteractive,
+              gazeInteractive: gazeInteractive && !disabled,
               direction: horizontal ? Axis.horizontal : Axis.vertical,
-              icon: Icon(icon, color: iconColor ?? signColor, size: iconSize),
+              icon: Icon(icon, color: iconColor != null && !disabled ? iconColor : signColor, size: iconSize),
               text: text != null
                   ? Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 6),

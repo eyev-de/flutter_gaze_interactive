@@ -37,17 +37,13 @@ class SelectButton extends GazeKeyboardUtilityButton {
       if (next == '' && selecting) ref.read(state.selectingStateProvider.notifier).set(false);
     });
 
-    final enabledColor = selecting ? theme.accent : theme.accent.disabled;
-    final backgroundColor = disabled ? theme.accent.disabled : enabledColor;
+    final backgroundColor = selecting ? theme.accent : theme.accent.disabled;
     return GazeKeyboardUtilityBaseButton(
       text: label ?? strings.select,
       route: state.route,
       icon: MdiIcons.select,
-      gazeInteractive: disabled == false,
-      iconColor: backgroundColor.onColor(theme: theme, disabled: disabled),
-      textStyle: TextStyle(
-        color: backgroundColor.onColor(theme: theme, disabled: disabled),
-      ),
+      state: state,
+      disabled: disabled,
       backgroundColor: backgroundColor,
       onTap: disabled
           ? null

@@ -13,13 +13,11 @@ const _steps = [10, 20, 30, 40];
 
 const _theme = GazeTheme(
   accent: Color(0xFF00AA00),
-  onAccent: Color(0xFF222222),
   surface: Color(0xFF101010),
   onSurface: Color(0xFFEEEEEE),
   disabledContent: Color(0xFF555555),
   panel: Color(0xFF666666),
   destructive: Color(0xFF777777),
-  onDestructive: Color(0xFF888888),
   disabledButton: Color(0xFF999999),
   scrollIndicator: Color(0xFFAAAAAA),
   scrollIndicatorIcon: Color(0xFFBBBBBB),

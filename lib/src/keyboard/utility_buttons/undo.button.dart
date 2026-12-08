@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/gaze_platform.dart';
 import '../../l10n/gaze_strings.dart';
-import '../../theme/gaze_theme.dart';
 import '../text/text_editing_controller_notifier.dart';
 import 'gaze_keyboard_utility_base_button.dart';
 import 'gaze_keyboard_utility_button.dart';
@@ -28,7 +27,6 @@ class UndoButton extends GazeKeyboardUtilityButton {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = GazeStrings.of(context);
-    final theme = GazeTheme.of(context);
     final canUndo = ref.watch(undoControllerProvider);
     final selecting = ref.watch(state.selectingStateProvider);
     final disabled = ref.watch(state.disableStateProvider);
@@ -36,10 +34,10 @@ class UndoButton extends GazeKeyboardUtilityButton {
     return GazeKeyboardUtilityBaseButton(
       text: label ?? strings.undo,
       route: state.route,
-      gazeInteractive: enable == true,
-      iconColor: enable == true ? theme.onSurface : theme.disabledContent,
+      state: state,
+      disabled: enable == false,
       icon: GazePlatform.isApple ? CupertinoIcons.arrow_turn_up_left : Icons.undo,
-      textStyle: (textStyle ?? const TextStyle()).copyWith(color: enable == true ? theme.onSurface : theme.disabledContent),
+      textStyle: textStyle,
       onTap: enable == true ? () => {node.requestFocus(), state.undoHistoryController?.undo()} : null,
     );
   }

@@ -72,11 +72,11 @@ class GazeKey extends ConsumerWidget {
     // Current shift / caps lock state
     final shiftState = shift ^ capsLock;
     final signsState = ref.watch(keyboardState.signsStateProvider);
-    final changeColor = type == GazeKeyType.caps && capsLock || type == GazeKeyType.shift && shift;
     final widgetColor = gazeKeyVariantColor(colors: colors, signs: signsState, shift: shiftState);
     final gazeTheme = GazeTheme.of(context);
     final tileColor = color ?? (accent ? gazeTheme.accent : gazeTheme.accent.disabled);
-    final defaultColor = type.defaultColor(customColor: Theme.of(context).primaryColor, fallbackColor: widgetColor ?? tileColor);
+    // Special keys (shift, caps, 123/abc, enter, tab, close) use the full accent of the theme unless the host passes an explicit [color].
+    final defaultColor = type.defaultColor(customColor: color ?? gazeTheme.accent, fallbackColor: widgetColor ?? tileColor);
 
     // if disabled -> keyboard buttons should not be clickable (gaze interactive)
     final disabled = ref.watch(keyboardState.disableStateProvider);
@@ -86,9 +86,8 @@ class GazeKey extends ConsumerWidget {
     final fontSize = ref.watch(gazeKeyboardFontSizeProvider);
     final iconSize = ref.watch(gazeKeyboardIconSizeProvider);
 
-    final baseColor = changeColor ? Theme.of(context).primaryColor : defaultColor;
-    final baseDisabledColor = type.defaultColor(customColor: gazeTheme.accent.background, fallbackColor: Colors.black);
-    final finalBackgroundColor = disabled ? baseDisabledColor : baseColor;
+    // One disabled look for every key, independent of the accent.
+    final finalBackgroundColor = disabled ? gazeTheme.disabledButton : defaultColor;
 
     // Whether this cell renders a button depends only on the content/state, not on
     // the size, so probe with the baseline sizes to detect blank (spacer) cells.
@@ -108,6 +107,7 @@ class GazeKey extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
         child: GazeButton(
           color: finalBackgroundColor,
+          disabledColor: gazeTheme.disabledButton,
           properties: GazeButtonProperties(
             innerPadding: EdgeInsets.zero,
             route: keyboardState.route,

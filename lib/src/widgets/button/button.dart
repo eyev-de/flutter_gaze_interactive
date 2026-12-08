@@ -127,7 +127,7 @@ class GazeButtonProperties {
 /// A button that is activated by gaze (dwell) or by a regular tap. Shows the text and icon of [properties], or a custom [child].
 class GazeButton extends ConsumerStatefulWidget {
   /// Creates a button; [child] replaces the text and icon of [properties].
-  GazeButton({super.key, required this.properties, this.child, this.color = Colors.transparent, this.onTap})
+  GazeButton({super.key, required this.properties, this.child, this.color = Colors.transparent, this.disabledColor, this.onTap})
     : assert(
         (child == null || properties.text == null) && (child == null || properties.icon == null),
         'You cannot specify a child widget as well as a text or icon. The child widget replaces all previously specified properties',
@@ -141,6 +141,9 @@ class GazeButton extends ConsumerStatefulWidget {
 
   /// Background color of the button; drawn with 30% opacity while the button is disabled. Transparent draws no background.
   final Color color;
+
+  /// Background of the button while it is disabled ([onTap] is `null`); `null` = [color] at 30% opacity (transparent stays transparent).
+  final Color? disabledColor;
 
   /// Called when the button is tapped or gazed at; `null` disables the button.
   final void Function()? onTap;
@@ -169,7 +172,7 @@ class _GazeButtonState extends ConsumerState<GazeButton> {
     final properties = widget.properties;
     final color = widget.color;
     final onTap = widget.onTap;
-    final disabledColor = color == Colors.transparent ? color : color.withValues(alpha: 0.3);
+    final disabledColor = widget.disabledColor ?? (color == Colors.transparent ? color : color.withValues(alpha: 0.3));
     return GazeTarget(
       onGazed: onTap != null ? _handleTap : null,
       wrappedKey: _wrappedKey,

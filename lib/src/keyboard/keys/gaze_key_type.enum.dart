@@ -41,7 +41,7 @@ enum GazeKeyType {
   /// Toggles between letters and signs.
   signs;
 
-  /// The key color of this type: [customColor] for the toggle and action keys, else [fallbackColor].
+  /// The key color of this type: [customColor] (the accent) for the toggle and action keys, else [fallbackColor].
   Color defaultColor({required Color customColor, required Color fallbackColor}) {
     return switch (this) {
       GazeKeyType.caps => customColor,

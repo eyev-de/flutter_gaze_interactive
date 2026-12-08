@@ -67,12 +67,10 @@ class DeleteAllButton extends GazeKeyboardUtilityButton {
     final labelText = label ?? GazeStrings.of(context).deleteAll;
     return GazeKeyboardUtilityBaseButton(
       route: route,
-      gazeInteractive: text != '',
       horizontal: labelText.isEmpty,
-      backgroundColor: text == '' ? theme.accent.disabled : theme.destructive.background,
+      backgroundColor: theme.destructive,
+      disabled: text == '',
       text: labelText.isEmpty ? null : labelText,
-      iconColor: text == '' ? theme.disabledContent : theme.onDestructive,
-      textStyle: TextStyle(color: text == '' ? theme.disabledContent : theme.onDestructive),
       icon: GazePlatform.isApple ? CupertinoIcons.delete : Icons.delete,
       onTap: text == ''
           ? null
@@ -124,7 +122,7 @@ class DeleteAllButton extends GazeKeyboardUtilityButton {
                             text: dialogCancelText ?? strings.cancel,
                             route: dialogRoute,
                             color: theme.destructive,
-                            textColor: theme.onDestructive,
+                            textColor: theme.destructive.onColor(theme: theme),
                             onTap: () => Navigator.of(dialogContext).pop(),
                           ),
                         ),
@@ -136,7 +134,7 @@ class DeleteAllButton extends GazeKeyboardUtilityButton {
                             text: dialogConfirmText ?? strings.delete,
                             route: dialogRoute,
                             color: theme.accent,
-                            textColor: theme.onAccent,
+                            textColor: theme.accent.onColor(theme: theme),
                             onTap: () {
                               controller.text = '';
                               Navigator.of(dialogContext).pop();

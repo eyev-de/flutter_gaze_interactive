@@ -40,13 +40,11 @@ abstract final class ExampleTheme {
   /// The colors of the library widgets (keyboard, slider, date picker, scroll indicators) in the example look.
   static const GazeTheme gazeTheme = GazeTheme(
     accent: accent,
-    onAccent: onAccent,
     surface: background,
     onSurface: text,
     disabledContent: textMuted,
     panel: surface,
     destructive: Color(0xFFE5484D),
-    onDestructive: text,
     disabledButton: surface,
     scrollIndicator: text,
     scrollIndicatorIcon: textMuted,

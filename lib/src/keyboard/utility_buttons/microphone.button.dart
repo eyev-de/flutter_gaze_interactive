@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pulsator/pulsator.dart';
 
 import '../../core/dwell_group.dart';
+import '../../core/extensions.dart';
 import '../../core/gaze_platform.dart';
 import '../../l10n/gaze_strings.dart';
 import '../../theme/gaze_theme.dart';
@@ -47,10 +48,10 @@ class MicrophoneButton extends GazeKeyboardUtilityButton {
   /// Color of the icon while the microphone is unavailable; `null` = [GazeTheme.disabledContent].
   final Color? disabledColor;
 
-  /// Color of the pulse while listening; `null` = the primary color of the theme.
+  /// Color of the pulse while listening; `null` = [GazeTheme.accent].
   final Color? highlightColor;
 
-  /// Color of the icon while listening; `null` = the [GazeTheme.onSurface].
+  /// Color of the icon while listening; `null` = the contrast color of the pulse.
   final Color? iconColor;
 
   /// Height of the button; `null` = as high as available.
@@ -166,11 +167,21 @@ class _MicrophoneButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gazeTheme = GazeTheme.of(context);
-    final color = highlightColor ?? Theme.of(context).primaryColor;
+    final color = highlightColor ?? gazeTheme.accent;
     const _loading = Center(child: SizedBox.square(dimension: 30, child: CircularProgressIndicator(strokeWidth: 2)));
     final _icon = isListening
-        ? PulseIcon(icon: icon, pulseColor: color, iconColor: iconColor ?? gazeTheme.onSurface, iconSize: 30, innerSize: 40, pulseSize: 80)
-        : SizedBox(width: 80, child: Icon(icon, size: 30, color: disabled ? disabledColor ?? gazeTheme.disabledContent : null));
+        ? PulseIcon(
+            icon: icon,
+            pulseColor: color,
+            iconColor: iconColor ?? color.onColor(theme: gazeTheme),
+            iconSize: 30,
+            innerSize: 40,
+            pulseSize: 80,
+          )
+        : SizedBox(
+            width: 80,
+            child: Icon(icon, size: 30, color: disabled ? disabledColor ?? gazeTheme.disabledContent : gazeTheme.accent.disabled.onColor(theme: gazeTheme)),
+          );
     return SizedBox(
       width: 80,
       child: GazeButton(

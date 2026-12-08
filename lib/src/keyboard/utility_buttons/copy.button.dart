@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/gaze_strings.dart';
-import '../../theme/gaze_theme.dart';
 import '../text/text_editing_controller_notifier.dart';
 import '../text/text_edits.extension.dart';
 import 'gaze_keyboard_utility_base_button.dart';
@@ -27,7 +26,6 @@ class CopyButton extends GazeKeyboardUtilityButton {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = GazeStrings.of(context);
-    final theme = GazeTheme.of(context);
     final selecting = ref.watch(state.selectingStateProvider);
     final wordSelected = ref.watch(state.selectingWordStateProvider);
     final disabled = (selecting && !wordSelected) || ref.watch(controllerTextProvider) == '' || ref.watch(state.disableStateProvider);
@@ -36,9 +34,8 @@ class CopyButton extends GazeKeyboardUtilityButton {
       state: state,
       icon: Icons.copy,
       route: state.route,
-      gazeInteractive: disabled == false,
-      iconColor: disabled ? theme.disabledContent : null,
-      textStyle: (textStyle ?? const TextStyle()).copyWith(color: disabled ? theme.disabledContent : null),
+      disabled: disabled,
+      textStyle: textStyle,
       onTap: disabled
           ? null
           : () {

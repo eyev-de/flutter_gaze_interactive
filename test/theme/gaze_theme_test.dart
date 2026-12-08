@@ -8,16 +8,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gaze_interactive/api.dart';
+import 'package:gaze_interactive/src/core/extensions.dart';
 
 const _custom = GazeTheme(
   accent: Color(0xFF111111),
-  onAccent: Color(0xFF222222),
   surface: Color(0xFF333333),
   onSurface: Color(0xFF444444),
   disabledContent: Color(0xFF555555),
   panel: Color(0xFF666666),
   destructive: Color(0xFF777777),
-  onDestructive: Color(0xFF888888),
   disabledButton: Color(0xFF999999),
   scrollIndicator: Color(0xFFAAAAAA),
   scrollIndicatorIcon: Color(0xFFBBBBBB),
@@ -49,11 +48,9 @@ void main() {
       const scheme = ColorScheme.dark();
       final theme = GazeTheme.fromColorScheme(scheme);
       expect(theme.accent, scheme.primary);
-      expect(theme.onAccent, scheme.onPrimary);
       expect(theme.surface, scheme.surface);
       expect(theme.onSurface, scheme.onSurface);
       expect(theme.destructive, scheme.error);
-      expect(theme.onDestructive, scheme.onError);
     });
 
     testWidgets('of() falls back to the colors of the ambient color scheme', (tester) async {
@@ -102,6 +99,27 @@ void main() {
       expect(_custom.lerp(other, 1).accent, const Color(0xFF333333));
       expect(_custom.lerp(other, 0).accent, _custom.accent);
       expect(_custom.lerp(null, 0.5), same(_custom));
+    });
+
+    group('contentOn', () {
+      test('is dark on a light background and light on a dark background', () {
+        expect(_custom.contentOn(const Color(0xFFFFE082)).computeLuminance(), lessThan(0.2));
+        expect(_custom.contentOn(const Color(0xFF1B5E20)).computeLuminance(), greaterThan(0.5));
+      });
+
+      test('blends a translucent background over the surface first', () {
+        const translucent = Color(0x6600AA00);
+        final lightSurface = _custom.copyWith(surface: Colors.white, onSurface: Colors.black);
+        final darkSurface = _custom.copyWith(surface: Colors.black, onSurface: Colors.white);
+        expect(lightSurface.contentOn(translucent).computeLuminance(), lessThan(0.2));
+        expect(darkSurface.contentOn(translucent).computeLuminance(), greaterThan(0.5));
+      });
+
+      test('equals the content color the keyboard picks (onColor)', () {
+        for (final color in const [Color(0xFFFFE082), Color(0xFF1B5E20), Color(0x6600AA00), Color(0xFF777777)]) {
+          expect(_custom.contentOn(color), color.onColor(theme: _custom));
+        }
+      });
     });
 
     testWidgets('a keyboard utility button takes its disabled content color from the registered theme', (tester) async {

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/dwell_group.dart';
+import '../../core/extensions.dart';
 import '../../theme/gaze_theme.dart';
 import '../../widgets/button/button.dart';
 import '../gaze_keyboard_state.dart';
@@ -39,6 +40,7 @@ class GazeKeyboardSubmitButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final label = state.submitLabel;
     final theme = GazeTheme.of(context);
+    final onAccent = theme.accent.onColor(theme: theme);
     // Without a label the button stays exactly what it always was: a bare icon, sized by the button itself.
     if (label == null) {
       return SizedBox(
@@ -48,7 +50,7 @@ class GazeKeyboardSubmitButton extends ConsumerWidget {
           color: theme.accent,
           properties: GazeButtonProperties(
             innerPadding: const EdgeInsets.all(0),
-            icon: Icon(state.submitIcon, color: theme.onAccent),
+            icon: Icon(state.submitIcon, color: onAccent),
             direction: Axis.horizontal,
             route: state.route,
             dwellGroup: GazeDwellGroup.keyboard,
@@ -71,13 +73,13 @@ class GazeKeyboardSubmitButton extends ConsumerWidget {
             color: theme.accent,
             properties: GazeButtonProperties(
               innerPadding: const EdgeInsets.all(0),
-              icon: Icon(state.submitIcon, color: theme.onAccent, size: iconSize),
+              icon: Icon(state.submitIcon, color: onAccent, size: iconSize),
               // Scale down only, so a long translation shrinks instead of overflowing the two-key wide button.
               text: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
                   label,
-                  style: TextStyle(color: theme.onAccent, fontSize: fontSize),
+                  style: TextStyle(color: onAccent, fontSize: fontSize),
                 ),
               ),
               // Icon over text (the default direction), the way every labelled utility button on this keyboard is built

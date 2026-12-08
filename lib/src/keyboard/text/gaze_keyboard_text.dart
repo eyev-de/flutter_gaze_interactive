@@ -5,7 +5,6 @@
 //
 
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 
 import '../../core/extensions.dart';
 import '../../theme/gaze_theme.dart';
@@ -106,6 +105,8 @@ class _GazeKeyboardTextWidgetState extends State<GazeKeyboardTextWidget> {
   @override
   Widget build(BuildContext context) {
     final theme = GazeTheme.of(context);
+    // The field is a faded accent on the surface: its text and cursor take the contrast color of what the user sees.
+    final fieldContent = theme.accent.disabled.onColor(theme: theme);
     return GazeScrollable(
       indicatorSize: GazeScrollableIndicatorSize.small,
       route: widget.state.route,
@@ -119,8 +120,8 @@ class _GazeKeyboardTextWidgetState extends State<GazeKeyboardTextWidget> {
           children: [
             Container(
               constraints: BoxConstraints(minHeight: widget.minHeight),
-              // readOnly below also blocks every hardware key; on desktop this wrapper feeds them into state.controller
-              // through the gaze keys' edit path while the field (or anything inside it) has the focus.
+              // readOnly below also blocks every hardware key; on desktop (and on mobile in debug builds) this wrapper feeds them
+              // into state.controller through the gaze keys' edit path while the field (or anything inside it) has the focus.
               child: GazeKeyboardHardwareKeys(
                 state: widget.state,
                 child: CupertinoTextField(
@@ -136,13 +137,13 @@ class _GazeKeyboardTextWidgetState extends State<GazeKeyboardTextWidget> {
                   minLines: 1,
                   undoController: widget.state.undoHistoryController,
                   maxLines: widget.maxLines,
-                  style: scrollCalculator.textStyle.copyWith(color: scrollCalculator.textStyle.color ?? theme.onSurface),
+                  style: scrollCalculator.textStyle.copyWith(color: scrollCalculator.textStyle.color ?? fieldContent),
                   padding: scrollCalculator.textFieldPadding,
                   focusNode: widget.node,
                   scrollController: widget.scrollController,
                   controller: widget.state.controller,
                   placeholder: widget.state.placeholder,
-                  cursorColor: theme.onSurface,
+                  cursorColor: fieldContent,
                   keyboardType: TextInputType.none,
                   suffix: widget.state.type != KeyboardType.email ? SizedBox(height: widget.minHeight, width: 70) : null,
                   decoration: BoxDecoration(color: theme.accent.disabled, borderRadius: const BorderRadius.all(Radius.circular(20))),
@@ -176,7 +177,6 @@ class _GazeKeyboardTextSuffix extends StatelessWidget {
         state: state,
         node: node,
         height: height,
-        iconColor: Theme.of(context).primaryColor.onColor(theme: GazeTheme.of(context), disabled: false),
         borderRadius: const BorderRadius.horizontal(right: Radius.circular(20)),
       ),
     );

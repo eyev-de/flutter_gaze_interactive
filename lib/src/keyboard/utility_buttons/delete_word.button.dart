@@ -7,7 +7,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/extensions.dart';
 import '../../l10n/gaze_strings.dart';
 import '../../theme/gaze_theme.dart';
 import '../text/text_editing_controller_notifier.dart';
@@ -33,11 +32,10 @@ class DeleteWordButton extends GazeKeyboardUtilityButton {
       text: label ?? strings.deleteWord,
       reselectable: true,
       route: state.route,
-      gazeInteractive: disabled == false,
       icon: CupertinoIcons.delete_left_fill,
-      backgroundColor: disabled ? theme.accent.disabled : theme.destructive.background,
-      textStyle: TextStyle(color: disabled ? theme.disabledContent : theme.onDestructive),
-      iconColor: disabled ? theme.disabledContent : theme.onDestructive,
+      backgroundColor: theme.destructive,
+      state: state,
+      disabled: disabled,
       onTap: disabled
           ? null
           : () {

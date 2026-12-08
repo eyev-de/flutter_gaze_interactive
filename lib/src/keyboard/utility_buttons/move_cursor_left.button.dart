@@ -32,8 +32,9 @@ class MoveCursorLeftButton extends GazeKeyboardUtilityButton {
       text: label ?? strings.cursor,
       reselectable: true,
       route: state.route,
+      state: state,
       icon: Icons.arrow_back,
-      gazeInteractive: disabled == false,
+      disabled: disabled,
       onTap: disabled
           ? null
           : () {

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/dwell_group.dart';
+import '../../core/extensions.dart';
 import '../../theme/gaze_theme.dart';
 import '../../widgets/button/button.dart';
 import '../gaze_keyboard_state.dart';
@@ -61,22 +62,26 @@ class _KeyboardMailCompletion extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = ref.watch(controllerTextProvider);
-    final usable = text == '' || text.contains('@');
+    final blocked = text == '' || text.contains('@');
     final theme = GazeTheme.of(context);
     return Flexible(
       child: Padding(
         padding: const EdgeInsets.only(left: 2, right: 2),
         child: GazeButton(
-          color: theme.accent,
+          color: blocked ? theme.disabledButton : theme.accent,
+          disabledColor: theme.disabledButton,
           properties: GazeButtonProperties(
             route: state.route,
             dwellGroup: GazeDwellGroup.keyboard,
-            gazeInteractive: !usable,
+            gazeInteractive: !blocked,
             innerPadding: const EdgeInsets.all(0),
             borderRadius: BorderRadius.circular(15),
-            text: Text(completion, style: Theme.of(context).primaryTextTheme.bodyLarge?.copyWith(color: usable ? theme.disabledContent : theme.onAccent)),
+            text: Text(
+              completion,
+              style: Theme.of(context).primaryTextTheme.bodyLarge?.copyWith(color: blocked ? theme.disabledContent : theme.accent.onColor(theme: theme)),
+            ),
           ),
-          onTap: usable
+          onTap: blocked
               ? null
               : () {
                   node.requestFocus();
