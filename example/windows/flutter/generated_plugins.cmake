@@ -5,6 +5,7 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   audioplayers_windows
   clipboard_watcher
+  flutter_skyle
   speech_to_text_windows
 )
 

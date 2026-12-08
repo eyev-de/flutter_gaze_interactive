@@ -12,7 +12,7 @@ import '../pages/buttons_page.dart';
 import '../pages/keyboards_page.dart';
 import '../pages/pointer_snap_page.dart';
 import '../pages/settings_page.dart';
-import '../tracker/skyle_gaze_source.dart';
+import '../tracker/gaze_source.dart';
 import 'example_nav_rail.dart';
 import 'example_page.dart';
 
@@ -20,7 +20,7 @@ import 'example_page.dart';
 class ExampleShell extends ConsumerStatefulWidget {
   const ExampleShell({super.key, this.tracker});
 
-  final SkyleGazeSource? tracker;
+  final GazeSource? tracker;
 
   @override
   ConsumerState<ExampleShell> createState() => _ExampleShellState();

@@ -11,14 +11,14 @@ import 'package:gaze_interactive/api.dart';
 import 'navigation/example_shell.dart';
 import 'state/debug_providers.dart';
 import 'theme/example_theme.dart';
-import 'tracker/skyle_gaze_source.dart';
+import 'tracker/gaze_source.dart';
 
 /// The example app: a dark Material app around the [ExampleShell].
 class MyApp extends StatelessWidget {
   const MyApp({super.key, this.tracker});
 
   /// Optional Skyle tracker whose connection state is shown in the navigation.
-  final SkyleGazeSource? tracker;
+  final GazeSource? tracker;
 
   @override
   Widget build(BuildContext context) {

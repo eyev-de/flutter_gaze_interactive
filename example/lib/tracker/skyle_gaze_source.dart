@@ -10,12 +10,14 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:skyle_api/api.dart' as skyle;
 
+import 'gaze_source.dart';
+
 /// Optional gaze input from a Skyle eye tracker over gRPC; one example of feeding a real tracker into `GazeInteractiveState.onGaze`.
 ///
 /// [start] connects to the tracker in the background. Without a tracker nothing happens (the connection keeps retrying quietly) and
 /// mouse / touch input of the example keeps working. While connected, the gaze stream feeds [onGaze]; the stream is restarted when
 /// it fails or goes quiet for [streamTimeout].
-class SkyleGazeSource {
+class SkyleGazeSource implements GazeSource {
   SkyleGazeSource({required this.onGaze, skyle.ET? et}) : _et = et ?? skyle.ET();
 
   /// Receives every gaze sample as a screen position.
@@ -38,9 +40,11 @@ class SkyleGazeSource {
   bool _disposed = false;
 
   /// Whether a tracker is connected.
+  @override
   ValueListenable<bool> get connected => _connected;
 
   /// Starts connecting. Safe to call once; failures are retried silently.
+  @override
   void start() {
     if (_disposed || _connectionSubscription != null) return;
     _connectionSubscription = _et.connectionStream.listen(_onConnection);
@@ -116,6 +120,7 @@ class SkyleGazeSource {
   }
 
   /// Stops the gaze stream and the connection.
+  @override
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;

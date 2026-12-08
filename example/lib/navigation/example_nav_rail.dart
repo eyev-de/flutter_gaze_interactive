@@ -9,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gaze_interactive/api.dart';
 
 import '../theme/example_theme.dart';
-import '../tracker/skyle_gaze_source.dart';
+import '../tracker/gaze_source.dart';
 import '../tracker/tracker_indicator.dart';
 import 'example_page.dart';
 
@@ -17,7 +17,7 @@ import 'example_page.dart';
 class ExampleNavRail extends ConsumerWidget {
   const ExampleNavRail({super.key, this.tracker});
 
-  final SkyleGazeSource? tracker;
+  final GazeSource? tracker;
 
   /// A quarter of the screen width, between [minWidth] and [maxWidth]: the iPad is used in landscape with the tracker below, so the
   /// buttons are big gaze targets and labels like "Pointer & Snap" fit.
@@ -66,7 +66,7 @@ class ExampleNavRail extends ConsumerWidget {
                 ),
               ),
             ),
-            if (tracker != null) TrackerIndicator(tracker: tracker!),
+            if (tracker != null) TrackerIndicator(connected: tracker!.connected),
           ],
         ),
       ),

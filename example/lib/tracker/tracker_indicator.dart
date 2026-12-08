@@ -4,21 +4,22 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/example_theme.dart';
-import 'skyle_gaze_source.dart';
 
 /// Small dot + label, centred in the rail, showing whether an eye tracker is connected.
 class TrackerIndicator extends StatelessWidget {
-  const TrackerIndicator({super.key, required this.tracker});
+  const TrackerIndicator({super.key, required this.connected});
 
-  final SkyleGazeSource tracker;
+  /// Whether any eye tracker is connected.
+  final ValueListenable<bool> connected;
 
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<bool>(
-      valueListenable: tracker.connected,
+      valueListenable: connected,
       builder: (context, connected, _) => Container(
         width: double.infinity,
         alignment: Alignment.center,

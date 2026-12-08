@@ -37,6 +37,13 @@ dependencies:
     git:
       url: https://github.com/eyev-de/dart_skyle_api.git
 
+  # Skyle over EAP (native USB), used on Android where gRPC cannot reach the tracker.
+  flutter_skyle:
+    git:
+      url: https://github.com/eyev-de/skylelib.git
+      path: examples/flutter/flutter_skyle
+      ref: v2.3.6
+
   shared_preferences: ^2.0.3
   flutter_riverpod: ^3.3.2
   riverpod_annotation: ^4.0.2
