@@ -29,15 +29,18 @@ class GazeDatePicker extends StatefulWidget {
     this.cancelLabel,
     this.selectLabel,
     this.dwellMs,
-  }) : super(key: key);
+  }) : assert(!lastDate.dateOnly.isBefore(firstDate.dateOnly), 'lastDate $lastDate must not be before firstDate $firstDate.'),
+       assert(!initialDate.dateOnly.isBefore(firstDate.dateOnly), 'initialDate $initialDate must not be before firstDate $firstDate.'),
+       assert(!initialDate.dateOnly.isAfter(lastDate.dateOnly), 'initialDate $initialDate must not be after lastDate $lastDate.'),
+       super(key: key);
 
-  /// The date the picker opens at.
+  /// The date the picker opens at; must lie within [firstDate] and [lastDate] (asserted, clamped into the range in release builds).
   final DateTime initialDate;
 
-  /// The earliest month the picker can be paged to.
+  /// The earliest date that can be picked; the picker cannot be paged before its month.
   final DateTime firstDate;
 
-  /// The latest month the picker can be paged to.
+  /// The latest date that can be picked; the picker cannot be paged after its month.
   final DateTime lastDate;
 
   /// Called with the picked date and the build context when the select button is activated.
@@ -66,7 +69,10 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
   _GazeDatePickerState();
   List<int> _list = [-2, -1, 0, 1, 2];
   late final int _initialIndex = (_list.length / 2).floor();
-  late DateTime _current = widget.initialDate;
+
+  /// The date the picker opens at: [GazeDatePicker.initialDate] limited to the range, so the picker never opens with every day disabled.
+  late final DateTime _start = widget.initialDate.clampedTo(widget.firstDate, widget.lastDate);
+  late DateTime _current = _start;
   late final PageController _pageController = PageController(initialPage: _initialIndex);
 
   late final AnimationController _animationControllerYear;
@@ -111,8 +117,8 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
     // Round the index according to direction
     final index = _pageController.page! > _initialIndex ? _pageController.page!.floor() : _pageController.page!.ceil();
 
-    final blockNext = widget.lastDate.isSameMonth(_current);
-    final blockPrevious = widget.firstDate.isSameMonth(_current);
+    final blockNext = !_current.isBeforeMonth(widget.lastDate);
+    final blockPrevious = !_current.isAfterMonth(widget.firstDate);
     if (blockNext && _pageController.page! > _initialIndex || blockPrevious && _pageController.page! < _initialIndex) {
       _pageController.jumpToPage(_initialIndex);
     }
@@ -130,7 +136,7 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
       _list
         ..insert(0, _list.first - 1)
         ..removeLast();
-      _current = DateTime(_current.year, _current.month - 1, _current.day);
+      _current = _current.addMonths(-1).clampedTo(widget.firstDate, widget.lastDate);
     });
     _pageController.jumpToPage(_initialIndex);
   }
@@ -140,7 +146,7 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
       _list
         ..removeAt(0)
         ..insert(_list.length, _list.last + 1);
-      _current = DateTime(_current.year, _current.month + 1, _current.day);
+      _current = _current.addMonths(1).clampedTo(widget.firstDate, widget.lastDate);
     });
     _pageController.jumpToPage(_initialIndex);
   }
@@ -188,10 +194,10 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
                       ),
                       onTap: () {
                         setState(() {
-                          _list = _list.map((e) {
-                            return e + 12 * (thisYear - _current.year);
-                          }).toList();
-                          _current = DateTime(thisYear, _current.month, _current.day);
+                          final target = _current.addMonths(12 * (thisYear - _current.year)).clampedTo(widget.firstDate, widget.lastDate);
+                          final shift = (target.year - _current.year) * 12 + target.month - _current.month;
+                          _list = _list.map((e) => e + shift).toList();
+                          _current = target;
                         });
                         _goToMonth();
                       },
@@ -224,10 +230,8 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
                   child: PageView.builder(
                     controller: _pageController,
                     itemBuilder: (context, index) {
-                      final years = (_list[index] / 12).floor();
-                      final months = _list[index] % 12;
                       return DatePickerMonth(
-                        month: DateTime(widget.initialDate.year + years, widget.initialDate.month + months, widget.initialDate.day),
+                        month: DateTime(_start.year, _start.month + _list[index]),
                         currentDay: _current.day,
                         firstDate: widget.firstDate,
                         lastDate: widget.lastDate,

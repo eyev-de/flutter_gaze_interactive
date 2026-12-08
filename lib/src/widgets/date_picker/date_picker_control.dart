@@ -54,8 +54,8 @@ class DatePickerControl extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = GazeTheme.of(context);
     final onPanel = theme.onSurface;
-    final blockNext = lastDate.isSameMonth(current);
-    final blockPrevious = firstDate.isSameMonth(current);
+    final blockNext = !current.isBeforeMonth(lastDate);
+    final blockPrevious = !current.isAfterMonth(firstDate);
     final style = Theme.of(context).primaryTextTheme.displayLarge?.copyWith(color: onPanel);
 
     return Padding(

@@ -58,6 +58,7 @@ Planned as 0.2.0. Summary of APPS-18 (snap-to-item, per-element dwell) and APPS-
 
 ### Fixed
 
+- **`GazeDatePicker` range:** `initialDate` outside `firstDate` / `lastDate` is asserted and clamped into the range (the picker no longer opens with every day disabled); month paging and year picks can no longer leave the range, and a picked or paged date is kept inside it. Paging from a 29th-31st no longer skips a month.
 - **Initial pointer position:** before the first gaze sample (mouse/touch use without an eye tracker) the pointer ring and its drag area start together at `GazePointerView.initialPosition` (default (200, 200), clamped to the view) instead of the ring in the top-left corner and the drag area elsewhere.
 - **Snap while scrolling:** a snapped button that scrolls but stays under the gaze keeps its dwell (the snap follows it); only one that scrolled away from under the gaze starts over. `GazeScrollable` no longer remounts its content (and jumps back to the top) when its parent rebuilds.
 - **`GazeSwitchButtonProperties.borderRadius`:** sets the shape of the switch and of its snap box (default unchanged: radius 20); the snap box now follows the switch shape instead of being rectangular.
