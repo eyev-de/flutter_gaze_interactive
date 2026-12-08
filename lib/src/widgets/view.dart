@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/element_data.dart';
 import '../core/element_type.dart';
 import '../core/extensions.dart';
+import '../core/gaze_scroll_zone.dart';
 import '../core/scroll_direction.dart';
 import '../gaze_interactive_provider.dart';
 import '../gaze_interactive_state.dart';
@@ -191,40 +192,20 @@ class _GazeViewImplState extends ConsumerState<GazeViewImpl> {
   Future<void> _calculate(Rect rect) async {
     final bounds = widget.wrappedKey.globalPaintBounds;
     if (bounds != null) {
-      // calculate top area in which scrolling happens
-      final tempTop = Rect.fromLTRB(bounds.left, bounds.top, bounds.right, bounds.top + bounds.height * widget.scrollAreaTop);
-      // calculate bottom area in which scrolling happens
-      final tempBottom = Rect.fromLTRB(bounds.left, bounds.bottom - bounds.height * widget.scrollAreaBottom, bounds.right, bounds.bottom);
-      // calculate left area in which scrolling happens
-      final tempLeft = Rect.fromLTRB(bounds.left, bounds.top, bounds.left + bounds.width * widget.scrollAreaLeft, bounds.bottom);
-      // calculate right area in which scrolling happens
-      final tempRight = Rect.fromLTRB(bounds.right - bounds.width * widget.scrollAreaRight, bounds.top, bounds.right, bounds.bottom);
+      final top = GazeScrollZone.start(bounds, Axis.vertical, widget.scrollAreaTop);
+      final bottom = GazeScrollZone.end(bounds, Axis.vertical, widget.scrollAreaBottom);
+      final left = GazeScrollZone.start(bounds, Axis.horizontal, widget.scrollAreaLeft);
+      final right = GazeScrollZone.end(bounds, Axis.horizontal, widget.scrollAreaRight);
       final double maxScrollSpeed = ref.read(ref.read(gazeInteractiveProvider).scrollFactor);
-      // final double maxScrollSpeed = GazeInteractive().scrollFactor;
-      if (tempTop.overlaps(rect)) {
-        // In top area
-        // calculate scrolling factor
-        final double factor = (tempTop.bottom - rect.topCenter.dy) / tempTop.height * maxScrollSpeed;
-        // scroll up
-        widget.onScroll?.call(GazeScrollDirection.up, factor);
-      } else if (tempBottom.overlaps(rect)) {
-        // In bottom area;
-        // calculate scrolling factor
-        final double factor = (rect.bottomCenter.dy - tempBottom.top) / tempBottom.height * maxScrollSpeed;
-        // scroll down
-        widget.onScroll?.call(GazeScrollDirection.down, factor);
-      } else if (tempLeft.overlaps(rect)) {
-        // In left area
-        // calculate scrolling factor
-        final double factor = (tempLeft.right - rect.right) / tempLeft.width * maxScrollSpeed;
-        // scroll left
-        widget.onScroll?.call(GazeScrollDirection.left, factor);
-      } else if (tempRight.overlaps(rect)) {
-        // In right area
-        // calculate scrolling factor
-        final double factor = (rect.left - tempRight.left) / tempRight.width * maxScrollSpeed;
-        // scroll right
-        widget.onScroll?.call(GazeScrollDirection.right, factor);
+      // Vertically the speed grows with the outer gaze edge, horizontally with the inner one.
+      if (top.overlaps(rect)) {
+        widget.onScroll?.call(GazeScrollDirection.up, top.speed(rect, maxScrollSpeed));
+      } else if (bottom.overlaps(rect)) {
+        widget.onScroll?.call(GazeScrollDirection.down, bottom.speed(rect, maxScrollSpeed));
+      } else if (left.overlaps(rect)) {
+        widget.onScroll?.call(GazeScrollDirection.left, left.speed(rect, maxScrollSpeed, outerEdge: false));
+      } else if (right.overlaps(rect)) {
+        widget.onScroll?.call(GazeScrollDirection.right, right.speed(rect, maxScrollSpeed, outerEdge: false));
       }
     }
   }

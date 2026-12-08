@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/element_data.dart';
 import '../../core/element_type.dart';
 import '../../core/extensions.dart';
+import '../../core/gaze_scroll_zone.dart';
 import '../../core/simple_notifiers.dart';
 import '../../gaze_interactive_provider.dart';
 import '../../theme/gaze_theme.dart';
@@ -142,7 +143,6 @@ class _GazeScrollableImplState extends ConsumerState<GazeScrollableImpl> {
 
   @override
   void deactivate() {
-    // widget.gazeInteractive.removeListener(_listener);
     ref.read(gazeInteractiveProvider).unregister(key: widget.wrappedKey, type: GazeElementType.scrollable);
     widget.controller.removeListener(_scrollListener);
     super.deactivate();
@@ -199,20 +199,10 @@ class _GazeScrollableImplState extends ConsumerState<GazeScrollableImpl> {
   Future<void> _calculate(Rect rect) async {
     final bounds = widget.wrappedKey.globalPaintBounds;
     if (bounds == null) return;
-    final vertical = widget.axis == Axis.vertical;
-    // calculate the area at the start of the scroll direction (top / left) in which scrolling back happens
-    final tempBack = vertical
-        ? Rect.fromLTRB(bounds.left, bounds.top, bounds.right, bounds.top + bounds.height * scrollArea)
-        : Rect.fromLTRB(bounds.left, bounds.top, bounds.left + bounds.width * scrollArea, bounds.bottom);
-    // calculate the area at the end of the scroll direction (bottom / right) in which scrolling forward happens
-    final tempForward = vertical
-        ? Rect.fromLTRB(bounds.left, bounds.bottom - bounds.height * scrollArea, bounds.right, bounds.bottom)
-        : Rect.fromLTRB(bounds.right - bounds.width * scrollArea, bounds.top, bounds.right, bounds.bottom);
-    // extent of the scroll areas along the scroll direction
-    final double areaExtent = vertical ? tempBack.height : tempBack.width;
-
+    // the areas at the start (top / left) and the end (bottom / right) of the scroll direction
+    final tempBack = GazeScrollZone.start(bounds, widget.axis, scrollArea);
+    final tempForward = GazeScrollZone.end(bounds, widget.axis, scrollArea);
     final double maxScrollSpeed = ref.read(ref.read(gazeInteractiveProvider).scrollFactor);
-    // final double maxScrollSpeed = widget.gazeInteractive.scrollFactor;
     final _upIndicatorState = ref.read(_upIndicatorProvider);
     final _downIndicatorState = ref.read(_downIndicatorProvider);
     if (tempBack.overlaps(rect)) {
@@ -222,8 +212,7 @@ class _GazeScrollableImplState extends ConsumerState<GazeScrollableImpl> {
         ref.read(_downIndicatorProvider.notifier).set(GazeScrollableIndicatorState.visible);
         ref.read(_upIndicatorProvider.notifier).set(GazeScrollableIndicatorState.active);
       }
-      // calculate scrolling factor
-      final double factor = (vertical ? tempBack.bottom - rect.topCenter.dy : tempBack.right - rect.centerLeft.dx) / areaExtent * maxScrollSpeed;
+      final double factor = tempBack.speed(rect, maxScrollSpeed);
       // calculate new scrolling offset
       final double offset = widget.controller.offset - factor < 0 ? 0 : widget.controller.offset - factor;
       _animating = true;
@@ -236,8 +225,7 @@ class _GazeScrollableImplState extends ConsumerState<GazeScrollableImpl> {
         ref.read(_downIndicatorProvider.notifier).set(GazeScrollableIndicatorState.active);
         ref.read(_upIndicatorProvider.notifier).set(GazeScrollableIndicatorState.visible);
       }
-      // calculate scrolling factor
-      final double factor = (vertical ? rect.bottomCenter.dy - tempForward.top : rect.centerRight.dx - tempForward.left) / areaExtent * maxScrollSpeed;
+      final double factor = tempForward.speed(rect, maxScrollSpeed);
       // calculate new scrolling offset
       final double offset = widget.controller.offset + factor > widget.controller.position.maxScrollExtent
           ? widget.controller.position.maxScrollExtent
