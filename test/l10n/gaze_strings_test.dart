@@ -9,14 +9,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gaze_interactive/api.dart';
 
-Future<void> _pumpCopyButton(WidgetTester tester, {GazeStrings? strings, String? label}) async {
+Future<void> _pumpCopyButton(
+  WidgetTester tester, {
+  GazeStrings? strings,
+  String? label,
+  GazeKeyboardUtilityButton Function(GazeKeyboardState state, String? label)? button,
+}) async {
   final state = GazeKeyboardState(controller: TextEditingController(), route: 'test', selectedKeyboardPlatformType: KeyboardPlatformType.desktop);
   Widget app = MaterialApp(
     home: Scaffold(
       body: SizedBox(
         width: 100,
         height: 100,
-        child: CopyButton(state: state, node: FocusNode(), label: label),
+        child: button?.call(state, label) ?? CopyButton(state: state, node: FocusNode(), label: label),
       ),
     ),
   );
@@ -90,6 +95,23 @@ void main() {
         tester,
         strings: const GazeStrings(copy: 'Kopieren'),
         label: 'Mine',
+      );
+      expect(find.text('Mine'), findsOneWidget);
+    });
+
+    testWidgets('the cursor buttons show the cursor text of the scope unless a label is given', (tester) async {
+      MoveCursorUpButton up(GazeKeyboardState state, String? label) => MoveCursorUpButton(state: state, node: FocusNode(), label: label);
+      await _pumpCopyButton(
+        tester,
+        strings: const GazeStrings(cursor: 'Zeiger'),
+        button: up,
+      );
+      expect(find.text('Zeiger'), findsOneWidget);
+      await _pumpCopyButton(
+        tester,
+        strings: const GazeStrings(cursor: 'Zeiger'),
+        label: 'Mine',
+        button: up,
       );
       expect(find.text('Mine'), findsOneWidget);
     });

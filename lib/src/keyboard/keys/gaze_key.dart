@@ -152,13 +152,4 @@ class GazeKey extends ConsumerWidget {
     final data = gazeKeyPressedData(content: content, type: type, keyboardState: keyboardState, shift: shiftState, signs: signsState);
     applyGazeKeyPress(ref, context, keyboardState, type, data);
   }
-
-  /// Based on the shift and signs key the correct ios key will be chosen.
-  @visibleForTesting
-  static dynamic getIOSKey({required List<dynamic> list, required bool signs, required bool shift}) => gazeKeyVariant(list: list, signs: signs, shift: shift);
-
-  /// Based on the shift and signs key the correct ios key color will be chosen.
-  @visibleForTesting
-  static Color? getIOSKeyColor({required List<Color?> colors, required bool signs, required bool shift}) =>
-      gazeKeyVariantColor(colors: colors, signs: signs, shift: shift);
 }

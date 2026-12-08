@@ -16,7 +16,7 @@ import 'gaze_keyboard_utility_button.dart';
 /// Moves the cursor one line up through `GazeKeyboardState.onMoveCursorUp`.
 class MoveCursorUpButton extends GazeKeyboardUtilityButton {
   /// Creates a cursor up button of the keyboard [state].
-  MoveCursorUpButton({super.key, required super.state, required super.node, super.label = 'Cursor'});
+  MoveCursorUpButton({super.key, required super.state, required super.node, super.label, super.textStyle});
 
   /// Rebuilds the button when the text of the controller changes.
   late final controllerTextProvider = NotifierProvider<TextEditingControllerTextNotifier, String>(

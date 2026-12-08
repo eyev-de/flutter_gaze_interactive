@@ -16,7 +16,7 @@ import 'gaze_keyboard_utility_button.dart';
 /// Moves the cursor one character to the left.
 class MoveCursorLeftButton extends GazeKeyboardUtilityButton {
   /// Creates a cursor left button of the keyboard [state].
-  MoveCursorLeftButton({super.key, required super.state, required super.node, super.label = 'Cursor'});
+  MoveCursorLeftButton({super.key, required super.state, required super.node, super.label, super.textStyle});
 
   /// Rebuilds the button when the text of the controller changes.
   late final controllerTextProvider = NotifierProvider<TextEditingControllerTextNotifier, String>(
@@ -34,6 +34,7 @@ class MoveCursorLeftButton extends GazeKeyboardUtilityButton {
       route: state.route,
       state: state,
       icon: Icons.arrow_back,
+      textStyle: textStyle,
       disabled: disabled,
       onTap: disabled
           ? null

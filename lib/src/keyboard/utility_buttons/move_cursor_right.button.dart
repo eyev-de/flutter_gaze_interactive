@@ -16,7 +16,7 @@ import 'gaze_keyboard_utility_button.dart';
 /// Moves the cursor one character to the right.
 class MoveCursorRightButton extends GazeKeyboardUtilityButton {
   /// Creates a cursor right button of the keyboard [state].
-  MoveCursorRightButton({super.key, required super.state, required super.node, super.label = 'Cursor'});
+  MoveCursorRightButton({super.key, required super.state, required super.node, super.label, super.textStyle});
 
   /// Rebuilds the button when the text of the controller changes.
   late final controllerTextProvider = NotifierProvider<TextEditingControllerTextNotifier, String>(

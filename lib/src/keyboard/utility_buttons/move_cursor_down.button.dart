@@ -15,7 +15,7 @@ import 'gaze_keyboard_utility_button.dart';
 /// Moves the cursor one line down through `GazeKeyboardState.onMoveCursorDown`.
 class MoveCursorDownButton extends GazeKeyboardUtilityButton {
   /// Creates a cursor down button of the keyboard [state].
-  MoveCursorDownButton({super.key, required super.state, required super.node, super.label = 'Cursor'});
+  MoveCursorDownButton({super.key, required super.state, required super.node, super.label, super.textStyle});
 
   /// Rebuilds the button when the text of the controller changes.
   late final controllerTextProvider = NotifierProvider<TextEditingControllerTextNotifier, String>(
