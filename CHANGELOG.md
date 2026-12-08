@@ -44,6 +44,7 @@ Planned as 0.2.0. Summary of APPS-18 (snap-to-item, per-element dwell) and APPS-
 - Example app reworked: category pages (Pointer & Snap, Buttons, Keyboards, Settings), its own theme with a `GazeTheme`, `GazeSlider` controls, keyboard size previews and an optional Skyle gRPC gaze input (extra dependency in `example/pubspec.yaml` only).
 - BREAKING: `GazeTextCursor.moveCursorLeft` and `moveCursorRight` swapped names, so `moveCursorLeft` now moves toward the start of the text.
 - Hardware keyboard input into the gaze keyboard text field also works on iOS and Android in debug builds (simulator / emulator), with Cmd shortcuts on iOS. Release builds keep mobile off, because assistive switches often pose as hardware keyboards. `gazeHardwareKeysSupported` and `gazeHardwareKeyActionFor` take a `debug` flag (default `kDebugMode`).
+- The date picker, the toggle buttons and the text field suffix button take their colors from `GazeTheme` (accent, `contentOn`, disabled colors), no longer from `ThemeData.primaryColor` / `ColorScheme`; the date picker texts use the panel content color instead of `primaryTextTheme` colors.
 
 ### Removed
 

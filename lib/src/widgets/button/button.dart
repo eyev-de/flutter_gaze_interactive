@@ -69,7 +69,7 @@ class GazeButtonProperties {
   /// Width of the border in logical pixels.
   final double borderWidth;
 
-  /// Picks a readable text and icon color (white on dark, dark on bright) for the button color; see
+  /// Picks the readable text and icon color (`GazeTheme.contentOn`) for the button color; see
   /// [GazeTargetProperties.adaptiveForeground]. Children that set an explicit color keep it.
   final bool adaptiveForeground;
 

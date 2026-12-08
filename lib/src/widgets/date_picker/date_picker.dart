@@ -146,6 +146,9 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
   /// Content color on the date picker panel.
   Color get onPanel => GazeTheme.of(context).onSurface;
 
+  /// Accent of the selected year / day, today's border and the select button.
+  Color get _accent => GazeTheme.of(context).accent;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -175,8 +178,12 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
                   itemBuilder: (context, index) {
                     final thisYear = widget.firstDate.year + index;
                     return GazeButton(
-                      color: _current.year == thisYear ? Theme.of(context).primaryColor : Colors.transparent,
-                      properties: GazeButtonProperties(route: widget.route, animationDuration: widget.dwellMs, text: Text('$thisYear')),
+                      color: _current.year == thisYear ? _accent : Colors.transparent,
+                      properties: GazeButtonProperties(
+                        route: widget.route,
+                        animationDuration: widget.dwellMs,
+                        text: Text('$thisYear', style: TextStyle(color: _current.year == thisYear ? GazeTheme.of(context).contentOn(_accent) : onPanel)),
+                      ),
                       onTap: () {
                         setState(() {
                           _list = _list.map((e) {
@@ -239,7 +246,7 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
   Widget control() {
     final blockNext = widget.lastDate.isSameMonth(_current);
     final blockPrevious = widget.firstDate.isSameMonth(_current);
-    final style = Theme.of(context).primaryTextTheme.displayLarge;
+    final style = Theme.of(context).primaryTextTheme.displayLarge?.copyWith(color: onPanel);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
@@ -260,7 +267,7 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Theme.of(context).primaryColor, width: 3),
+                          border: Border.all(color: _accent, width: 3),
                         ),
                         child: Text('${_current.year}', textAlign: TextAlign.center, style: style),
                       ),
@@ -324,7 +331,7 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
                 properties: GazeButtonProperties(
                   route: widget.route,
                   animationDuration: widget.dwellMs,
-                  text: Text(widget.cancelLabel ?? GazeStrings.of(context).cancel),
+                  text: Text(widget.cancelLabel ?? GazeStrings.of(context).cancel, style: TextStyle(color: onPanel)),
                 ),
                 onTap: () {
                   if (widget.cancelled != null) widget.cancelled!(context);
@@ -337,11 +344,11 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
             child: Padding(
               padding: const EdgeInsets.all(5),
               child: GazeButton(
-                color: Theme.of(context).primaryColor,
+                color: _accent,
                 properties: GazeButtonProperties(
                   route: widget.route,
                   animationDuration: widget.dwellMs,
-                  text: Text(widget.selectLabel ?? GazeStrings.of(context).select),
+                  text: Text(widget.selectLabel ?? GazeStrings.of(context).select, style: TextStyle(color: GazeTheme.of(context).contentOn(_accent))),
                 ),
                 onTap: () {
                   if (widget.selected != null) widget.selected!(_current, context);
@@ -358,7 +365,7 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
     final firstWeekday = DateTime(month.year, month.month).weekday;
     final lastDay = DateTime(month.year, month.month + 1, 0).day;
     final weeks = ((lastDay + firstWeekday) / 7).ceil();
-    final style = Theme.of(context).primaryTextTheme.headlineSmall;
+    final style = Theme.of(context).primaryTextTheme.headlineSmall?.copyWith(color: onPanel);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
@@ -398,6 +405,10 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
 
     final tooEaryOrTooLate = tooEarly || tooLate;
     final actionable = _current.day != day && !tooLate && !tooEarly;
+    final selected = _current.day == day;
+    final theme = GazeTheme.of(context);
+    // The selected day is not actionable, so the button paints its accent dimmed: pick the content for what is seen over the panel.
+    final dayContent = selected ? theme.contentOn(Color.alphaBlend(_accent.withValues(alpha: 0.3), theme.panel)) : onPanel;
 
     if ((w == 0 && d < firstWeekday) || day > lastDay) {
       return const Spacer();
@@ -406,12 +417,12 @@ class _GazeDatePickerState extends State<GazeDatePicker> with TickerProviderStat
         child: Padding(
           padding: const EdgeInsets.all(5),
           child: GazeButton(
-            color: _current.day == day ? Theme.of(context).primaryColor : Colors.transparent,
+            color: selected ? _accent : Colors.transparent,
             properties: GazeButtonProperties(
               route: widget.route,
               animationDuration: widget.dwellMs,
-              text: Text('$day', style: TextStyle(color: tooEaryOrTooLate ? onPanel.withValues(alpha: 0.54) : onPanel)),
-              borderColor: isToday ? Theme.of(context).primaryColor : Colors.transparent,
+              text: Text('$day', style: TextStyle(color: tooEaryOrTooLate ? onPanel.withValues(alpha: 0.54) : dayContent)),
+              borderColor: isToday ? _accent : Colors.transparent,
               gazeInteractive: actionable,
             ),
             onTap: actionable

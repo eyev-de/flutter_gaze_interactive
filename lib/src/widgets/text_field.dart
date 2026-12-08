@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/simple_notifiers.dart';
+import '../theme/gaze_theme.dart';
 import 'button/button.dart';
 import 'target/gaze_target.dart';
 
@@ -251,17 +252,20 @@ class _TextFieldObscureTextGazeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = GazeTheme.of(context);
+    final background = enabled ? theme.accent : theme.disabledButton;
     return SizedBox(
       width: 70,
       child: GazeButton(
-        color: Theme.of(context).colorScheme.primary.withValues(alpha: enabled ? 1.0 : 0.4),
+        color: background,
+        disabledColor: background,
         onTap: onTap,
         properties: GazeButtonProperties(
           route: route,
           animationDuration: dwellMs,
           innerPadding: const EdgeInsets.symmetric(vertical: 24),
           gazeInteractive: enabled,
-          icon: Icon(icon, color: enabled ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.onPrimaryContainer),
+          icon: Icon(icon, color: enabled ? theme.contentOn(background) : theme.disabledContent),
         ),
       ),
     );

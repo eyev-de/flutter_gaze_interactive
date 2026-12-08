@@ -6,6 +6,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../../theme/gaze_theme.dart';
 import '../button/button.dart';
 
 /// One segment of [GazeToggleButtons].
@@ -57,7 +58,7 @@ class GazeToggleButtons extends StatefulWidget {
   /// Inset of the track and gap between the segments.
   final double borderWidth;
 
-  /// Color of the selection pill; `null` = the theme's primary color. The pill is dimmed while the active segment has no onTap.
+  /// Color of the selection pill; `null` = the theme's accent ([GazeTheme.accent]). The pill is dimmed while the active segment has no onTap.
   final Color? color;
 
   /// Dwell time override in ms for all segments without their own [GazeToggleButton.dwellMs]; `null` = the default dwell time applies.
@@ -178,13 +179,13 @@ class _GazeToggleButtonsState extends State<GazeToggleButtons> with SingleTicker
     return widget.axis == Axis.horizontal ? pill.left <= center.dx && center.dx <= pill.right : pill.top <= center.dy && center.dy <= pill.bottom;
   }
 
-  /// White on a dark pill, a dark color on a bright one.
-  Color _onPillColor(BuildContext context, Color pill) => _readableForeground(context, pill);
+  /// Readable content color on the selection [pill] (see [GazeTheme.contentOn]).
+  Color _onPillColor(BuildContext context, Color pill) => GazeTheme.of(context).contentOn(pill);
 
   @override
   Widget build(BuildContext context) {
     _scheduleMeasure();
-    final color = widget.color ?? Theme.of(context).primaryColor;
+    final color = widget.color ?? GazeTheme.of(context).accent;
     const segmentRadius = BorderRadius.all(Radius.circular(GazeToggleButtons._segmentRadius));
     final activeIndex = _activeIndexOf(widget.buttons);
     // A disabled active segment dims the pill like GazeButton dims a disabled solid fill.
@@ -279,9 +280,10 @@ class _GazeToggleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final _buttonColor = color ?? Theme.of(context).primaryColor;
+    final _buttonColor = color ?? GazeTheme.of(context).accent;
     final labelText = button.label.data;
-    final trackForeground = _readableForeground(context, null);
+    final theme = GazeTheme.of(context);
+    final trackForeground = theme.contentOn(theme.surface);
     // The active fill is the selection pill behind the segments, so every segment is transparent. GazeButton dims every colour except exactly
     // Colors.transparent to alpha 0.3 without onTap; with onTap the alpha-0 colour stays invisible.
     final inactiveColor = button.onTap == null ? Colors.transparent : _buttonColor.withValues(alpha: 0);
@@ -296,7 +298,7 @@ class _GazeToggleButton extends StatelessWidget {
           direction: Axis.horizontal,
           borderRadius: borderRadius,
           innerPadding: const EdgeInsets.all(16),
-          // Without a pill underneath the content color is one that is readable on the track (see [_readableForeground]). Inactive segments stay
+          // Without a pill underneath the content color is one that is readable on the track (see [GazeTheme.contentOn]). Inactive segments stay
           // visually secondary through the opacity, not through an alpha color.
           text: labelText == null || labelText.isEmpty
               ? null
@@ -317,15 +319,4 @@ class _GazeToggleButton extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Readable content color for [background] (null = the theme's surface color): a translucent background is composited over the surface first (what
-/// the user actually sees), then a dark background gets white and a bright one the theme's `onPrimary` (when that is dark itself) or black. A hard
-/// switch on the estimated brightness, so it depends on the color only.
-Color _readableForeground(BuildContext context, Color? background) {
-  final scheme = Theme.of(context).colorScheme;
-  var effective = background ?? scheme.surface;
-  if (effective.a < 1) effective = Color.alphaBlend(effective, scheme.surface);
-  if (ThemeData.estimateBrightnessForColor(effective) == Brightness.dark) return Colors.white;
-  return ThemeData.estimateBrightnessForColor(scheme.onPrimary) == Brightness.dark ? scheme.onPrimary : Colors.black;
 }

@@ -12,6 +12,7 @@ import '../../core/element_data.dart';
 import '../../core/element_type.dart';
 import '../../core/gaze_bounds_reporter.dart';
 import '../../gaze_interactive_provider.dart';
+import '../../theme/gaze_theme.dart';
 
 /// How a [GazeTarget] registers and looks.
 class GazeTargetProperties {
@@ -40,7 +41,7 @@ class GazeTargetProperties {
   /// Static background, painted as a [Material] with [borderRadius]. `null` = the wrapped widget paints its own background.
   final Color? backgroundColor;
 
-  /// Picks a readable text and icon color (white on dark, dark on bright) for [backgroundColor] and provides it through [DefaultTextStyle] and
+  /// Picks the readable text and icon color for [backgroundColor] (`GazeTheme.contentOn`) and provides it through [DefaultTextStyle] and
   /// [IconTheme], so children that set an explicit color keep it. A translucent background is composited over the theme's surface color first.
   final bool adaptiveForeground;
 
@@ -121,7 +122,7 @@ class _GazeTargetState extends ConsumerState<GazeTarget> {
     var content = widget.wrappedWidget;
     if (widget.properties.adaptiveForeground) {
       // Merged INSIDE the Material: the Material installs its own DefaultTextStyle, which would hide a merge placed around it.
-      final foreground = _adaptiveForeground(context, background);
+      final foreground = GazeTheme.of(context).contentOn(background);
       content = DefaultTextStyle.merge(
         style: TextStyle(color: foreground),
         child: IconTheme.merge(
@@ -131,17 +132,6 @@ class _GazeTargetState extends ConsumerState<GazeTarget> {
       );
     }
     return Material(color: background, borderRadius: widget.properties.borderRadius, child: content);
-  }
-
-  /// Readable foreground for [background]: a translucent background is composited over the theme's surface color first (what the user actually
-  /// sees), then a dark background gets white and a bright one the theme's `onPrimary` (when that is dark itself) or black. A hard switch on the
-  /// estimated brightness, so it depends on the color only and does not flicker.
-  Color _adaptiveForeground(BuildContext context, Color background) {
-    final scheme = Theme.of(context).colorScheme;
-    var effective = background;
-    if (effective.a < 1) effective = Color.alphaBlend(effective, scheme.surface);
-    if (ThemeData.estimateBrightnessForColor(effective) == Brightness.dark) return Colors.white;
-    return ThemeData.estimateBrightnessForColor(scheme.onPrimary) == Brightness.dark ? scheme.onPrimary : Colors.black;
   }
 
   @override
