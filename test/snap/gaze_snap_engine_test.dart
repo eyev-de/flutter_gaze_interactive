@@ -455,14 +455,22 @@ void main() {
       expect(u.targetChanged, isFalse);
     });
 
-    test('a target that jumped to another spot under the same id restarts its dwell', () {
+    test('a target that jumped away from under the gaze under the same id restarts its dwell', () {
+      final engine = GazeSnapEngine();
+      _step(engine, const Offset(55, 50), 1000, [a]);
+      _step(engine, const Offset(55, 50), 1500, [a]);
+      // IoU 0.25, centers not mutually contained -> not the same spot; the gaze (55, 50) is no longer inside it (held by stickiness).
+      final jumped = _t('a', const Rect.fromLTRB(60, 0, 160, 100));
+      expect(_step(engine, const Offset(55, 50), 1550, [jumped]).progress, 0);
+      expect(_step(engine, const Offset(55, 50), 2050, [jumped]).progress, closeTo(0.5, 1e-9));
+    });
+
+    test('a target that moved (scrolled) but still lies under the gaze keeps its dwell', () {
       final engine = GazeSnapEngine();
       _step(engine, const Offset(80, 50), 1000, [a]);
       _step(engine, const Offset(80, 50), 1500, [a]);
-      // IoU 0.25, centers not mutually contained -> not the same spot.
-      final jumped = _t('a', const Rect.fromLTRB(60, 0, 160, 100));
-      expect(_step(engine, const Offset(80, 50), 1550, [jumped]).progress, 0);
-      expect(_step(engine, const Offset(80, 50), 2050, [jumped]).progress, closeTo(0.5, 1e-9));
+      final moved = _t('a', const Rect.fromLTRB(60, 0, 160, 100));
+      expect(_step(engine, const Offset(80, 50), 1550, [moved]).progress, closeTo(0.55, 1e-9));
     });
 
     test('resetDwellOnMove false keeps the dwell like the overlay', () {

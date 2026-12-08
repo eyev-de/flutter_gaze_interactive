@@ -66,8 +66,9 @@ class GazeSnapConfig {
   /// Per-target release radius (the Android overlay releases small, margin-captured targets later). Null = [exitRadius] for all.
   final double Function(GazeSnapTarget target)? exitRadiusFor;
 
-  /// Whether a held target whose refreshed bounds are no longer the same spot (see [isSameSnapSpot]) restarts its dwell. The overlay
-  /// never does (an id that stays keeps its dwell); in-app targets that scroll away under the same id should.
+  /// Whether a held target whose refreshed bounds are no longer the same spot (see [isSameSnapSpot]) and no longer contain the gaze
+  /// restarts its dwell. The overlay never does (an id that stays keeps its dwell); in-app targets that scroll away from under the gaze
+  /// under the same id should - one that scrolls but stays under the gaze keeps its dwell (the snap follows it).
   final bool resetDwellOnMove;
 
   @override
@@ -190,7 +191,7 @@ class GazeSnapEngine {
     _trackLastFire(gaze);
     _lastSampleMs = nowMs;
 
-    _refreshHeld(targets, nowMs);
+    _refreshHeld(targets, nowMs, gaze);
     _resolveAndTransition(gaze, targets, nowMs);
     final fireReady = _updateDwell(nowMs: nowMs, repeat: repeat, recoverMs: recoverMs);
 
@@ -257,7 +258,7 @@ class GazeSnapEngine {
 
   /// Refreshes the held target from the new list (overlay _applyNodes): same id -> new bounds, dwell kept; id vanished -> migrate to
   /// the same logical element (_findMigratedNode) keeping the dwell, else exit.
-  void _refreshHeld(List<GazeSnapTarget> targets, int nowMs) {
+  void _refreshHeld(List<GazeSnapTarget> targets, int nowMs, Offset gaze) {
     final held = _target;
     if (held == null) return;
     GazeSnapTarget? same;
@@ -269,7 +270,9 @@ class GazeSnapEngine {
     }
     if (same != null) {
       _target = same;
-      if (config.resetDwellOnMove && !_sameSpotAsHeld(same, held)) _beginEntry(same, nowMs);
+      // A target that moved (scrolled) but still lies under the gaze is the button the user is looking at: the snap follows it and
+      // the dwell keeps running. Only one that moved away from under the gaze starts over.
+      if (config.resetDwellOnMove && !_sameSpotAsHeld(same, held) && !same.bounds.contains(gaze)) _beginEntry(same, nowMs);
       return;
     }
     final migrated = _findMigrated(held, targets);
