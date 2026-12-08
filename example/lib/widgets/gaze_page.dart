@@ -36,31 +36,34 @@ class _GazePageState extends State<GazePage> {
   @override
   Widget build(BuildContext context) {
     // The scroll indicators lie on the top and bottom edge of the scrollable. A strip of their height above and below the scroll view
-    // keeps them off the content: the content scrolls between the strips.
+    // keeps them off the content: the content scrolls between the strips. The SafeArea keeps them clear of system bars and cutouts.
     final indicator = _indicatorSize.size.height + _indicatorSize.padding.vertical;
     // The app theme colors the keyboard in the chosen key color; the page itself (slider, scroll indicators) stays in the example look.
     final theme = Theme.of(context);
     return Theme(
       data: theme.copyWith(extensions: [ExampleTheme.gazeTheme]),
-      child: GazeScrollable(
-        route: widget.route,
-        controller: _controller,
-        indicatorSize: _indicatorSize,
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: indicator),
-          child: SingleChildScrollView(
-            controller: _controller,
-            padding: const EdgeInsets.symmetric(vertical: ExampleTheme.spaceM, horizontal: ExampleTheme.spaceL),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 700),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: ExampleTheme.spaceM,
-                  children: [
-                    Text(widget.title, style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
-                    ...widget.children,
-                  ],
+      child: SafeArea(
+        left: false,
+        child: GazeScrollable(
+          route: widget.route,
+          controller: _controller,
+          indicatorSize: _indicatorSize,
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: indicator),
+            child: SingleChildScrollView(
+              controller: _controller,
+              padding: const EdgeInsets.symmetric(vertical: ExampleTheme.spaceM, horizontal: ExampleTheme.spaceL),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 700),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: ExampleTheme.spaceM,
+                    children: [
+                      Text(widget.title, style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
+                      ...widget.children,
+                    ],
+                  ),
                 ),
               ),
             ),
