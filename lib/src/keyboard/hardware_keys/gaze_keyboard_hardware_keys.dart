@@ -13,10 +13,11 @@ import '../gaze_keyboard_state.dart';
 import 'gaze_hardware_key_applier.dart';
 import 'gaze_hardware_key_mapper.dart';
 
-/// Routes hardware key presses to the gaze keyboard text on desktop (macOS, Windows, Linux) while the focus is inside
-/// [child] - the read-only text field of the gaze keyboard, which never receives platform text input on purpose (it
-/// would clobber [GazeKeyboardState.controller]). Key presses bubble from the field's focus node up to this widget before
-/// the app-wide default text editing shortcuts see them. A no-op wrapper on mobile.
+/// Routes hardware key presses to the gaze keyboard text on desktop (macOS, Windows, Linux) and on iOS / Android in debug
+/// builds only (simulator / emulator), while the focus is inside [child] - the read-only text field of the gaze keyboard,
+/// which never receives platform text input on purpose (it would clobber [GazeKeyboardState.controller]). Key presses
+/// bubble from the field's focus node up to this widget before the app-wide default text editing shortcuts see them. A
+/// no-op wrapper on mobile release builds.
 class GazeKeyboardHardwareKeys extends ConsumerWidget {
   /// Creates the hardware key handler of [state] around [child].
   const GazeKeyboardHardwareKeys({super.key, required this.state, required this.child});

@@ -35,6 +35,27 @@ KeyDownEvent _down(LogicalKeyboardKey key, {String? character}) =>
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  group('gazeHardwareKeysSupported', () {
+    test('desktop is always supported', () {
+      for (final platform in [TargetPlatform.macOS, TargetPlatform.windows, TargetPlatform.linux]) {
+        expect(gazeHardwareKeysSupported(platform, debug: false), isTrue, reason: '$platform');
+        expect(gazeHardwareKeysSupported(platform, debug: true), isTrue, reason: '$platform');
+      }
+    });
+
+    test('iOS and Android follow the debug flag', () {
+      for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+        expect(gazeHardwareKeysSupported(platform, debug: false), isFalse, reason: '$platform');
+        expect(gazeHardwareKeysSupported(platform, debug: true), isTrue, reason: '$platform');
+      }
+    });
+
+    test('fuchsia is never supported', () {
+      expect(gazeHardwareKeysSupported(TargetPlatform.fuchsia, debug: false), isFalse);
+      expect(gazeHardwareKeysSupported(TargetPlatform.fuchsia, debug: true), isFalse);
+    });
+  });
+
   group('gazeHardwareKeyActionFor', () {
     const mac = TargetPlatform.macOS;
     const win = TargetPlatform.windows;
@@ -65,9 +86,10 @@ void main() {
       expect(gazeHardwareKeyActionFor(_down(LogicalKeyboardKey.shiftLeft), platform: win), isNull);
     });
 
-    test('nothing on mobile and nothing for key up events', () {
-      expect(gazeHardwareKeyActionFor(_down(LogicalKeyboardKey.keyA, character: 'a'), platform: TargetPlatform.iOS), isNull);
-      expect(gazeHardwareKeyActionFor(_down(LogicalKeyboardKey.keyA, character: 'a'), platform: TargetPlatform.android), isNull);
+    test('nothing on mobile release builds and nothing for key up events', () {
+      final a = _down(LogicalKeyboardKey.keyA, character: 'a');
+      expect(gazeHardwareKeyActionFor(a, platform: TargetPlatform.iOS, debug: false), isNull);
+      expect(gazeHardwareKeyActionFor(a, platform: TargetPlatform.android, debug: false), isNull);
       expect(
         gazeHardwareKeyActionFor(
           const KeyUpEvent(physicalKey: PhysicalKeyboardKey.keyA, logicalKey: LogicalKeyboardKey.keyA, timeStamp: Duration.zero),
@@ -75,6 +97,25 @@ void main() {
         ),
         isNull,
       );
+    });
+
+    test('mobile debug builds insert characters', () {
+      const insertA = GazeHardwareKeyAction(GazeHardwareKeyCommand.insertText, text: 'a');
+      final a = _down(LogicalKeyboardKey.keyA, character: 'a');
+      expect(gazeHardwareKeyActionFor(a, platform: TargetPlatform.iOS, debug: true), insertA);
+      expect(gazeHardwareKeyActionFor(a, platform: TargetPlatform.android, debug: true), insertA);
+    });
+
+    test('mobile debug builds: Cmd shortcuts on iOS, Ctrl shortcuts on Android', () {
+      const ios = TargetPlatform.iOS;
+      const android = TargetPlatform.android;
+      expect(gazeHardwareKeyActionFor(_down(LogicalKeyboardKey.keyC), platform: ios, meta: true, debug: true)?.command, GazeHardwareKeyCommand.copy);
+      expect(gazeHardwareKeyActionFor(_down(LogicalKeyboardKey.keyC), platform: ios, control: true, debug: true), isNull);
+      expect(gazeHardwareKeyActionFor(_down(LogicalKeyboardKey.keyC), platform: android, control: true, debug: true)?.command, GazeHardwareKeyCommand.copy);
+      // Ctrl+Y is no redo on iOS (Apple platforms use Cmd+Shift+Z), it stays Ctrl+Y on Android.
+      expect(gazeHardwareKeyActionFor(_down(LogicalKeyboardKey.keyY), platform: ios, control: true, debug: true), isNull);
+      expect(gazeHardwareKeyActionFor(_down(LogicalKeyboardKey.keyY), platform: ios, meta: true, debug: true), isNull);
+      expect(gazeHardwareKeyActionFor(_down(LogicalKeyboardKey.keyY), platform: android, control: true, debug: true)?.command, GazeHardwareKeyCommand.redo);
     });
 
     test('shortcuts use Cmd on macOS and Ctrl on Windows', () {
@@ -290,11 +331,19 @@ void main() {
       expect(state.controller.text, isEmpty);
     }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
-    testWidgets('changes nothing on mobile', (tester) async {
+    // Tests run in debug mode, so mobile takes hardware keys here (release builds: see gazeHardwareKeysSupported).
+    testWidgets('types on iOS and Android in debug builds', (tester) async {
       await pumpField(tester);
       await tester.sendKeyEvent(LogicalKeyboardKey.keyA, character: 'a');
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyB, character: 'b');
       await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+      expect(state.controller.text, 'a');
+    }, variant: TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS, TargetPlatform.android}));
+
+    testWidgets('changes nothing on fuchsia', (tester) async {
+      await pumpField(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyA, character: 'a');
       expect(state.controller.text, isEmpty);
-    }, variant: TargetPlatformVariant.mobile());
+    }, variant: TargetPlatformVariant.only(TargetPlatform.fuchsia));
   });
 }
