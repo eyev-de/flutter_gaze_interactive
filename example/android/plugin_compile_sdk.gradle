@@ -1,0 +1,13 @@
+// Plugins that still compile against an old Android SDK (clipboard_watcher: 33) fail with current AndroidX dependencies, which need 34+.
+// Raise every Android subproject to at least compileSdk 36 - the same workaround the Skyle X app uses. Remove once the plugins are updated.
+afterEvaluate {
+    if (project.hasProperty('android')) {
+        def sdkVersion = android.compileSdkVersion
+        def sdkNumber = sdkVersion instanceof String ? (sdkVersion.replaceAll("[^0-9]", "").toInteger()) : sdkVersion
+        if (sdkNumber < 36) {
+            android {
+                compileSdkVersion 36
+            }
+        }
+    }
+}

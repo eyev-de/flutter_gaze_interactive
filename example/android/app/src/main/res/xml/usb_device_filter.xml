@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Skyle 3 eye tracker: VID=0x3729 (14121), PID=0x7333 (29491) -->
+    <usb-device vendor-id="14121" product-id="29491" />
+</resources>
