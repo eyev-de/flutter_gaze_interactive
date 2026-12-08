@@ -129,7 +129,16 @@ class GazeKeyContent extends StatelessWidget {
       case final String str:
         final switchTo = shift && str.length == 1 && gazeKeyShiftableCharacters.hasMatch(str);
         final label = type == GazeKeyType.enter ? GazeStrings.of(context).enterKey : str;
-        return _SpaceOut(child: Text(switchTo ? label.toUpperCase() : label, style: textStyle));
+        // Scales a label that is wider than its key (the one-unit wide Enter key of the editor) down instead of overflowing.
+        return _SpaceOut(
+          // Flexible: the row of _SpaceOut would give the label unbounded width.
+          child: Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(switchTo ? label.toUpperCase() : label, style: textStyle),
+            ),
+          ),
+        );
       case final IconData icon:
         return _SpaceOut(
           child: Icon(icon, color: signColor, size: iconSize),

@@ -25,8 +25,16 @@ void main() {
     selectedKeyboardPlatformType: GazeKeyboardPlatformType.mobile,
   );
   const List<String> content = ['q', 'Q', '1', '['];
-  final List<dynamic> contentShift = (germanMobileLayout(state)[1][0] as GazeKey).content as List<dynamic>;
-  final List<dynamic> contentSigns = (germanMobileLayout(state)[2][0] as GazeKey).content as List<dynamic>;
+  // The editor layout puts rows 2 and 3 into one row span, so the shift and signs keys are read from the plain three-row extended layout.
+  final GazeKeyboardState extendedState = GazeKeyboardState(
+    node: FocusNode(),
+    route: '/dialog',
+    type: GazeKeyboardType.extended,
+    controller: TextEditingController(),
+    selectedKeyboardPlatformType: GazeKeyboardPlatformType.mobile,
+  );
+  final List<dynamic> contentShift = (germanMobileLayout(extendedState)[1][0] as GazeKey).content as List<dynamic>;
+  final List<dynamic> contentSigns = (germanMobileLayout(extendedState)[2][0] as GazeKey).content as List<dynamic>;
 
   test('On iOS Keyboard when shift key is NOT pressed and signs key is NOT pressed, top left key should return q.', () {
     final String key = gazeKeyVariant(list: content, signs: false, shift: false) as String;
