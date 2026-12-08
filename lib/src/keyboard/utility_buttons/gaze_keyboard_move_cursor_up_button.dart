@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/gaze_strings.dart';
-import '../text/gaze_text_cursor.extension.dart';
 import '../text/text_editing_controller_notifier.dart';
 import 'gaze_keyboard_utility_base_button.dart';
 import 'gaze_keyboard_utility_button.dart';
@@ -41,7 +40,6 @@ class GazeKeyboardMoveCursorUpButton extends GazeKeyboardUtilityButton {
           : () {
               node.requestFocus();
               if (state.onMoveCursorUp != null) state.onMoveCursorUp!(selecting: selecting);
-              state.controller.moveCursorRight(selecting: selecting);
             },
     );
   }
