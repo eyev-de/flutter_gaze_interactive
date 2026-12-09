@@ -12,15 +12,12 @@ import '../pages/buttons_page.dart';
 import '../pages/keyboards_page.dart';
 import '../pages/pointer_snap_page.dart';
 import '../pages/settings_page.dart';
-import '../tracker/gaze_source.dart';
 import 'example_nav_rail.dart';
 import 'example_page.dart';
 
 /// The frame of the example: navigation rail on the left, the current page next to it, the gaze pointer on top.
 class ExampleShell extends ConsumerStatefulWidget {
-  const ExampleShell({super.key, this.tracker});
-
-  final GazeSource? tracker;
+  const ExampleShell({super.key});
 
   @override
   ConsumerState<ExampleShell> createState() => _ExampleShellState();
@@ -59,7 +56,7 @@ class _ExampleShellState extends ConsumerState<ExampleShell> {
         children: [
           Row(
             children: [
-              ExampleNavRail(tracker: widget.tracker),
+              const ExampleNavRail(),
               Expanded(
                 child: switch (page) {
                   ExamplePage.buttons => const ButtonsPage(),

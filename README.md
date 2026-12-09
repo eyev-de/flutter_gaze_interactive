@@ -54,7 +54,7 @@ GazeButton(
 )
 ```
 
-The `example/` app shows every component, the settings and optional gaze input from a Skyle tracker; with mouse or touch it needs no tracker.
+The `example/` app shows every component and the settings; mouse and touch are its gaze input, so it needs no eye tracker.
 
 ## Components
 

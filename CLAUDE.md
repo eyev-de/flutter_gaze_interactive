@@ -43,7 +43,7 @@ lib/
       gaze_view.dart    # GazeView base widget
       gaze_text_field.dart   # GazeTextField
       gaze_radio_button.dart # GazeRadioButton
-example/                # Example app (own pubspec and tests; optional Skyle tracker input in example/lib/tracker/)
+example/                # Example app (own pubspec and tests; library demo driven by mouse / touch)
 test/                   # Tests
 ```
 
@@ -105,6 +105,6 @@ cd example && fvm flutter run -d macos
 ## Important Notes
 - `test/` is excluded from static analysis (see `analysis_options.yaml`)
 - `example/` is excluded from build_runner targets (see `build.yaml`)
-- On Android the example reads a Skyle tracker over USB (`flutter_skyle`), so it runs over wireless debugging; a hot restart there can crash the app (APPS-238), use hot reload or a full relaunch
+- The example is a pure library demo (mouse / touch are the gaze input, no tracker connection); real gaze is tested in a host app like Skyle X with a local `path:` override
 - The package supports macOS desktop (non-activating panel mode for eye tracker overlay)
 - Audio assets are in `lib/assets/` (click.mp3, space_click.m4a)

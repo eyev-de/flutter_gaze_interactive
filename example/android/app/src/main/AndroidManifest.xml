@@ -1,9 +1,4 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- The optional Skyle eye tracker is reached over gRPC (network) where it shows up as a network device. INTERNET is also
-         what flutter_skyle needs for its local sockets. -->
-    <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- Android: the Skyle is plugged in via USB and read over EAP by flutter_skyle (optional, the example also runs without it). -->
-    <uses-feature android:name="android.hardware.usb.host" android:required="false"/>
     <application
         android:label="example"
         android:name="${applicationName}"
@@ -29,13 +24,6 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Plugging in the Skyle opens the app and lets Android grant the USB permission (VID 0x3729 / PID 0x7333). -->
-            <intent-filter>
-                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"/>
-            </intent-filter>
-            <meta-data
-                android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
-                android:resource="@xml/usb_device_filter"/>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
