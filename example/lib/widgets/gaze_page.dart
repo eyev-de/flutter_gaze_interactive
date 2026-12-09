@@ -4,6 +4,7 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:gaze_interactive/api.dart';
 
@@ -36,7 +37,9 @@ class _GazePageState extends State<GazePage> {
   @override
   Widget build(BuildContext context) {
     // The scroll indicators lie on the top and bottom edge of the scrollable. A strip of their height above and below the scroll view
-    // keeps them off the content: the content scrolls between the strips. The SafeArea keeps them clear of system bars and cutouts.
+    // keeps them off the content: the content scrolls between the strips. On Android the SafeArea keeps them clear of the system bars
+    // (immersive mode, they can show); elsewhere (iPad) they sit at the very screen edges.
+    final android = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     final indicator = _indicatorSize.size.height + _indicatorSize.padding.vertical;
     // The app theme colors the keyboard in the chosen key color; the page itself (slider, scroll indicators) stays in the example look.
     final theme = Theme.of(context);
@@ -44,6 +47,9 @@ class _GazePageState extends State<GazePage> {
       data: theme.copyWith(extensions: [ExampleTheme.gazeTheme]),
       child: SafeArea(
         left: false,
+        top: android,
+        right: android,
+        bottom: android,
         child: GazeScrollable(
           route: widget.route,
           controller: _controller,
