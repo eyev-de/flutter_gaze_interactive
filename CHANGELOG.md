@@ -81,6 +81,7 @@ Planned as 0.2.0. Summary of APPS-18 (snap-to-item, per-element dwell) and APPS-
 - The snap used stale element bounds after a transform moved elements without repainting them (route slide-in, scale / slide animations behind a `RepaintBoundary`). Bounds are re-measured while an animation runs, once after it settled and after a route change; `GazeBoundsReporter` reports on every paint.
 - `GazeRadioButton` has a round hit area, so the snap box is a circle around the round control.
 - **Keyboard colors:** every key and button takes its colors from `GazeTheme` only (shift, 123 and hide no longer use `ThemeData.primaryColor`); delete buttons use `destructive`; label and icon get a readable color computed from the real background (`onColor`, no accent special case); disabled keys and utility buttons share one look (`disabledButton` background, `disabledContent` icon and label, not gaze interactive) via the new `GazeKeyboardUtilityBaseButton.disabled`.
+- **Snap highlight position (APPS-243):** the highlight is converted to local coordinates at paint time, so it stays on the element after a layout change, and a hot reload or tree change no longer throws "Cannot get renderObject of inactive element".
 - **Keyboard cursor up:** the button only calls `GazeKeyboardState.onMoveCursorUp`; it no longer also moves the caret one character towards the end of the text.
 - **`GazeView` horizontal scroll speed:** the left and right scroll areas now grow in speed towards the outer edge, like the top and bottom ones and like `GazeScrollable`.
 ## [0.1.0] - 2026-12-03

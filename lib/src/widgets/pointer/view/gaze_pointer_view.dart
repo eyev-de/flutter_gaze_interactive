@@ -120,8 +120,6 @@ class _PointerViewState extends ConsumerState<_PointerView> {
     super.dispose();
   }
 
-  /// Key of the layer the snap highlight is drawn in: converts the global snap coordinates to this view's local ones.
-  final _snapLayerKey = GlobalKey();
   bool? _lastOwner;
 
   void _startDrag(BuildContext context, Offset global, double size) {
@@ -192,7 +190,6 @@ class _PointerViewState extends ConsumerState<_PointerView> {
                 PointerSnapLayer(
                   gazeState: _gazeState,
                   ownerKey: _wrappedKey,
-                  layerKey: _snapLayerKey,
                   boxStyle: baseStyle,
                   ringStyle: ringStyle,
                   freeOpacity: freeOpacity,
@@ -225,7 +222,6 @@ class _PointerViewState extends ConsumerState<_PointerView> {
                 PointerSnapLayer(
                   gazeState: _gazeState,
                   ownerKey: _wrappedKey,
-                  layerKey: _snapLayerKey,
                   boxStyle: baseStyle,
                   ringStyle: ringStyle,
                   freeOpacity: freeOpacity,

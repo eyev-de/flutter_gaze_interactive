@@ -9,19 +9,20 @@ import 'package:flutter/material.dart';
 import '../../../core/gaze_pointer_style.dart';
 import '../../../gaze_interactive_state.dart';
 import '../../../snap/gaze_snap_view_state.dart';
+import '../../snap/gaze_global_space.dart';
 import '../../snap/gaze_snap_highlight.dart';
 
-/// The snap highlight layer of a pointer view: converts the global snap state to local coordinates. While free the ring is drawn in [ringStyle] and fades
+/// The snap highlight layer of a pointer view: draws the global snap state in a [GazeGlobalSpace], which converts it to local coordinates while painting,
+/// so the highlight always matches the current layout (no render box is read during build). While free the ring is drawn in [ringStyle] and fades
 /// like the passive pointer does ([freeOpacity]); as soon as an element is snapped the box is drawn fully visible in the host's [boxStyle], whatever dims
 /// the free ring (the stream page's absolute opacity, the passive fade-out). Only the topmost library pointer view draws it
 /// ([GazeInteractiveState.isSnapHighlightOwner]). Place it in a [Stack]: it fills it.
 class PointerSnapLayer extends StatelessWidget {
-  /// Creates the layer of the pointer view identified by [ownerKey]; [layerKey] is put on the sized box the highlight is drawn in.
+  /// Creates the layer of the pointer view identified by [ownerKey].
   const PointerSnapLayer({
     super.key,
     required this.gazeState,
     required this.ownerKey,
-    required this.layerKey,
     required this.boxStyle,
     required this.ringStyle,
     required this.freeOpacity,
@@ -34,9 +35,6 @@ class PointerSnapLayer extends StatelessWidget {
 
   /// Key of the pointer view; the highlight is drawn only while this view is the owner.
   final GlobalKey ownerKey;
-
-  /// Key of the layer the highlight is drawn in: its render box converts the global snap coordinates to local ones.
-  final GlobalKey layerKey;
 
   /// Style of the snapped box.
   final GazePointerStyle boxStyle;
@@ -55,9 +53,6 @@ class PointerSnapLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Looked up once per build of the layer, not in the builder: there the keyed box can still be an inactive element of the previous tree.
-    final box = layerKey.currentContext?.findRenderObject();
-    Offset toLocal(Offset global) => box is RenderBox && box.attached && box.hasSize ? box.globalToLocal(global) : global;
     return ValueListenableBuilder<GazeSnapViewState>(
       valueListenable: gazeState.snapView,
       builder: (context, view, _) {
@@ -65,18 +60,17 @@ class PointerSnapLayer extends StatelessWidget {
         onOwner(owner);
         if (!owner) return const SizedBox.shrink();
         final target = view.targetRect;
-        final localTarget = target == null ? null : toLocal(target.topLeft) & target.size;
+        // The global space sits above the opacity, a repaint boundary: its conversion is repainted together with this layer, not cached below it.
         return Positioned.fill(
-          child: AnimatedOpacity(
-            opacity: target != null ? 1 : freeOpacity,
-            duration: const Duration(milliseconds: 150),
-            child: SizedBox.expand(
-              key: layerKey,
+          child: GazeGlobalSpace(
+            child: AnimatedOpacity(
+              opacity: target != null ? 1 : freeOpacity,
+              duration: const Duration(milliseconds: 150),
               child: GazeSnapHighlight(
                 style: target != null ? boxStyle : ringStyle,
-                targetRect: localTarget,
+                targetRect: target,
                 targetBorderRadius: view.targetBorderRadius,
-                rawGaze: toLocal(view.rawGaze),
+                rawGaze: view.rawGaze,
                 progress: view.progress,
                 fireTick: view.fireTick,
                 showRingWhenFree: showRingWhenFree && !gazeState.currentPointerIsCustom,
