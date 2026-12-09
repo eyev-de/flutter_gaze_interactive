@@ -1,0 +1,222 @@
+== android german mobile extended
+_ ; none x1.0 V[q|Q|1|[] ; none x1.0 V[w|W|2|]] ; none x1.0 V[e|E|3|{] ; none x1.0 V[r|R|4|}] ; none x1.0 V[t|T|5|#] ; none x1.0 V[z|Z|6|%] ; none x1.0 V[u|U|7|^] ; none x1.0 V[i|I|8|*] ; none x1.0 V[o|O|9|+] ; none x1.0 V[p|P|0|=] ; none x1.0 V[ü|Ü||]
+shift x1.0 V[#f7d4|#f7d5|#+=|#f85d] ; none x1.0 V[a|A|-|_] ; none x1.0 V[s|S|/|\] ; none x1.0 V[d|D|:||] ; none x1.0 V[f|F|;|~] ; none x1.0 V[g|G|(|<] ; none x1.0 V[h|H|)|>] ; none x1.0 V[j|J|€|$] ; none x1.0 V[k|K|&|£] ; none x1.0 V[l|L|@|¥] ; none x1.0 V[ö|Ö|"|•] ; none x1.0 V[ä|Ä||]
+signs x1.0 V[#f85d|#f85d|#f85e|#f85e] ; _ ; none x1.0 V[y|Y||] ; none x1.0 V[x|X|.|.] ; none x1.0 V[c|C|,|,] ; none x2.0 T( ) ; none x1.0 V[v|V|?|?] ; none x1.0 V[b|B|!|!] ; none x1.0 V[n|N|´|`] ; none x1.0 V[m|M||] ; close x1.0 T(#e359)
+== android german mobile editor
+tab x2.0 accent T(#f834) ; none x1.0 V[q|Q|1|[] ; none x1.0 V[w|W|2|]] ; none x1.0 V[e|E|3|{] ; none x1.0 V[r|R|4|}] ; none x1.0 V[t|T|5|#] ; none x1.0 V[z|Z|6|%] ; none x1.0 V[u|U|7|^] ; none x1.0 V[i|I|8|*] ; none x1.0 V[o|O|9|+] ; none x1.0 V[p|P|0|=] ; none x1.0 V[ü|Ü||]
+SPAN{shift x2.0 V[#f7d4|#f7d5|#+=|#f85d] ; none x1.0 V[a|A|-|_] ; none x1.0 V[s|S|/|\] ; none x1.0 V[d|D|:||] ; none x1.0 V[f|F|;|~] ; none x1.0 V[g|G|(|<] ; none x1.0 V[h|H|)|>] ; none x1.0 V[j|J|€|$] ; none x1.0 V[k|K|&|£] ; none x1.0 V[l|L|@|¥] ; none x1.0 V[ö|Ö|"|•] // signs x2.0 V[#f85d|#f85d|#f85e|#f85e] ; none x1.0 V[y|Y||] ; none x1.0 V[x|X|.|.] ; none x1.0 V[c|C|,|,] ; none x2.0 T( ) ; none x1.0 V[v|V|?|?] ; none x1.0 V[b|B|!|!] ; none x1.0 V[n|N|´|`] ; none x1.0 V[m|M||] ; none x1.0 V[ä|Ä||]} + enter x1.0 T(Enter)
+== android german mobile speak
+_ ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(z) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 T(ü)
+shift x1.0 V[#f7d4|#f7d5] ; none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 T(ö) ; none x1.0 T(ä)
+_ ; none x1.0 T(y) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x2.0 T( ) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 stacked V[.|,] ; none x1.0 stacked V[?|!]
+== android german mobile email
+_ ; none x1.0 V[q|Q|1|[] ; none x1.0 V[w|W|2|]] ; none x1.0 V[e|E|3|{] ; none x1.0 V[r|R|4|}] ; none x1.0 V[t|T|5|#] ; none x1.0 V[z|Z|6|%] ; none x1.0 V[u|U|7|^] ; none x1.0 V[i|I|8|*] ; none x1.0 V[o|O|9|+] ; none x1.0 V[p|P|0|=] ; none x1.0 V[ü|Ü||]
+shift x1.0 V[#f7d4|#f7d5|#+=|#f85d] ; none x1.0 V[a|A|-|_] ; none x1.0 V[s|S|/|\] ; none x1.0 V[d|D|:||] ; none x1.0 V[f|F|;|~] ; none x1.0 V[g|G|(|<] ; none x1.0 V[h|H|)|>] ; none x1.0 V[j|J|€|$] ; none x1.0 V[k|K|&|£] ; none x1.0 V[l|L|@|¥] ; none x1.0 V[ö|Ö|"|•] ; none x1.0 V[ä|Ä||]
+signs x2.0 V[#f85d|#f85d|#f85e|#f85e] ; none x1.0 V[y|Y||] ; none x1.0 V[x|X|.|.] ; none x1.0 V[c|C|,|,] ; none x1.0 V[v|V|?|?] ; none x1.0 V[b|B|!|!] ; none x1.0 V[n|N|´|`] ; none x1.0 V[m|M||] ; none x1.0 accent stacked V[@|.||] ; close x1.5 T(#e359)
+== android german desktop extended
+none x1.0 V[^|°] ; none x1.0 V[1|!] ; none x1.0 V[2|"] ; none x1.0 V[3|@] ; none x1.0 V[4|$] ; none x1.0 V[5|%] ; none x1.0 V[6|&] ; none x1.0 V[7|/] ; none x1.0 V[8|(] ; none x1.0 V[9|)] ; none x1.0 V[0|=] ; none x1.0 V[ß|?]
+tab x1.0 T(#f834) ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(z) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 T(ü) ; none x1.0 V[+|*] ; enter x1.5 T(Enter)
+none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 T(ö) ; none x1.0 T(ä) ; none x1.0 V[#|']
+shift x1.0 T(#f82e) ; none x1.0 V[>|<] ; none x1.0 T(y) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 V[,|;] ; none x1.0 V[.|:] ; none x1.0 V[-|_]
+none x11.7 T( ) ; close x2.0 T(#e359)
+== android german desktop editor
+none x1.0 V[^|°] ; none x1.0 V[1|!] ; none x1.0 V[2|"] ; none x1.0 V[3|@] ; none x1.0 V[4|$] ; none x1.0 V[5|%] ; none x1.0 V[6|&] ; none x1.0 V[7|/] ; none x1.0 V[8|(] ; none x1.0 V[9|)] ; none x1.0 V[0|=] ; none x1.0 V[ß|?]
+tab x1.0 T(#f834) ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(z) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 T(ü) ; none x1.0 V[+|*] ; enter x1.5 T(Enter)
+none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 T(ö) ; none x1.0 T(ä) ; none x1.0 V[#|']
+shift x1.0 T(#f82e) ; none x1.0 V[>|<] ; none x1.0 T(y) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 V[,|;] ; none x1.0 V[.|:] ; none x1.0 V[-|_]
+none x11.7 T( )
+== android german desktop speak
+_ ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(z) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 T(ü)
+shift x1.0 V[#f7d4|#f7d5] ; none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 T(ö) ; none x1.0 T(ä)
+_ ; none x1.0 T(y) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x2.0 T( ) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 stacked V[.|,] ; none x1.0 stacked V[?|!]
+== android german desktop email
+none x1.0 V[^|°] ; none x1.0 V[1|!] ; none x1.0 V[2|"] ; none x1.0 V[3|@] ; none x1.0 V[4|$] ; none x1.0 V[5|%] ; none x1.0 V[6|&] ; none x1.0 V[7|/] ; none x1.0 V[8|(] ; none x1.0 V[9|)] ; none x1.0 V[0|=] ; none x1.0 V[ß|?]
+tab x1.0 T(#f834) ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(z) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 T(ü) ; none x1.0 V[+|*] ; enter x1.5 T(Enter)
+none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 T(ö) ; none x1.0 T(ä) ; none x1.0 V[#|']
+shift x1.0 T(#f82e) ; none x1.0 V[>|<] ; none x1.0 T(y) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 V[,|;] ; none x1.0 V[.|:] ; none x1.0 V[-|_]
+none x11.7 T( )
+== android english mobile extended
+_ ; none x1.0 V[q|Q|1|[] ; none x1.0 V[w|W|2|]] ; none x1.0 V[e|E|3|{] ; none x1.0 V[r|R|4|}] ; none x1.0 V[t|T|5|#] ; none x1.0 V[y|Y|6|%] ; none x1.0 V[u|U|7|^] ; none x1.0 V[i|I|8|*] ; none x1.0 V[o|O|9|+] ; none x1.0 V[p|P|0|=]
+shift x1.0 V[#f7d4|#f7d5|#+=|#f85d] ; none x1.0 V[a|A|-|_] ; none x1.0 V[s|S|/|\] ; none x1.0 V[d|D|:||] ; none x1.0 V[f|F|;|~] ; none x1.0 V[g|G|(|<] ; none x1.0 V[h|H|)|>] ; none x1.0 V[j|J|€|$] ; none x1.0 V[k|K|&|£] ; none x1.0 V[l|L|@|¥] ; none x1.0 V[||"|•]
+signs x1.0 V[#f85d|#f85d|#f85e|#f85e] ; none x1.0 V[z|Z||] ; none x1.0 V[x|X|.|.] ; none x1.0 V[c|C|,|,] ; none x2.0 T( ) ; none x1.0 V[v|V|?|?] ; none x1.0 V[b|B|!|!] ; none x1.0 V[n|N|´|`] ; none x1.0 V[m|M||] ; close x1.0 T(#e359)
+== android english mobile editor
+tab x2.0 T(#f834) ; none x1.0 V[q|Q|1|[] ; none x1.0 V[w|W|2|]] ; none x1.0 V[e|E|3|{] ; none x1.0 V[r|R|4|}] ; none x1.0 V[t|T|5|#] ; none x1.0 V[y|Y|6|%] ; none x1.0 V[u|U|7|^] ; none x1.0 V[i|I|8|*] ; none x1.0 V[o|O|9|+] ; none x1.0 V[p|P|0|=]
+SPAN{shift x2.0 V[#f7d4|#f7d5|#+=|#f85d] ; none x1.0 V[a|A|-|_] ; none x1.0 V[s|S|/|\] ; none x1.0 V[d|D|:||] ; none x1.0 V[f|F|;|~] ; none x1.0 V[g|G|(|<] ; none x1.0 V[h|H|)|>] ; none x1.0 V[j|J|€|$] ; none x1.0 V[k|K|&|£] ; none x1.0 V[l|L|@|¥] // signs x2.0 V[#f85d|#f85d|#f85e|#f85e] ; none x1.0 V[z|Z|"|] ; none x1.0 V[x|X|.|.] ; none x1.0 V[c|C|,|,] ; none x2.0 T( ) ; none x1.0 V[v|V|?|?] ; none x1.0 V[b|B|!|!] ; none x1.0 V[n|N|´|`] ; none x1.0 V[m|M||•]} + enter x1.0 T(Enter)
+== android english mobile speak
+_ ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(y) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p)
+shift x1.0 V[#f7d4|#f7d5] ; none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 stacked V['|-]
+none x1.0 T(z) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x2.0 T( ) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 stacked V[.|,] ; none x1.0 stacked V[?|!]
+== android english mobile email
+_ ; none x1.0 V[q|Q|1|[] ; none x1.0 V[w|W|2|]] ; none x1.0 V[e|E|3|{] ; none x1.0 V[r|R|4|}] ; none x1.0 V[t|T|5|#] ; none x1.0 V[y|Y|6|%] ; none x1.0 V[u|U|7|^] ; none x1.0 V[i|I|8|*] ; none x1.0 V[o|O|9|+] ; none x1.0 V[p|P|0|=]
+shift x1.0 V[#f7d4|#f7d5|#+=|#f85d] ; none x1.0 V[a|A|-|_] ; none x1.0 V[s|S|/|\] ; none x1.0 V[d|D|:||] ; none x1.0 V[f|F|;|~] ; none x1.0 V[g|G|(|<] ; none x1.0 V[h|H|)|>] ; none x1.0 V[j|J|€|$] ; none x1.0 V[k|K|&|£] ; none x1.0 V[l|L|@|¥] ; none x1.0 stacked V[@|.|"|•]
+signs x1.5 V[#f85d|#f85d|#f85e|#f85e] ; none x1.0 V[z|Z||] ; none x1.0 V[x|X|.|.] ; none x1.0 V[c|C|,|,] ; none x1.0 V[v|V|?|?] ; none x1.0 V[b|B|!|!] ; none x1.0 V[n|N|´|`] ; none x1.0 V[m|M||] ; close x1.5 T(#e359)
+== android english desktop extended
+none x1.0 V[`|~] ; none x1.0 V[1|!] ; none x1.0 V[2|@] ; none x1.0 V[3|#] ; none x1.0 V[4|$] ; none x1.0 V[5|%] ; none x1.0 V[6|^] ; none x1.0 V[7|&] ; none x1.0 V[8|*] ; none x1.0 V[9|(] ; none x1.0 V[0|)] ; none x1.0 V[-|_] ; none x1.0 V[=|+]
+none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(y) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 V[[|{] ; none x1.0 V[]|}] ; none x1.0 V[\||]
+none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 V[;|:] ; none x1.0 V['|"]
+shift x1.0 T(#f82e) ; none x1.0 T(z) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 V[,|<] ; none x1.0 V[.|>] ; none x1.0 V[/|?]
+none x11.7 T( ) ; close x2.0 T(#e359)
+== android english desktop editor
+none x1.0 V[`|~] ; none x1.0 V[1|!] ; none x1.0 V[2|@] ; none x1.0 V[3|#] ; none x1.0 V[4|$] ; none x1.0 V[5|%] ; none x1.0 V[6|^] ; none x1.0 V[7|&] ; none x1.0 V[8|*] ; none x1.0 V[9|(] ; none x1.0 V[0|)] ; none x1.0 V[-|_] ; none x1.0 V[=|+]
+none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(y) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 V[[|{] ; none x1.0 V[]|}] ; none x1.0 V[\||]
+none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 V[;|:] ; none x1.0 V['|"]
+shift x1.0 T(#f82e) ; none x1.0 T(z) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 V[,|<] ; none x1.0 V[.|>] ; none x1.0 V[/|?]
+none x11.7 T( )
+== android english desktop speak
+_ ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(y) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p)
+shift x1.0 V[#f7d4|#f7d5] ; none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 stacked V['|-]
+none x1.0 T(z) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x2.0 T( ) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 stacked V[.|,] ; none x1.0 stacked V[?|!]
+== android english desktop email
+none x1.0 V[`|~] ; none x1.0 V[1|!] ; none x1.0 V[2|@] ; none x1.0 V[3|#] ; none x1.0 V[4|$] ; none x1.0 V[5|%] ; none x1.0 V[6|^] ; none x1.0 V[7|&] ; none x1.0 V[8|*] ; none x1.0 V[9|(] ; none x1.0 V[0|)] ; none x1.0 V[-|_] ; none x1.0 V[=|+]
+none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(y) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 V[[|{] ; none x1.0 V[]|}] ; none x1.0 V[\||]
+none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 V[;|:] ; none x1.0 V['|"]
+shift x1.0 T(#f82e) ; none x1.0 T(z) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 V[,|<] ; none x1.0 V[.|>] ; none x1.0 V[/|?]
+none x11.7 T( )
+== macOS german mobile extended
+_ ; none x1.0 V[q|Q|1|[] ; none x1.0 V[w|W|2|]] ; none x1.0 V[e|E|3|{] ; none x1.0 V[r|R|4|}] ; none x1.0 V[t|T|5|#] ; none x1.0 V[z|Z|6|%] ; none x1.0 V[u|U|7|^] ; none x1.0 V[i|I|8|*] ; none x1.0 V[o|O|9|+] ; none x1.0 V[p|P|0|=] ; none x1.0 V[ü|Ü||]
+shift x1.0 V[#f7d4|#f7d5|#+=|#f85d] ; none x1.0 V[a|A|-|_] ; none x1.0 V[s|S|/|\] ; none x1.0 V[d|D|:||] ; none x1.0 V[f|F|;|~] ; none x1.0 V[g|G|(|<] ; none x1.0 V[h|H|)|>] ; none x1.0 V[j|J|€|$] ; none x1.0 V[k|K|&|£] ; none x1.0 V[l|L|@|¥] ; none x1.0 V[ö|Ö|"|•] ; none x1.0 V[ä|Ä||]
+signs x1.0 V[#f85d|#f85d|#f85e|#f85e] ; _ ; none x1.0 V[y|Y||] ; none x1.0 V[x|X|.|.] ; none x1.0 V[c|C|,|,] ; none x2.0 T( ) ; none x1.0 V[v|V|?|?] ; none x1.0 V[b|B|!|!] ; none x1.0 V[n|N|´|`] ; none x1.0 V[m|M||] ; _
+== macOS german mobile editor
+tab x2.0 accent T(#f834) ; none x1.0 V[q|Q|1|[] ; none x1.0 V[w|W|2|]] ; none x1.0 V[e|E|3|{] ; none x1.0 V[r|R|4|}] ; none x1.0 V[t|T|5|#] ; none x1.0 V[z|Z|6|%] ; none x1.0 V[u|U|7|^] ; none x1.0 V[i|I|8|*] ; none x1.0 V[o|O|9|+] ; none x1.0 V[p|P|0|=] ; none x1.0 V[ü|Ü||]
+SPAN{shift x2.0 V[#f7d4|#f7d5|#+=|#f85d] ; none x1.0 V[a|A|-|_] ; none x1.0 V[s|S|/|\] ; none x1.0 V[d|D|:||] ; none x1.0 V[f|F|;|~] ; none x1.0 V[g|G|(|<] ; none x1.0 V[h|H|)|>] ; none x1.0 V[j|J|€|$] ; none x1.0 V[k|K|&|£] ; none x1.0 V[l|L|@|¥] ; none x1.0 V[ö|Ö|"|•] // signs x2.0 V[#f85d|#f85d|#f85e|#f85e] ; none x1.0 V[y|Y||] ; none x1.0 V[x|X|.|.] ; none x1.0 V[c|C|,|,] ; none x2.0 T( ) ; none x1.0 V[v|V|?|?] ; none x1.0 V[b|B|!|!] ; none x1.0 V[n|N|´|`] ; none x1.0 V[m|M||] ; none x1.0 V[ä|Ä||]} + enter x1.0 T(Enter)
+== macOS german mobile speak
+_ ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(z) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 T(ü)
+shift x1.0 V[#f7d4|#f7d5] ; none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 T(ö) ; none x1.0 T(ä)
+_ ; none x1.0 T(y) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x2.0 T( ) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 stacked V[.|,] ; none x1.0 stacked V[?|!]
+== macOS german mobile email
+_ ; none x1.0 V[q|Q|1|[] ; none x1.0 V[w|W|2|]] ; none x1.0 V[e|E|3|{] ; none x1.0 V[r|R|4|}] ; none x1.0 V[t|T|5|#] ; none x1.0 V[z|Z|6|%] ; none x1.0 V[u|U|7|^] ; none x1.0 V[i|I|8|*] ; none x1.0 V[o|O|9|+] ; none x1.0 V[p|P|0|=] ; none x1.0 V[ü|Ü||]
+shift x1.0 V[#f7d4|#f7d5|#+=|#f85d] ; none x1.0 V[a|A|-|_] ; none x1.0 V[s|S|/|\] ; none x1.0 V[d|D|:||] ; none x1.0 V[f|F|;|~] ; none x1.0 V[g|G|(|<] ; none x1.0 V[h|H|)|>] ; none x1.0 V[j|J|€|$] ; none x1.0 V[k|K|&|£] ; none x1.0 V[l|L|@|¥] ; none x1.0 V[ö|Ö|"|•] ; none x1.0 V[ä|Ä||]
+signs x2.0 V[#f85d|#f85d|#f85e|#f85e] ; none x1.0 V[y|Y||] ; none x1.0 V[x|X|.|.] ; none x1.0 V[c|C|,|,] ; none x1.0 V[v|V|?|?] ; none x1.0 V[b|B|!|!] ; none x1.0 V[n|N|´|`] ; none x1.0 V[m|M||] ; none x1.0 accent stacked V[@|.||] ; _
+== macOS german desktop extended
+none x1.0 V[^|°] ; none x1.0 V[1|!] ; none x1.0 V[2|"] ; none x1.0 V[3|@] ; none x1.0 V[4|$] ; none x1.0 V[5|%] ; none x1.0 V[6|&] ; none x1.0 V[7|/] ; none x1.0 V[8|(] ; none x1.0 V[9|)] ; none x1.0 V[0|=] ; none x1.0 V[ß|?]
+tab x1.0 T(#f834) ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(z) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 T(ü) ; none x1.0 V[+|*] ; enter x1.5 T(Enter)
+none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 T(ö) ; none x1.0 T(ä) ; none x1.0 V[#|']
+shift x1.0 T(#f82e) ; none x1.0 V[>|<] ; none x1.0 T(y) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 V[,|;] ; none x1.0 V[.|:] ; none x1.0 V[-|_]
+ctrl x1.5 T(ctrl) ; alt x1.5 T(alt) ; none x11.7 T( ) ; alt x1.5 T(alt gr) ; ctrl x1.5 T(ctrl) ; close x2.0 T(#e359)
+== macOS german desktop editor
+none x1.0 V[^|°] ; none x1.0 V[1|!] ; none x1.0 V[2|"] ; none x1.0 V[3|@] ; none x1.0 V[4|$] ; none x1.0 V[5|%] ; none x1.0 V[6|&] ; none x1.0 V[7|/] ; none x1.0 V[8|(] ; none x1.0 V[9|)] ; none x1.0 V[0|=] ; none x1.0 V[ß|?]
+tab x1.0 T(#f834) ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(z) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 T(ü) ; none x1.0 V[+|*] ; enter x1.5 T(Enter)
+none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 T(ö) ; none x1.0 T(ä) ; none x1.0 V[#|']
+shift x1.0 T(#f82e) ; none x1.0 V[>|<] ; none x1.0 T(y) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 V[,|;] ; none x1.0 V[.|:] ; none x1.0 V[-|_]
+ctrl x1.5 T(ctrl) ; alt x1.5 T(alt) ; none x11.7 T( ) ; alt x1.5 T(alt gr) ; ctrl x1.5 T(ctrl)
+== macOS german desktop speak
+_ ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(z) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 T(ü)
+shift x1.0 V[#f7d4|#f7d5] ; none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 T(ö) ; none x1.0 T(ä)
+_ ; none x1.0 T(y) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x2.0 T( ) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 stacked V[.|,] ; none x1.0 stacked V[?|!]
+== macOS german desktop email
+none x1.0 V[^|°] ; none x1.0 V[1|!] ; none x1.0 V[2|"] ; none x1.0 V[3|@] ; none x1.0 V[4|$] ; none x1.0 V[5|%] ; none x1.0 V[6|&] ; none x1.0 V[7|/] ; none x1.0 V[8|(] ; none x1.0 V[9|)] ; none x1.0 V[0|=] ; none x1.0 V[ß|?]
+tab x1.0 T(#f834) ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(z) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 T(ü) ; none x1.0 V[+|*] ; enter x1.5 T(Enter)
+none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 T(ö) ; none x1.0 T(ä) ; none x1.0 V[#|']
+shift x1.0 T(#f82e) ; none x1.0 V[>|<] ; none x1.0 T(y) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 V[,|;] ; none x1.0 V[.|:] ; none x1.0 V[-|_]
+ctrl x1.5 T(ctrl) ; alt x1.5 T(alt) ; none x11.7 T( ) ; alt x1.5 T(alt gr) ; ctrl x1.5 T(ctrl)
+== macOS english mobile extended
+_ ; none x1.0 V[q|Q|1|[] ; none x1.0 V[w|W|2|]] ; none x1.0 V[e|E|3|{] ; none x1.0 V[r|R|4|}] ; none x1.0 V[t|T|5|#] ; none x1.0 V[y|Y|6|%] ; none x1.0 V[u|U|7|^] ; none x1.0 V[i|I|8|*] ; none x1.0 V[o|O|9|+] ; none x1.0 V[p|P|0|=]
+shift x1.0 V[#f7d4|#f7d5|#+=|#f85d] ; none x1.0 V[a|A|-|_] ; none x1.0 V[s|S|/|\] ; none x1.0 V[d|D|:||] ; none x1.0 V[f|F|;|~] ; none x1.0 V[g|G|(|<] ; none x1.0 V[h|H|)|>] ; none x1.0 V[j|J|€|$] ; none x1.0 V[k|K|&|£] ; none x1.0 V[l|L|@|¥] ; none x1.0 V[||"|•]
+signs x1.0 V[#f85d|#f85d|#f85e|#f85e] ; none x1.0 V[z|Z||] ; none x1.0 V[x|X|.|.] ; none x1.0 V[c|C|,|,] ; none x2.0 T( ) ; none x1.0 V[v|V|?|?] ; none x1.0 V[b|B|!|!] ; none x1.0 V[n|N|´|`] ; none x1.0 V[m|M||] ; _
+== macOS english mobile editor
+tab x2.0 T(#f834) ; none x1.0 V[q|Q|1|[] ; none x1.0 V[w|W|2|]] ; none x1.0 V[e|E|3|{] ; none x1.0 V[r|R|4|}] ; none x1.0 V[t|T|5|#] ; none x1.0 V[y|Y|6|%] ; none x1.0 V[u|U|7|^] ; none x1.0 V[i|I|8|*] ; none x1.0 V[o|O|9|+] ; none x1.0 V[p|P|0|=]
+SPAN{shift x2.0 V[#f7d4|#f7d5|#+=|#f85d] ; none x1.0 V[a|A|-|_] ; none x1.0 V[s|S|/|\] ; none x1.0 V[d|D|:||] ; none x1.0 V[f|F|;|~] ; none x1.0 V[g|G|(|<] ; none x1.0 V[h|H|)|>] ; none x1.0 V[j|J|€|$] ; none x1.0 V[k|K|&|£] ; none x1.0 V[l|L|@|¥] // signs x2.0 V[#f85d|#f85d|#f85e|#f85e] ; none x1.0 V[z|Z|"|] ; none x1.0 V[x|X|.|.] ; none x1.0 V[c|C|,|,] ; none x2.0 T( ) ; none x1.0 V[v|V|?|?] ; none x1.0 V[b|B|!|!] ; none x1.0 V[n|N|´|`] ; none x1.0 V[m|M||•]} + enter x1.0 T(Enter)
+== macOS english mobile speak
+_ ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(y) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p)
+shift x1.0 V[#f7d4|#f7d5] ; none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 stacked V['|-]
+none x1.0 T(z) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x2.0 T( ) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 stacked V[.|,] ; none x1.0 stacked V[?|!]
+== macOS english mobile email
+_ ; none x1.0 V[q|Q|1|[] ; none x1.0 V[w|W|2|]] ; none x1.0 V[e|E|3|{] ; none x1.0 V[r|R|4|}] ; none x1.0 V[t|T|5|#] ; none x1.0 V[y|Y|6|%] ; none x1.0 V[u|U|7|^] ; none x1.0 V[i|I|8|*] ; none x1.0 V[o|O|9|+] ; none x1.0 V[p|P|0|=]
+shift x1.0 V[#f7d4|#f7d5|#+=|#f85d] ; none x1.0 V[a|A|-|_] ; none x1.0 V[s|S|/|\] ; none x1.0 V[d|D|:||] ; none x1.0 V[f|F|;|~] ; none x1.0 V[g|G|(|<] ; none x1.0 V[h|H|)|>] ; none x1.0 V[j|J|€|$] ; none x1.0 V[k|K|&|£] ; none x1.0 V[l|L|@|¥] ; none x1.0 stacked V[@|.|"|•]
+signs x1.5 V[#f85d|#f85d|#f85e|#f85e] ; none x1.0 V[z|Z||] ; none x1.0 V[x|X|.|.] ; none x1.0 V[c|C|,|,] ; none x1.0 V[v|V|?|?] ; none x1.0 V[b|B|!|!] ; none x1.0 V[n|N|´|`] ; none x1.0 V[m|M||] ; _
+== macOS english desktop extended
+none x1.0 V[`|~] ; none x1.0 V[1|!] ; none x1.0 V[2|@] ; none x1.0 V[3|#] ; none x1.0 V[4|$] ; none x1.0 V[5|%] ; none x1.0 V[6|^] ; none x1.0 V[7|&] ; none x1.0 V[8|*] ; none x1.0 V[9|(] ; none x1.0 V[0|)] ; none x1.0 V[-|_] ; none x1.0 V[=|+]
+none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(y) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 V[[|{] ; none x1.0 V[]|}] ; none x1.0 V[\||]
+none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 V[;|:] ; none x1.0 V['|"]
+shift x1.0 T(#f82e) ; none x1.0 T(z) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 V[,|<] ; none x1.0 V[.|>] ; none x1.0 V[/|?]
+ctrl x1.5 T(ctrl) ; alt x1.5 T(alt) ; none x11.7 T( ) ; alt x1.5 T(alt gr) ; ctrl x1.5 T(ctrl) ; close x2.0 T(#e359)
+== macOS english desktop editor
+none x1.0 V[`|~] ; none x1.0 V[1|!] ; none x1.0 V[2|@] ; none x1.0 V[3|#] ; none x1.0 V[4|$] ; none x1.0 V[5|%] ; none x1.0 V[6|^] ; none x1.0 V[7|&] ; none x1.0 V[8|*] ; none x1.0 V[9|(] ; none x1.0 V[0|)] ; none x1.0 V[-|_] ; none x1.0 V[=|+]
+none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(y) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 V[[|{] ; none x1.0 V[]|}] ; none x1.0 V[\||]
+none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 V[;|:] ; none x1.0 V['|"]
+shift x1.0 T(#f82e) ; none x1.0 T(z) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 V[,|<] ; none x1.0 V[.|>] ; none x1.0 V[/|?]
+ctrl x1.5 T(ctrl) ; alt x1.5 T(alt) ; none x11.7 T( ) ; alt x1.5 T(alt gr) ; ctrl x1.5 T(ctrl)
+== macOS english desktop speak
+_ ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(y) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p)
+shift x1.0 V[#f7d4|#f7d5] ; none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 stacked V['|-]
+none x1.0 T(z) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x2.0 T( ) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 stacked V[.|,] ; none x1.0 stacked V[?|!]
+== macOS english desktop email
+none x1.0 V[`|~] ; none x1.0 V[1|!] ; none x1.0 V[2|@] ; none x1.0 V[3|#] ; none x1.0 V[4|$] ; none x1.0 V[5|%] ; none x1.0 V[6|^] ; none x1.0 V[7|&] ; none x1.0 V[8|*] ; none x1.0 V[9|(] ; none x1.0 V[0|)] ; none x1.0 V[-|_] ; none x1.0 V[=|+]
+none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(y) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 V[[|{] ; none x1.0 V[]|}] ; none x1.0 V[\||]
+none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 V[;|:] ; none x1.0 V['|"]
+shift x1.0 T(#f82e) ; none x1.0 T(z) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 V[,|<] ; none x1.0 V[.|>] ; none x1.0 V[/|?]
+ctrl x1.5 T(ctrl) ; alt x1.5 T(alt) ; none x11.7 T( ) ; alt x1.5 T(alt gr) ; ctrl x1.5 T(ctrl)
+== windows german mobile extended
+_ ; none x1.0 V[q|Q|1|[] ; none x1.0 V[w|W|2|]] ; none x1.0 V[e|E|3|{] ; none x1.0 V[r|R|4|}] ; none x1.0 V[t|T|5|#] ; none x1.0 V[z|Z|6|%] ; none x1.0 V[u|U|7|^] ; none x1.0 V[i|I|8|*] ; none x1.0 V[o|O|9|+] ; none x1.0 V[p|P|0|=] ; none x1.0 V[ü|Ü||]
+shift x1.0 V[#f7d4|#f7d5|#+=|#f85d] ; none x1.0 V[a|A|-|_] ; none x1.0 V[s|S|/|\] ; none x1.0 V[d|D|:||] ; none x1.0 V[f|F|;|~] ; none x1.0 V[g|G|(|<] ; none x1.0 V[h|H|)|>] ; none x1.0 V[j|J|€|$] ; none x1.0 V[k|K|&|£] ; none x1.0 V[l|L|@|¥] ; none x1.0 V[ö|Ö|"|•] ; none x1.0 V[ä|Ä||]
+signs x1.0 V[#f85d|#f85d|#f85e|#f85e] ; _ ; none x1.0 V[y|Y||] ; none x1.0 V[x|X|.|.] ; none x1.0 V[c|C|,|,] ; none x2.0 T( ) ; none x1.0 V[v|V|?|?] ; none x1.0 V[b|B|!|!] ; none x1.0 V[n|N|´|`] ; none x1.0 V[m|M||] ; _
+== windows german mobile editor
+tab x2.0 accent T(#f834) ; none x1.0 V[q|Q|1|[] ; none x1.0 V[w|W|2|]] ; none x1.0 V[e|E|3|{] ; none x1.0 V[r|R|4|}] ; none x1.0 V[t|T|5|#] ; none x1.0 V[z|Z|6|%] ; none x1.0 V[u|U|7|^] ; none x1.0 V[i|I|8|*] ; none x1.0 V[o|O|9|+] ; none x1.0 V[p|P|0|=] ; none x1.0 V[ü|Ü||]
+SPAN{shift x2.0 V[#f7d4|#f7d5|#+=|#f85d] ; none x1.0 V[a|A|-|_] ; none x1.0 V[s|S|/|\] ; none x1.0 V[d|D|:||] ; none x1.0 V[f|F|;|~] ; none x1.0 V[g|G|(|<] ; none x1.0 V[h|H|)|>] ; none x1.0 V[j|J|€|$] ; none x1.0 V[k|K|&|£] ; none x1.0 V[l|L|@|¥] ; none x1.0 V[ö|Ö|"|•] // signs x2.0 V[#f85d|#f85d|#f85e|#f85e] ; none x1.0 V[y|Y||] ; none x1.0 V[x|X|.|.] ; none x1.0 V[c|C|,|,] ; none x2.0 T( ) ; none x1.0 V[v|V|?|?] ; none x1.0 V[b|B|!|!] ; none x1.0 V[n|N|´|`] ; none x1.0 V[m|M||] ; none x1.0 V[ä|Ä||]} + enter x1.0 T(Enter)
+== windows german mobile speak
+_ ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(z) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 T(ü)
+shift x1.0 V[#f7d4|#f7d5] ; none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 T(ö) ; none x1.0 T(ä)
+_ ; none x1.0 T(y) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x2.0 T( ) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 stacked V[.|,] ; none x1.0 stacked V[?|!]
+== windows german mobile email
+_ ; none x1.0 V[q|Q|1|[] ; none x1.0 V[w|W|2|]] ; none x1.0 V[e|E|3|{] ; none x1.0 V[r|R|4|}] ; none x1.0 V[t|T|5|#] ; none x1.0 V[z|Z|6|%] ; none x1.0 V[u|U|7|^] ; none x1.0 V[i|I|8|*] ; none x1.0 V[o|O|9|+] ; none x1.0 V[p|P|0|=] ; none x1.0 V[ü|Ü||]
+shift x1.0 V[#f7d4|#f7d5|#+=|#f85d] ; none x1.0 V[a|A|-|_] ; none x1.0 V[s|S|/|\] ; none x1.0 V[d|D|:||] ; none x1.0 V[f|F|;|~] ; none x1.0 V[g|G|(|<] ; none x1.0 V[h|H|)|>] ; none x1.0 V[j|J|€|$] ; none x1.0 V[k|K|&|£] ; none x1.0 V[l|L|@|¥] ; none x1.0 V[ö|Ö|"|•] ; none x1.0 V[ä|Ä||]
+signs x2.0 V[#f85d|#f85d|#f85e|#f85e] ; none x1.0 V[y|Y||] ; none x1.0 V[x|X|.|.] ; none x1.0 V[c|C|,|,] ; none x1.0 V[v|V|?|?] ; none x1.0 V[b|B|!|!] ; none x1.0 V[n|N|´|`] ; none x1.0 V[m|M||] ; none x1.0 accent stacked V[@|.||] ; _
+== windows german desktop extended
+none x1.0 V[^|°] ; none x1.0 V[1|!] ; none x1.0 V[2|"] ; none x1.0 V[3|@] ; none x1.0 V[4|$] ; none x1.0 V[5|%] ; none x1.0 V[6|&] ; none x1.0 V[7|/] ; none x1.0 V[8|(] ; none x1.0 V[9|)] ; none x1.0 V[0|=] ; none x1.0 V[ß|?]
+tab x1.0 T(#f834) ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(z) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 T(ü) ; none x1.0 V[+|*] ; enter x1.5 T(Enter)
+none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 T(ö) ; none x1.0 T(ä) ; none x1.0 V[#|']
+shift x1.0 T(#f82e) ; none x1.0 V[>|<] ; none x1.0 T(y) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 V[,|;] ; none x1.0 V[.|:] ; none x1.0 V[-|_]
+ctrl x1.5 T(ctrl) ; win x1.2 T(win) ; alt x1.5 T(alt) ; none x11.7 T( ) ; alt x1.5 T(alt gr) ; win x1.2 T(win) ; ctrl x1.5 T(ctrl) ; close x2.0 T(#e359)
+== windows german desktop editor
+none x1.0 V[^|°] ; none x1.0 V[1|!] ; none x1.0 V[2|"] ; none x1.0 V[3|@] ; none x1.0 V[4|$] ; none x1.0 V[5|%] ; none x1.0 V[6|&] ; none x1.0 V[7|/] ; none x1.0 V[8|(] ; none x1.0 V[9|)] ; none x1.0 V[0|=] ; none x1.0 V[ß|?]
+tab x1.0 T(#f834) ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(z) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 T(ü) ; none x1.0 V[+|*] ; enter x1.5 T(Enter)
+none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 T(ö) ; none x1.0 T(ä) ; none x1.0 V[#|']
+shift x1.0 T(#f82e) ; none x1.0 V[>|<] ; none x1.0 T(y) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 V[,|;] ; none x1.0 V[.|:] ; none x1.0 V[-|_]
+ctrl x1.5 T(ctrl) ; win x1.2 T(win) ; alt x1.5 T(alt) ; none x11.7 T( ) ; alt x1.5 T(alt gr) ; win x1.2 T(win) ; ctrl x1.5 T(ctrl)
+== windows german desktop speak
+_ ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(z) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 T(ü)
+shift x1.0 V[#f7d4|#f7d5] ; none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 T(ö) ; none x1.0 T(ä)
+_ ; none x1.0 T(y) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x2.0 T( ) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 stacked V[.|,] ; none x1.0 stacked V[?|!]
+== windows german desktop email
+none x1.0 V[^|°] ; none x1.0 V[1|!] ; none x1.0 V[2|"] ; none x1.0 V[3|@] ; none x1.0 V[4|$] ; none x1.0 V[5|%] ; none x1.0 V[6|&] ; none x1.0 V[7|/] ; none x1.0 V[8|(] ; none x1.0 V[9|)] ; none x1.0 V[0|=] ; none x1.0 V[ß|?]
+tab x1.0 T(#f834) ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(z) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 T(ü) ; none x1.0 V[+|*] ; enter x1.5 T(Enter)
+none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 T(ö) ; none x1.0 T(ä) ; none x1.0 V[#|']
+shift x1.0 T(#f82e) ; none x1.0 V[>|<] ; none x1.0 T(y) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 V[,|;] ; none x1.0 V[.|:] ; none x1.0 V[-|_]
+ctrl x1.5 T(ctrl) ; win x1.2 T(win) ; alt x1.5 T(alt) ; none x11.7 T( ) ; alt x1.5 T(alt gr) ; win x1.2 T(win) ; ctrl x1.5 T(ctrl)
+== windows english mobile extended
+_ ; none x1.0 V[q|Q|1|[] ; none x1.0 V[w|W|2|]] ; none x1.0 V[e|E|3|{] ; none x1.0 V[r|R|4|}] ; none x1.0 V[t|T|5|#] ; none x1.0 V[y|Y|6|%] ; none x1.0 V[u|U|7|^] ; none x1.0 V[i|I|8|*] ; none x1.0 V[o|O|9|+] ; none x1.0 V[p|P|0|=]
+shift x1.0 V[#f7d4|#f7d5|#+=|#f85d] ; none x1.0 V[a|A|-|_] ; none x1.0 V[s|S|/|\] ; none x1.0 V[d|D|:||] ; none x1.0 V[f|F|;|~] ; none x1.0 V[g|G|(|<] ; none x1.0 V[h|H|)|>] ; none x1.0 V[j|J|€|$] ; none x1.0 V[k|K|&|£] ; none x1.0 V[l|L|@|¥] ; none x1.0 V[||"|•]
+signs x1.0 V[#f85d|#f85d|#f85e|#f85e] ; none x1.0 V[z|Z||] ; none x1.0 V[x|X|.|.] ; none x1.0 V[c|C|,|,] ; none x2.0 T( ) ; none x1.0 V[v|V|?|?] ; none x1.0 V[b|B|!|!] ; none x1.0 V[n|N|´|`] ; none x1.0 V[m|M||] ; _
+== windows english mobile editor
+tab x2.0 T(#f834) ; none x1.0 V[q|Q|1|[] ; none x1.0 V[w|W|2|]] ; none x1.0 V[e|E|3|{] ; none x1.0 V[r|R|4|}] ; none x1.0 V[t|T|5|#] ; none x1.0 V[y|Y|6|%] ; none x1.0 V[u|U|7|^] ; none x1.0 V[i|I|8|*] ; none x1.0 V[o|O|9|+] ; none x1.0 V[p|P|0|=]
+SPAN{shift x2.0 V[#f7d4|#f7d5|#+=|#f85d] ; none x1.0 V[a|A|-|_] ; none x1.0 V[s|S|/|\] ; none x1.0 V[d|D|:||] ; none x1.0 V[f|F|;|~] ; none x1.0 V[g|G|(|<] ; none x1.0 V[h|H|)|>] ; none x1.0 V[j|J|€|$] ; none x1.0 V[k|K|&|£] ; none x1.0 V[l|L|@|¥] // signs x2.0 V[#f85d|#f85d|#f85e|#f85e] ; none x1.0 V[z|Z|"|] ; none x1.0 V[x|X|.|.] ; none x1.0 V[c|C|,|,] ; none x2.0 T( ) ; none x1.0 V[v|V|?|?] ; none x1.0 V[b|B|!|!] ; none x1.0 V[n|N|´|`] ; none x1.0 V[m|M||•]} + enter x1.0 T(Enter)
+== windows english mobile speak
+_ ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(y) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p)
+shift x1.0 V[#f7d4|#f7d5] ; none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 stacked V['|-]
+none x1.0 T(z) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x2.0 T( ) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 stacked V[.|,] ; none x1.0 stacked V[?|!]
+== windows english mobile email
+_ ; none x1.0 V[q|Q|1|[] ; none x1.0 V[w|W|2|]] ; none x1.0 V[e|E|3|{] ; none x1.0 V[r|R|4|}] ; none x1.0 V[t|T|5|#] ; none x1.0 V[y|Y|6|%] ; none x1.0 V[u|U|7|^] ; none x1.0 V[i|I|8|*] ; none x1.0 V[o|O|9|+] ; none x1.0 V[p|P|0|=]
+shift x1.0 V[#f7d4|#f7d5|#+=|#f85d] ; none x1.0 V[a|A|-|_] ; none x1.0 V[s|S|/|\] ; none x1.0 V[d|D|:||] ; none x1.0 V[f|F|;|~] ; none x1.0 V[g|G|(|<] ; none x1.0 V[h|H|)|>] ; none x1.0 V[j|J|€|$] ; none x1.0 V[k|K|&|£] ; none x1.0 V[l|L|@|¥] ; none x1.0 stacked V[@|.|"|•]
+signs x1.5 V[#f85d|#f85d|#f85e|#f85e] ; none x1.0 V[z|Z||] ; none x1.0 V[x|X|.|.] ; none x1.0 V[c|C|,|,] ; none x1.0 V[v|V|?|?] ; none x1.0 V[b|B|!|!] ; none x1.0 V[n|N|´|`] ; none x1.0 V[m|M||] ; _
+== windows english desktop extended
+none x1.0 V[`|~] ; none x1.0 V[1|!] ; none x1.0 V[2|@] ; none x1.0 V[3|#] ; none x1.0 V[4|$] ; none x1.0 V[5|%] ; none x1.0 V[6|^] ; none x1.0 V[7|&] ; none x1.0 V[8|*] ; none x1.0 V[9|(] ; none x1.0 V[0|)] ; none x1.0 V[-|_] ; none x1.0 V[=|+]
+none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(y) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 V[[|{] ; none x1.0 V[]|}] ; none x1.0 V[\||]
+none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 V[;|:] ; none x1.0 V['|"]
+shift x1.0 T(#f82e) ; none x1.0 T(z) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 V[,|<] ; none x1.0 V[.|>] ; none x1.0 V[/|?]
+ctrl x1.5 T(ctrl) ; win x1.2 T(win) ; alt x1.5 T(alt) ; none x11.7 T( ) ; alt x1.5 T(alt gr) ; win x1.2 T(win) ; ctrl x1.5 T(ctrl) ; close x2.0 T(#e359)
+== windows english desktop editor
+none x1.0 V[`|~] ; none x1.0 V[1|!] ; none x1.0 V[2|@] ; none x1.0 V[3|#] ; none x1.0 V[4|$] ; none x1.0 V[5|%] ; none x1.0 V[6|^] ; none x1.0 V[7|&] ; none x1.0 V[8|*] ; none x1.0 V[9|(] ; none x1.0 V[0|)] ; none x1.0 V[-|_] ; none x1.0 V[=|+]
+none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(y) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 V[[|{] ; none x1.0 V[]|}] ; none x1.0 V[\||]
+none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 V[;|:] ; none x1.0 V['|"]
+shift x1.0 T(#f82e) ; none x1.0 T(z) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 V[,|<] ; none x1.0 V[.|>] ; none x1.0 V[/|?]
+ctrl x1.5 T(ctrl) ; win x1.2 T(win) ; alt x1.5 T(alt) ; none x11.7 T( ) ; alt x1.5 T(alt gr) ; win x1.2 T(win) ; ctrl x1.5 T(ctrl)
+== windows english desktop speak
+_ ; none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(y) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p)
+shift x1.0 V[#f7d4|#f7d5] ; none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 stacked V['|-]
+none x1.0 T(z) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x2.0 T( ) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 stacked V[.|,] ; none x1.0 stacked V[?|!]
+== windows english desktop email
+none x1.0 V[`|~] ; none x1.0 V[1|!] ; none x1.0 V[2|@] ; none x1.0 V[3|#] ; none x1.0 V[4|$] ; none x1.0 V[5|%] ; none x1.0 V[6|^] ; none x1.0 V[7|&] ; none x1.0 V[8|*] ; none x1.0 V[9|(] ; none x1.0 V[0|)] ; none x1.0 V[-|_] ; none x1.0 V[=|+]
+none x1.0 T(q) ; none x1.0 T(w) ; none x1.0 T(e) ; none x1.0 T(r) ; none x1.0 T(t) ; none x1.0 T(y) ; none x1.0 T(u) ; none x1.0 T(i) ; none x1.0 T(o) ; none x1.0 T(p) ; none x1.0 V[[|{] ; none x1.0 V[]|}] ; none x1.0 V[\||]
+none x1.0 T(a) ; none x1.0 T(s) ; none x1.0 T(d) ; none x1.0 T(f) ; none x1.0 T(g) ; none x1.0 T(h) ; none x1.0 T(j) ; none x1.0 T(k) ; none x1.0 T(l) ; none x1.0 V[;|:] ; none x1.0 V['|"]
+shift x1.0 T(#f82e) ; none x1.0 T(z) ; none x1.0 T(x) ; none x1.0 T(c) ; none x1.0 T(v) ; none x1.0 T(b) ; none x1.0 T(n) ; none x1.0 T(m) ; none x1.0 V[,|<] ; none x1.0 V[.|>] ; none x1.0 V[/|?]
+ctrl x1.5 T(ctrl) ; win x1.2 T(win) ; alt x1.5 T(alt) ; none x11.7 T( ) ; alt x1.5 T(alt gr) ; win x1.2 T(win) ; ctrl x1.5 T(ctrl)
