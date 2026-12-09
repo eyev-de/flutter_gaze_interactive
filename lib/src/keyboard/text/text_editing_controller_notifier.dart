@@ -25,38 +25,38 @@ class TextEditingControllerTextNotifier extends Notifier<String> {
   }
 }
 
-/// Provides whether [controller] can undo and updates on every change.
+/// Provides whether [controller] can undo and updates on every change; false without a controller.
 class UndoHistoryControllerNotifier extends Notifier<bool> {
   /// Creates the notifier for [controller].
   UndoHistoryControllerNotifier({required this.controller});
 
-  /// The undo history controller observed.
-  final UndoHistoryController controller;
+  /// The undo history controller observed, if any.
+  final UndoHistoryController? controller;
 
-  void _listener() => state = controller.value.canUndo;
+  void _listener() => state = controller?.value.canUndo ?? false;
 
   @override
   bool build() {
-    controller.addListener(_listener);
-    ref.onDispose(() => controller.removeListener(_listener));
-    return controller.value.canUndo;
+    controller?.addListener(_listener);
+    ref.onDispose(() => controller?.removeListener(_listener));
+    return controller?.value.canUndo ?? false;
   }
 }
 
-/// Provides whether [controller] can redo and updates on every change.
+/// Provides whether [controller] can redo and updates on every change; false without a controller.
 class RedoHistoryControllerNotifier extends Notifier<bool> {
   /// Creates the notifier for [controller].
   RedoHistoryControllerNotifier({required this.controller});
 
-  /// The undo history controller observed.
-  final UndoHistoryController controller;
+  /// The undo history controller observed, if any.
+  final UndoHistoryController? controller;
 
-  void _listener() => state = controller.value.canRedo;
+  void _listener() => state = controller?.value.canRedo ?? false;
 
   @override
   bool build() {
-    controller.addListener(_listener);
-    ref.onDispose(() => controller.removeListener(_listener));
-    return controller.value.canRedo;
+    controller?.addListener(_listener);
+    ref.onDispose(() => controller?.removeListener(_listener));
+    return controller?.value.canRedo ?? false;
   }
 }

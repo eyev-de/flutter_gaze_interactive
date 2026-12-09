@@ -29,9 +29,7 @@ abstract final class GazeKeyboard {
     if (_isShown) throw Exception('Keyboard can only be shown once. Close the open one before calling this again.');
     _isShown = true;
     before?.call();
-    state
-      ..withProvider = false
-      ..onTabClose = onBack;
+    state.onTabClose = onBack;
 
     return showGeneralDialog(
       context: context,

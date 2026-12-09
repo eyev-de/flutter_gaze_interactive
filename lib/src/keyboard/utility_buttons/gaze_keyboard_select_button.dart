@@ -4,61 +4,42 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/extensions.dart';
-import '../../l10n/gaze_strings.dart';
-import '../../theme/gaze_theme.dart';
-import '../text/text_editing_controller_notifier.dart';
-import 'gaze_keyboard_utility_base_button.dart';
-import 'gaze_keyboard_utility_button.dart';
+import 'gaze_keyboard_utility_rules.dart';
+import 'gaze_keyboard_utility_spec.dart';
+import 'gaze_keyboard_utility_spec_button.dart';
 
 /// Toggles the select mode: cursor moves then extend the selection instead of moving the caret.
-class GazeKeyboardSelectButton extends GazeKeyboardUtilityButton {
+class GazeKeyboardSelectButton extends GazeKeyboardUtilitySpecButton {
   /// Creates a select button of the keyboard [state].
-  GazeKeyboardSelectButton({super.key, required super.state, required super.node, super.label, super.textStyle});
+  const GazeKeyboardSelectButton({super.key, required super.state, required super.node, super.label, super.textStyle});
 
-  /// Rebuilds the button when the text of the controller changes.
-  late final controllerTextProvider = NotifierProvider<TextEditingControllerTextNotifier, String>(
-    () => TextEditingControllerTextNotifier(controller: state.controller),
+  @override
+  GazeKeyboardUtilitySpec get spec => GazeKeyboardUtilitySpec(
+    icon: MdiIcons.select,
+    label: (strings) => strings.select,
+    isEnabled: GazeKeyboardUtilityRules.hasText,
+    isActive: (ref, state) => ref.watch(state.selectingStateProvider),
+    onTap: (context, ref, state) {
+      final selecting = ref.read(state.selectingStateProvider);
+      // selection to no selection -> move cursor at the end
+      if (selecting) {
+        state.controller.selection = TextSelection(baseOffset: state.controller.selection.extentOffset, extentOffset: state.controller.selection.extentOffset);
+      }
+      ref.read(state.selectingStateProvider.notifier).set(!selecting);
+      ref.read(state.selectingWordStateProvider.notifier).set(state.controller.selection.textInside(state.controller.text).isNotEmpty);
+    },
   );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final strings = GazeStrings.of(context);
-    final theme = GazeTheme.of(context);
-    final selecting = ref.watch(state.selectingStateProvider);
-    final disabled = ref.watch(controllerTextProvider) == '' || ref.watch(state.disableStateProvider);
-
-    // Disable select button if text is empty
-    ref.listen(controllerTextProvider, (prev, next) {
-      if (next == '' && selecting) ref.read(state.selectingStateProvider.notifier).set(false);
+    // The select mode ends with the text: there is nothing left to select.
+    ref.listen(state.controllerTextProvider, (previous, next) {
+      if (next.isEmpty && ref.read(state.selectingStateProvider)) ref.read(state.selectingStateProvider.notifier).set(false);
     });
-
-    final backgroundColor = selecting ? theme.accent : theme.accent.disabled;
-    return GazeKeyboardUtilityBaseButton(
-      text: label ?? strings.select,
-      route: state.route,
-      icon: MdiIcons.select,
-      state: state,
-      disabled: disabled,
-      backgroundColor: backgroundColor,
-      onTap: disabled
-          ? null
-          : () {
-              node.requestFocus();
-              // selection to no selection -> move cursor at the end
-              if (selecting) {
-                state.controller.selection = TextSelection(
-                  baseOffset: state.controller.selection.extentOffset,
-                  extentOffset: state.controller.selection.extentOffset,
-                );
-              }
-              ref.read(state.selectingStateProvider.notifier).set(!selecting);
-              ref.read(state.selectingWordStateProvider.notifier).set(state.controller.selection.textInside(state.controller.text).isNotEmpty);
-            },
-    );
+    return super.build(context, ref);
   }
 }

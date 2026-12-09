@@ -13,7 +13,6 @@ import '../../theme/gaze_theme.dart';
 import '../../widgets/button/gaze_button.dart';
 import '../gaze_keyboard_state.dart';
 import '../layouts/gaze_keyboard_layouts.dart';
-import '../text/text_editing_controller_notifier.dart';
 
 /// The row of mail completions (such as `@gmail.com`) of an email keyboard; a tap appends the completion to the text.
 class KeyboardMailCompletions extends StatelessWidget {
@@ -49,19 +48,15 @@ class KeyboardMailCompletions extends StatelessWidget {
 }
 
 class _KeyboardMailCompletion extends ConsumerWidget {
-  _KeyboardMailCompletion({required this.completion, required this.state, required this.node});
+  const _KeyboardMailCompletion({required this.completion, required this.state, required this.node});
 
   final String completion;
   final GazeKeyboardState state;
   final FocusNode node;
 
-  late final controllerTextProvider = NotifierProvider<TextEditingControllerTextNotifier, String>(
-    () => TextEditingControllerTextNotifier(controller: state.controller),
-  );
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = ref.watch(controllerTextProvider);
+    final text = ref.watch(state.controllerTextProvider);
     final blocked = text == '' || text.contains('@');
     final theme = GazeTheme.of(context);
     return Flexible(

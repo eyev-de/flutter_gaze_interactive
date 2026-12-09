@@ -6,39 +6,22 @@
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/gaze_platform.dart';
-import '../../l10n/gaze_strings.dart';
-import '../text/text_editing_controller_notifier.dart';
-import 'gaze_keyboard_utility_base_button.dart';
-import 'gaze_keyboard_utility_button.dart';
+import 'gaze_keyboard_utility_rules.dart';
+import 'gaze_keyboard_utility_spec.dart';
+import 'gaze_keyboard_utility_spec_button.dart';
 
 /// Redoes the last undone edit of the `GazeKeyboardState.undoHistoryController`.
-class GazeKeyboardRedoButton extends GazeKeyboardUtilityButton {
+class GazeKeyboardRedoButton extends GazeKeyboardUtilitySpecButton {
   /// Creates a redo button of the keyboard [state].
-  GazeKeyboardRedoButton({super.key, required super.state, required super.node, super.label, super.textStyle});
-
-  /// Whether there is an edit to redo.
-  late final redoControllerProvider = NotifierProvider<RedoHistoryControllerNotifier, bool>(
-    () => RedoHistoryControllerNotifier(controller: state.undoHistoryController ?? UndoHistoryController()),
-  );
+  const GazeKeyboardRedoButton({super.key, required super.state, required super.node, super.label, super.textStyle});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final strings = GazeStrings.of(context);
-    final canRedo = ref.watch(redoControllerProvider);
-    final selecting = ref.watch(state.selectingStateProvider);
-    final disabled = ref.watch(state.disableStateProvider);
-    final enable = selecting == false && canRedo == true && disabled == false;
-    return GazeKeyboardUtilityBaseButton(
-      text: label ?? strings.redo,
-      route: state.route,
-      state: state,
-      disabled: enable == false,
-      icon: GazePlatform.isApple ? CupertinoIcons.arrow_turn_up_right : Icons.redo,
-      textStyle: textStyle,
-      onTap: enable == true ? () => {node.requestFocus(), state.undoHistoryController?.redo()} : null,
-    );
-  }
+  GazeKeyboardUtilitySpec get spec => GazeKeyboardUtilitySpec(
+    icon: GazePlatform.isApple ? CupertinoIcons.arrow_turn_up_right : Icons.redo,
+    label: (strings) => strings.redo,
+    isEnabled: GazeKeyboardUtilityRules.canRedo,
+    onTap: (context, ref, state) => state.undoHistoryController?.redo(),
+  );
 }

@@ -19,7 +19,6 @@ import '../../widgets/button/gaze_button.dart';
 import '../speech/keyboard_speech_locale.provider.dart';
 import '../speech/keyboard_speech_session.provider.dart';
 import '../speech/keyboard_text_field_status.dart';
-import '../text/text_editing_controller_notifier.dart';
 import 'gaze_keyboard_utility_button.dart';
 
 /// Safe permission probe for macOS debug. `SpeechToText.hasPermission` maps to a pure status read (`SFSpeechRecognizer.authorizationStatus()` +
@@ -58,11 +57,6 @@ class GazeKeyboardMicrophoneButton extends GazeKeyboardUtilityButton {
   /// Height of the button; `null` = as high as available.
   final double? height;
 
-  /// Rebuilds the button when the text of the controller changes.
-  late final controllerProvider = NotifierProvider<TextEditingControllerTextNotifier, String>(
-    () => TextEditingControllerTextNotifier(controller: state.controller),
-  );
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // On macOS in debug mode, requesting the speech-recognition permission crashes the app: when launched via `flutter run` / hot reload, macOS
@@ -79,10 +73,10 @@ class GazeKeyboardMicrophoneButton extends GazeKeyboardUtilityButton {
     final selecting = ref.watch(state.selectingStateProvider);
     final isListening = ref.watch(gazeKeyboardSpeechToTextIsListeningProvider);
     final disabled = selecting || (!isListening && ref.watch(state.disableStateProvider));
-    final textIsEmpty = ref.watch(controllerProvider) == '';
+    final textIsEmpty = ref.watch(state.controllerTextProvider).isEmpty;
 
     // if delete button is used -> stop speech to text
-    ref.listen(controllerProvider, (before, after) async {
+    ref.listen(state.controllerTextProvider, (before, after) async {
       if (after == '') {
         ref.read(gazeKeyboardSpeechToTextStatusProvider.notifier).status = KeyboardTextFieldStatus(cursor: -1);
         ref.read(state.disableStateProvider.notifier).set(false);

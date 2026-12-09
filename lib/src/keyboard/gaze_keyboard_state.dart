@@ -14,6 +14,7 @@ import 'keys/gaze_key_type.enum.dart';
 import 'layouts/gaze_keyboard_language.enum.dart';
 import 'layouts/gaze_keyboard_platform_type.enum.dart';
 import 'layouts/gaze_keyboard_type.enum.dart';
+import 'text/text_editing_controller_notifier.dart';
 
 /// Configuration and runtime state of one keyboard: the text controller, the feature switches, the host callbacks and the per-keyboard toggle providers.
 class GazeKeyboardState {
@@ -24,7 +25,6 @@ class GazeKeyboardState {
     this.node,
     required this.route,
     this.placeholder = '',
-    this.withProvider = true,
     this.withCtrl = true,
     this.withAlt = true,
     this.withNumbers = true,
@@ -58,9 +58,6 @@ class GazeKeyboardState {
 
   /// Hint text shown while the text field is empty.
   final String placeholder;
-
-  /// Whether the keys grid watches the state through its own provider; `GazeKeyboard.show` switches this off.
-  bool withProvider;
 
   /// Whether the ctrl key is offered.
   final bool withCtrl;
@@ -121,6 +118,21 @@ class GazeKeyboardState {
 
   /// Whether the keys and utility buttons are disabled, for example while speech input is running.
   final disableStateProvider = NotifierProvider<GazeBoolNotifier, bool>(() => GazeBoolNotifier(false));
+
+  /// The current text of [controller]; one provider per keyboard, shared by every widget that enables or disables itself by the text.
+  late final controllerTextProvider = NotifierProvider.autoDispose<TextEditingControllerTextNotifier, String>(
+    () => TextEditingControllerTextNotifier(controller: controller),
+  );
+
+  /// Whether [undoHistoryController] has an edit to undo; always false without one.
+  late final canUndoProvider = NotifierProvider.autoDispose<UndoHistoryControllerNotifier, bool>(
+    () => UndoHistoryControllerNotifier(controller: undoHistoryController),
+  );
+
+  /// Whether [undoHistoryController] has an edit to redo; always false without one.
+  late final canRedoProvider = NotifierProvider.autoDispose<RedoHistoryControllerNotifier, bool>(
+    () => RedoHistoryControllerNotifier(controller: undoHistoryController),
+  );
 
   /// Input formatters applied to every edit of the text.
   final List<TextInputFormatter> inputFormatters;
