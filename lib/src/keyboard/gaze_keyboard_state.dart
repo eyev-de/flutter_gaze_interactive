@@ -78,7 +78,7 @@ class GazeKeyboardState {
   GazeKeyboardLanguage language;
 
   /// Called for every edit with the typed or deleted text in `data` and the kind of key in `type`.
-  void Function({Object? data, required GazeKeyType type})? onKey;
+  void Function({String? data, required GazeKeyType type})? onKey;
 
   /// Called when the move-down cursor button is pressed; `selecting` is true while a selection is being extended.
   void Function({bool selecting})? onMoveCursorDown;

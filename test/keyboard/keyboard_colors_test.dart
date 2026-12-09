@@ -45,16 +45,16 @@ void main() {
   testWidgets('special keys use GazeTheme.accent, not ThemeData.primaryColor', (tester) async {
     final state = _state();
     for (final type in [GazeKeyType.shift, GazeKeyType.caps, GazeKeyType.signs, GazeKeyType.close, GazeKeyType.enter, GazeKeyType.tab]) {
-      await _pump(tester, GazeKey(content: Icons.keyboard_hide, type: type, keyboardState: state));
+      await _pump(tester, GazeKey(content: const GazeKeyIcon(Icons.keyboard_hide), type: type, keyboardState: state));
       expect(tester.widget<GazeButton>(find.byType(GazeButton)).color, _theme.accent, reason: '$type');
     }
-    await _pump(tester, GazeKey(content: 'a', keyboardState: state));
+    await _pump(tester, GazeKey(content: const GazeKeyText('a'), keyboardState: state));
     expect(tester.widget<GazeButton>(find.byType(GazeButton)).color, _theme.accent.disabled);
   });
 
   testWidgets('a key of the disabled keyboard shows the disabled look and is not gaze interactive', (tester) async {
     final state = _state();
-    await _pump(tester, GazeKey(content: Icons.keyboard_hide, type: GazeKeyType.shift, keyboardState: state));
+    await _pump(tester, GazeKey(content: const GazeKeyIcon(Icons.keyboard_hide), type: GazeKeyType.shift, keyboardState: state));
     final container = ProviderScope.containerOf(tester.element(find.byType(GazeKey)));
     container.read(state.disableStateProvider.notifier).set(true);
     await tester.pump();
@@ -127,7 +127,7 @@ void main() {
       final lightAccent = _theme.copyWith(accent: const Color(0xFFFFE082));
       await _pump(
         tester,
-        GazeKey(content: Icons.keyboard_hide, type: GazeKeyType.close, keyboardState: _state()),
+        GazeKey(content: const GazeKeyIcon(Icons.keyboard_hide), type: GazeKeyType.close, keyboardState: _state()),
         theme: lightAccent,
       );
       expect(tester.widget<Icon>(find.byType(Icon)).color!.computeLuminance(), lessThan(0.2));

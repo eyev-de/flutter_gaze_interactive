@@ -8,23 +8,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../gaze_keyboard_state.dart';
-import '../layouts/gaze_keyboard_platform_type.enum.dart';
 import '../layouts/gaze_keyboard_type.enum.dart';
 import '../speech/keyboard_speech_session.provider.dart';
 import '../text/gaze_text_edits.extension.dart';
-import 'gaze_key_content.dart';
+import 'gaze_key_content.model.dart';
+import 'gaze_key_content_view.dart';
 import 'gaze_key_type.enum.dart';
-import 'gaze_key_variant.dart';
 
-/// What a press of a key with [content] inserts: text, a [Text] widget (mobile variants), or null for keys that only change the keyboard state.
-Object? gazeKeyPressedData({
-  required Object content,
-  required GazeKeyType type,
-  required GazeKeyboardState keyboardState,
-  required bool shift,
-  required bool signs,
-}) {
-  if (content is List) {
+/// What a press of a key with [content] inserts: the text of its label, or null for keys that only change the keyboard state.
+///
+/// A single letter label is upper case while [shift] is active; [Icons.space_bar] inserts a space.
+String? gazeKeyPressedText({required GazeKeyContent content, required GazeKeyType type, required bool shift, required bool signs}) {
+  final label = content.labelFor(shift: shift, signs: signs);
+  if (content is GazeKeyVariants) {
     switch (type) {
       case GazeKeyType.shift:
       case GazeKeyType.caps:
@@ -38,21 +34,17 @@ Object? gazeKeyPressedData({
       case GazeKeyType.tab:
       case GazeKeyType.win:
       case GazeKeyType.none:
-        if (keyboardState.keyboardPlatformType == GazeKeyboardPlatformType.mobile && keyboardState.type != GazeKeyboardType.speak) {
-          return gazeKeyVariant(list: content, signs: signs, shift: shift);
-        }
-        return (shift ? content[1] : content[0]) as String?;
+        return label is GazeKeyText && !label.isBlank ? label.text : null;
     }
   }
-  if (content is String) {
-    return shift && content.length == 1 && gazeKeyShiftableCharacters.hasMatch(content) ? content.toUpperCase() : content;
-  }
-  if (content == Icons.space_bar) return ' ';
-  return null;
+  return switch (label) {
+    GazeKeyText(:final text) => shift && text.length == 1 && gazeKeyShiftableCharacters.hasMatch(text) ? text.toUpperCase() : text,
+    GazeKeyIcon(:final icon) => icon == Icons.space_bar ? ' ' : null,
+  };
 }
 
 /// Applies a press of a key of [type] with the inserted [data] to the keyboard [keyboardState].
-void applyGazeKeyPress(WidgetRef ref, BuildContext context, GazeKeyboardState keyboardState, GazeKeyType type, Object? data) {
+void applyGazeKeyPress(WidgetRef ref, BuildContext context, GazeKeyboardState keyboardState, GazeKeyType type, String? data) {
   final shift = ref.read(keyboardState.shiftStateProvider);
   final alt = ref.read(keyboardState.altStateProvider);
   final signs = ref.read(keyboardState.signsStateProvider);
@@ -62,7 +54,7 @@ void applyGazeKeyPress(WidgetRef ref, BuildContext context, GazeKeyboardState ke
   keyboardState.onKey?.call(data: data, type: type);
   switch (type) {
     case GazeKeyType.none:
-      if (data != null) keyboardState.controller.insert(data is Text ? data.data ?? '' : data as String, keyboardState.type, keyboardState.inputFormatters);
+      if (data != null) keyboardState.controller.insert(data, keyboardState.type, keyboardState.inputFormatters);
       if (shift) ref.read(keyboardState.shiftStateProvider.notifier).set(false);
       if (alt) ref.read(keyboardState.altStateProvider.notifier).set(false);
       if (ctrl) ref.read(keyboardState.ctrlStateProvider.notifier).set(false);

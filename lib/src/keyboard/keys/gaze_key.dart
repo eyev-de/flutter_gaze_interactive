@@ -15,10 +15,11 @@ import '../gaze_keyboard_state.dart';
 import '../sizes/gaze_keyboard_computed_sizes.provider.dart';
 import '../sizes/gaze_keyboard_key_sizing.dart';
 import '../sizes/gaze_keyboard_size_settings.provider.dart';
-import 'gaze_key_content.dart';
+import 'gaze_key_content.model.dart';
+import 'gaze_key_content_view.dart';
 import 'gaze_key_press.dart';
 import 'gaze_key_type.enum.dart';
-import 'gaze_key_variant.dart';
+import 'gaze_key_variant_color.dart';
 
 /// A key of the gaze keyboard: a [GazeButton] that inserts its content (or acts as shift, enter, close, ...) once its dwell completed.
 class GazeKey extends ConsumerWidget {
@@ -30,14 +31,13 @@ class GazeKey extends ConsumerWidget {
     this.type = GazeKeyType.none,
     this.widthRatio = 1,
     this.colors = const [],
-    this.stacked = false,
     this.dwellMs,
     this.color,
     this.accent = false,
   });
 
-  /// What the key shows and inserts: a [String], a list of variants (letter, shifted letter, sign, shifted sign), an [IconData] or a [Text].
-  final Object content;
+  /// What the key shows and inserts: a [GazeKeyText] or [GazeKeyIcon], or [GazeKeyVariants] (letter, shifted letter, sign, shifted sign).
+  final GazeKeyContent content;
 
   /// The special function of the key; [GazeKeyType.none] for a plain character key.
   final GazeKeyType type;
@@ -57,9 +57,6 @@ class GazeKey extends ConsumerWidget {
   /// Whether the tile uses the full [GazeTheme.accent] instead of its faded form (ignored when [color] is set).
   final bool accent;
 
-  /// Enables the content of the first two characters to be displayed on top of each other on a tile (no signs)
-  final bool stacked;
-
   /// Dwell time override of this key in ms; `null` = the keyboard dwell time ([GazeDwellGroup.keyboard]) applies.
   final int? dwellMs;
 
@@ -71,6 +68,7 @@ class GazeKey extends ConsumerWidget {
     // Current shift / caps lock state
     final shiftState = shift ^ capsLock;
     final signsState = ref.watch(keyboardState.signsStateProvider);
+    final stacked = content.stacked;
     final widgetColor = gazeKeyVariantColor(colors: colors, signs: signsState, shift: shiftState);
     final gazeTheme = GazeTheme.of(context);
     final tileColor = color ?? (accent ? gazeTheme.accent : gazeTheme.accent.disabled);
@@ -89,7 +87,7 @@ class GazeKey extends ConsumerWidget {
     final finalBackgroundColor = disabled ? gazeTheme.disabledButton : defaultColor;
 
     // Whether this cell renders a button depends only on the content/state, not on the size: a blank (spacer) cell just takes its space.
-    if (GazeKeyContent.isBlank(content: content, shift: shiftState, signs: signsState, stacked: stacked, keyboardState: keyboardState)) {
+    if (content.isBlankFor(shift: shiftState, signs: signsState)) {
       // A Spacer, not a loose Flexible with an empty child: the cell must fill its flex share, or the keys after it shift.
       return Spacer(flex: widthRatio.round());
     }
@@ -126,13 +124,11 @@ class GazeKey extends ConsumerWidget {
               // Only regular (non-stacked) keys represent the normal character size; stacked keys use a smaller two-line font.
               if (!stacked) ref.read(gazeKeyboardComputedFontSizeProvider.notifier).publish(resolvedFontSize);
               ref.read(gazeKeyboardComputedIconSizeProvider.notifier).publish(resolvedIconSize);
-              return GazeKeyContent(
+              return GazeKeyContentView(
                 content: content,
                 shift: shiftState,
-                keyboardState: keyboardState,
                 signs: signsState,
                 type: type,
-                stacked: stacked,
                 backgroundColor: finalBackgroundColor,
                 disabled: disabled,
                 fontSize: resolvedFontSize,
@@ -150,7 +146,7 @@ class GazeKey extends ConsumerWidget {
     // within one frame after shift auto-release), so build-time captures would be stale.
     final shiftState = ref.read(keyboardState.shiftStateProvider) ^ ref.read(keyboardState.capsLockStateProvider);
     final signsState = ref.read(keyboardState.signsStateProvider);
-    final data = gazeKeyPressedData(content: content, type: type, keyboardState: keyboardState, shift: shiftState, signs: signsState);
+    final data = gazeKeyPressedText(content: content, type: type, shift: shiftState, signs: signsState);
     applyGazeKeyPress(ref, context, keyboardState, type, data);
   }
 }

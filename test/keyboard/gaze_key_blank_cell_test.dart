@@ -24,10 +24,10 @@ void main() {
                 height: 100,
                 child: Row(
                   children: [
-                    GazeKey(content: 'a', keyboardState: state),
+                    GazeKey(content: const GazeKeyText('a'), keyboardState: state),
                     // No character in this layer: a blank cell.
-                    GazeKey(content: const ['', '', '', ''], keyboardState: state),
-                    GazeKey(content: 'b', keyboardState: state),
+                    GazeKey(content: GazeKeyVariants.chars('', '', '', ''), keyboardState: state),
+                    GazeKey(content: const GazeKeyText('b'), keyboardState: state),
                   ],
                 ),
               ),

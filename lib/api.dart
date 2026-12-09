@@ -43,6 +43,7 @@ export 'src/keyboard/gaze_keyboard.dart' show GazeKeyboard;
 export 'src/keyboard/gaze_keyboard_state.dart' show GazeKeyboardState;
 export 'src/keyboard/gaze_keyboard_widget.dart' show GazeKeyboardWidget;
 export 'src/keyboard/keys/gaze_key.dart' show GazeKey;
+export 'src/keyboard/keys/gaze_key_content.model.dart' show GazeKeyContent, GazeKeyIcon, GazeKeyLabel, GazeKeyText, GazeKeyVariants;
 export 'src/keyboard/keys/gaze_key_type.enum.dart' show GazeKeyType;
 export 'src/keyboard/layouts/gaze_keyboard_language.enum.dart' show GazeKeyboardLanguage;
 export 'src/keyboard/layouts/gaze_keyboard_layouts.dart' show GazeKeyboardLayouts;

@@ -46,12 +46,13 @@ Future<void> _pump(WidgetTester tester, GazeKeyboardState state) {
   );
 }
 
-/// The rect of the single key whose content is [content] or whose type is [type].
-Rect _rect(WidgetTester tester, {Object? content, GazeKeyType? type}) {
+/// The rect of the single key whose (unshifted) text is [content] or whose type is [type].
+Rect _rect(WidgetTester tester, {String? content, GazeKeyType? type}) {
   final finder = find.byWidgetPredicate((w) {
     if (w is! GazeKey) return false;
     if (type != null) return w.type == type;
-    return w.content is List ? (w.content as List<dynamic>).first == content : w.content == content;
+    final shown = w.content;
+    return (shown is GazeKeyVariants ? shown.normal : shown) == GazeKeyText(content!);
   });
   expect(finder, findsOneWidget);
   return tester.getRect(finder);
