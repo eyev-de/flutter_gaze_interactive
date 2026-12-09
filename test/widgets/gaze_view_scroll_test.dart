@@ -64,7 +64,7 @@ void main() {
   group('GazeView scroll speed grows towards the outer edge', () {
     testWidgets('horizontal: left and right', (tester) async {
       final (state, scrolls) = await _mount(tester);
-      final max = state.currentSettings.scrollFactor;
+      final max = state.ref.read(state.scrollFactor);
       // The gaze rect is 3 px wide; its outer edge is measured.
       final leftNear = _speedAt(state, scrolls, const Offset(100, 200), GazeScrollDirection.left);
       final leftFar = _speedAt(state, scrolls, const Offset(20, 200), GazeScrollDirection.left);

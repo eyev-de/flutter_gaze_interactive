@@ -34,28 +34,35 @@ Future<GazeInteractiveState> _mount(WidgetTester tester, Map<String, Object> pre
 GazeElementData _element({int? dwellMs, GazeDwellGroup group = GazeDwellGroup.standard}) =>
     GazeElementData(key: GlobalKey(), dwellMs: dwellMs, dwellGroup: group);
 
+/// The resolved dwell of [group] with the settings the state currently holds.
+int _dwellForGroup(GazeInteractiveState state, GazeDwellGroup group, {int? overrideMs}) =>
+    state.ref.read(state.settings).dwellMsFor(group, overrideMs: overrideMs);
+
+/// The resolved dwell of [element]: its own override, else its group's setting.
+int _dwellFor(GazeInteractiveState state, GazeElementData element) => _dwellForGroup(state, element.dwellGroup, overrideMs: element.dwellMs);
+
 void main() {
   group('dwell resolution chain', () {
     testWidgets('standard group uses duration, keyboard group uses keyboardDuration', (tester) async {
       final state = await _mount(tester, {_durationKey: 700, _keyboardDurationKey: 400});
-      expect(state.dwellForGroup(GazeDwellGroup.standard), 700);
-      expect(state.dwellForGroup(GazeDwellGroup.keyboard), 400);
-      expect(state.dwellFor(_element()), 700);
-      expect(state.dwellFor(_element(group: GazeDwellGroup.keyboard)), 400);
+      expect(_dwellForGroup(state, GazeDwellGroup.standard), 700);
+      expect(_dwellForGroup(state, GazeDwellGroup.keyboard), 400);
+      expect(_dwellFor(state, _element()), 700);
+      expect(_dwellFor(state, _element(group: GazeDwellGroup.keyboard)), 400);
     });
 
     testWidgets('element override wins over keyboard and default', (tester) async {
       final state = await _mount(tester, {_durationKey: 700, _keyboardDurationKey: 400});
-      expect(state.dwellFor(_element(dwellMs: 250)), 250);
-      expect(state.dwellFor(_element(dwellMs: 250, group: GazeDwellGroup.keyboard)), 250);
-      expect(state.dwellForGroup(GazeDwellGroup.keyboard, overrideMs: 123), 123);
+      expect(_dwellFor(state, _element(dwellMs: 250)), 250);
+      expect(_dwellFor(state, _element(dwellMs: 250, group: GazeDwellGroup.keyboard)), 250);
+      expect(_dwellForGroup(state, GazeDwellGroup.keyboard, overrideMs: 123), 123);
     });
 
     testWidgets('changing a setting changes the resolved dwell and the derived provider', (tester) async {
       final state = await _mount(tester, {_durationKey: 700, _keyboardDurationKey: 400});
       await tester.runAsync(() => state.ref.read(state.settings.notifier).edit((s) => s.copyWith(keyboardDuration: 900)));
-      expect(state.dwellForGroup(GazeDwellGroup.keyboard), 900);
-      expect(state.dwellForGroup(GazeDwellGroup.standard), 700);
+      expect(_dwellForGroup(state, GazeDwellGroup.keyboard), 900);
+      expect(_dwellForGroup(state, GazeDwellGroup.standard), 700);
       expect(state.ref.read(state.keyboardDuration), 900);
     });
 

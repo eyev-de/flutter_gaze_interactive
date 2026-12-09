@@ -34,7 +34,7 @@ final class GazeElementData {
   /// What kind of element this is.
   final GazeElementType type;
 
-  /// Dwell time override of this element in ms. `null` = none: the dwell time of [dwellGroup] applies (see `GazeInteractiveState.dwellFor`).
+  /// Dwell time override of this element in ms. `null` = none: the dwell time of [dwellGroup] applies (see `GazeSettings.dwellMsFor`).
   final int? dwellMs;
 
   /// Which persisted dwell time applies when [dwellMs] is null.
@@ -98,6 +98,6 @@ final class GazePointerData extends GazeElementData {
   bool drawsSnapHighlight = false;
 
   /// Whether the view sits outside any route (an app-level overlay above the navigator). Such a view paints above every page and dialog, so it is
-  /// preferred for drawing the snap highlight (see `GazeInteractiveState.isSnapHighlightOwner`).
+  /// preferred for drawing the snap highlight (see `GazePointerRegistry.isSnapHighlightOwner`).
   bool isAppLevel = false;
 }

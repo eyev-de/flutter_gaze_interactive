@@ -82,8 +82,6 @@ Future<_Harness> _mount(WidgetTester tester, List<Widget> children, {Map<String,
   state.currentRoute = _route;
   await tester.pump(const Duration(milliseconds: 1));
   // Resolve the lazily created settings once, so their zero-duration timers are flushed.
-  state.dwellForGroup(GazeDwellGroup.standard);
-  state.dwellForGroup(GazeDwellGroup.keyboard);
   state.ref.read(state.recoverTime);
   state.ref.read(state.reselectionAcceleration);
   await tester.pump(const Duration(milliseconds: 1));
@@ -124,7 +122,7 @@ void main() {
       final h = await _mount(tester, [_button(rect: _a, onTap: () => taps++, dwellMs: 200, route: 'other')]);
       await h.look(_a.center, 1500);
       expect(taps, 0);
-      expect(h.state.snapView.value.targetRect, isNull);
+      expect(h.state.snap.view.value.targetRect, isNull);
       await h.settle();
     });
 
@@ -132,12 +130,12 @@ void main() {
       var taps = 0;
       final h = await _mount(tester, [_button(rect: _a, onTap: () => taps++, dwellMs: 1000)]);
       await h.look(_a.center, 400);
-      expect(h.state.snapView.value.targetRect, isNotNull);
+      expect(h.state.snap.view.value.targetRect, isNotNull);
       h.state.currentRoute = 'other';
       await tester.pump(const Duration(milliseconds: 1));
       await h.look(_a.center, 1500);
       expect(taps, 0);
-      expect(h.state.snapView.value.targetRect, isNull);
+      expect(h.state.snap.view.value.targetRect, isNull);
       await h.settle();
     });
 
@@ -153,7 +151,7 @@ void main() {
       await h.look(_a.center, 1000);
       await h.look(_b.center, 1000);
       expect(taps, 0);
-      expect(h.state.snapView.value.targetRect, isNull);
+      expect(h.state.snap.view.value.targetRect, isNull);
       await h.settle();
     });
 
@@ -161,11 +159,11 @@ void main() {
       var taps = 0;
       final h = await _mount(tester, [_button(rect: _a, onTap: () => taps++, dwellMs: 600)]);
       await h.look(_a.center, 400);
-      expect(h.state.snapView.value.targetRect, isNotNull);
+      expect(h.state.snap.view.value.targetRect, isNotNull);
       await tester.pump(const Duration(milliseconds: 300));
-      expect(h.state.snapView.value.targetRect, isNotNull, reason: 'a blink-sized gap keeps the held target');
+      expect(h.state.snap.view.value.targetRect, isNotNull, reason: 'a blink-sized gap keeps the held target');
       await tester.pump(const Duration(milliseconds: 300));
-      expect(h.state.snapView.value.targetRect, isNull);
+      expect(h.state.snap.view.value.targetRect, isNull);
       h.nowMs += 600;
       await h.look(_a.center, 400);
       expect(taps, 0, reason: 'the dwell restarted after the silence');
@@ -277,7 +275,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1));
       await h.look(_a.center, 1500);
       expect(taps, 0);
-      expect(h.state.snapView.value.targetRect, isNull);
+      expect(h.state.snap.view.value.targetRect, isNull);
       expect(find.byType(PointerCircle), findsOneWidget);
       expect(find.byType(GazeSnapHighlight), findsNothing);
       // The hit-test sweep never enters selectables: an external driver activates them through onActivate.
@@ -299,10 +297,10 @@ void main() {
     testWidgets('switching it off while a target is held resets the engine and hides the box', (tester) async {
       final h = await _mount(tester, [_button(rect: _a, onTap: () {}, dwellMs: 600)]);
       await h.look(_a.center, 300);
-      expect(h.state.snapView.value.targetRect, isNotNull);
+      expect(h.state.snap.view.value.targetRect, isNotNull);
       h.state.snapActive = false;
-      expect(h.state.snapView.value.targetRect, isNull);
-      expect(h.state.snapView.value.progress, 0);
+      expect(h.state.snap.view.value.targetRect, isNull);
+      expect(h.state.snap.view.value.progress, 0);
       await tester.pump(const Duration(milliseconds: 1));
       await h.settle();
       expect(find.byType(GazeSnapHighlightBox), findsNothing);
@@ -328,7 +326,7 @@ void main() {
 
     testWidgets('the pointer style of the settings is drawn, also when the host sets it in memory', (tester) async {
       final h = await _mount(tester, [_button(rect: _a, onTap: () {}, dwellMs: 1500)]);
-      h.state.pointerStyle = const GazePointerStyle(colorArgb: 0xFF00BCD4, size: 30);
+      await h.state.editSettings((s) => s.copyWith(pointerStyle: const GazePointerStyle(colorArgb: 0xFF00BCD4, size: 30)), persist: false);
       await tester.pump(const Duration(milliseconds: 1));
       await h.look(const Offset(600, 400), 100);
       expect(tester.getSize(find.byType(GazePointerRing)), const Size.square(30));
@@ -336,7 +334,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1));
       await h.look(const Offset(600, 400), 100);
       expect(tester.getSize(find.byType(GazePointerRing)), const Size.square(44), reason: 'the pointer style setting');
-      expect(h.state.pointerStyle.size, 44);
+      expect(h.state.ref.read(h.state.pointerStyleSetting).size, 44);
       await h.settle();
     });
 
@@ -345,25 +343,25 @@ void main() {
         _button(rect: _a, onTap: () {}, dwellMs: 600, borderRadius: BorderRadius.circular(999)),
         _button(rect: _b, onTap: () {}, dwellMs: 600),
       ]);
-      expect(h.state.snapView.value.targetBorderRadius, isNull);
+      expect(h.state.snap.view.value.targetBorderRadius, isNull);
       await h.look(_a.center, 100);
-      expect(h.state.snapView.value.targetBorderRadius, BorderRadius.circular(999));
+      expect(h.state.snap.view.value.targetBorderRadius, BorderRadius.circular(999));
       await h.look(_b.center, 300);
-      expect(h.state.snapView.value.targetRect, _b);
-      expect(h.state.snapView.value.targetBorderRadius, BorderRadius.circular(20));
+      expect(h.state.snap.view.value.targetRect, _b);
+      expect(h.state.snap.view.value.targetBorderRadius, BorderRadius.circular(20));
       await h.settle();
     });
 
     testWidgets('the snap view carries the raw gaze, the dwell progress and bumps fireTick on a fire', (tester) async {
       final h = await _mount(tester, [_button(rect: _a, onTap: () {}, dwellMs: 600)]);
       await h.look(_a.center + const Offset(30, 10), 300);
-      final view = h.state.snapView.value;
+      final view = h.state.snap.view.value;
       expect(view.targetRect, _a);
       expect(view.rawGaze, _a.center + const Offset(30, 10));
       expect(view.progress, closeTo(0.5, 0.1));
       expect(view.fireTick, 0);
       await h.look(_a.center, 500);
-      expect(h.state.snapView.value.fireTick, 1);
+      expect(h.state.snap.view.value.fireTick, 1);
       await h.settle();
     });
   });

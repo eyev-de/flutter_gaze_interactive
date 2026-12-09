@@ -62,31 +62,31 @@ void main() {
       final run = await _mount(tester, appLevel: appLevel);
       final size = run.state.ref.read(pointerSizeProvider(type: GazePointerType.passive));
       const center = GazePointerView.defaultInitialPosition;
-      expect(run.state.hasGaze, isFalse);
-      expect(run.state.snapView.value.rawGaze, center);
-      expect(run.state.snapView.value.targetRect, isNull);
+      expect(run.state.pointers.hasGaze, isFalse);
+      expect(run.state.snap.view.value.rawGaze, center);
+      expect(run.state.snap.view.value.targetRect, isNull);
       expect(run.state.ref.read(pointerOffsetProvider), center - Offset(size / 2, size / 2));
       expect(tester.widget<GazeSnapHighlight>(find.byType(GazeSnapHighlight)).rawGaze, center);
       // Let the dwell time pass: the initial placement must not have started anything.
       await tester.pump(const Duration(seconds: 2));
       expect(run.taps.value, 0);
-      expect(run.state.snapView.value.targetRect, isNull);
-      expect(run.state.snapView.value.progress, 0);
-      expect(run.state.snapView.value.fireTick, 0);
+      expect(run.state.snap.view.value.targetRect, isNull);
+      expect(run.state.snap.view.value.progress, 0);
+      expect(run.state.snap.view.value.fireTick, 0);
     });
 
     testWidgets('$label: a gaze sample moves the pointer as before and it stays there after a relayout', (tester) async {
       final run = await _mount(tester, appLevel: appLevel);
       run.state.onGaze(const Offset(100, 100));
       await tester.pump(const Duration(milliseconds: 20));
-      expect(run.state.hasGaze, isTrue);
-      expect(run.state.snapView.value.rawGaze, const Offset(100, 100));
+      expect(run.state.pointers.hasGaze, isTrue);
+      expect(run.state.snap.view.value.rawGaze, const Offset(100, 100));
       final offset = run.state.ref.read(pointerOffsetProvider);
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(1000, 800);
       addTearDown(tester.view.reset);
       await tester.pump(const Duration(milliseconds: 20));
-      expect(run.state.snapView.value.rawGaze, const Offset(100, 100));
+      expect(run.state.snap.view.value.rawGaze, const Offset(100, 100));
       expect(run.state.ref.read(pointerOffsetProvider), offset);
       await tester.pump(const Duration(seconds: 2));
     });
@@ -99,7 +99,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pump(const Duration(milliseconds: 20));
     await tester.pump(const Duration(milliseconds: 20));
-    expect(run.state.snapView.value.rawGaze, const Offset(150, 120));
+    expect(run.state.snap.view.value.rawGaze, const Offset(150, 120));
     await tester.pump(const Duration(seconds: 2));
   });
 }

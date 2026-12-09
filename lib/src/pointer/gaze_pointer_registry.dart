@@ -5,12 +5,36 @@
 //
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/gaze_element_data.dart';
+import '../core/gaze_simple_notifiers.dart';
 
-/// The registered pointer views and which of them receives the gaze and draws the snap highlight.
+/// The pointer part: the registered pointer views, which of them receives the gaze and draws the snap highlight, and the runtime state of the
+/// pointer (whether a sample arrived, its rect, the look of the passive pointer).
 class GazePointerRegistry {
   final List<GazePointerData> _views = [];
+
+  /// The rect of the gaze pointer, updated with every sample (drives gaze scrolling).
+  final rectProvider = NotifierProvider<GazeSimpleNotifier<Rect>, Rect>(() => GazeSimpleNotifier(Rect.zero));
+
+  /// Optional look of the passive gaze pointer, called with its diameter and color; returning null keeps the built-in filled circle. The pointer
+  /// opacity is applied around whatever it returns.
+  Widget? Function(BuildContext context, WidgetRef ref, double size, Color color)? passivePointerBuilder;
+
+  /// Whether a gaze sample or a dragged pointer position has arrived yet (until then pointer views show the pointer at their center).
+  bool get hasGaze => _hasGaze;
+  bool _hasGaze = false;
+
+  /// Marks that a gaze sample arrived.
+  void markGaze() => _hasGaze = true;
+
+  /// Reports the pointer at [position] with the diameter [size]: marks the gaze and publishes the pointer rect on [rectProvider] (every sample,
+  /// gaze scrolling relies on the rect changing).
+  void report(WidgetRef ref, Offset position, Size size) {
+    _hasGaze = true;
+    ref.read(rectProvider.notifier).set(Rect.fromCenter(center: position, width: size.width, height: size.height));
+  }
 
   /// Whether no pointer view is registered.
   bool get isEmpty => _views.isEmpty;

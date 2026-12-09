@@ -88,8 +88,10 @@ All user settings (dwell times, recover time, scroll factor, click sound, resele
 ```dart
 // Change and persist.
 ref.read(state.settings.notifier).edit((s) => s.copyWith(duration: 1500, keyboardDuration: 1200));
-// Watch one setting.
+// Watch one setting (the providers are the one way to read settings).
 final dwell = ref.watch(state.duration);
+// Change without a ref, in memory only (e.g. a style that the host stores elsewhere).
+await state.editSettings((s) => s.copyWith(pointerStyle: style), persist: false);
 // Per element override.
 GazeButtonProperties(route: '/', animationDuration: 800)
 ```

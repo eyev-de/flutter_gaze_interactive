@@ -16,7 +16,7 @@ import '../../snap/gaze_snap_highlight.dart';
 /// so the highlight always matches the current layout (no render box is read during build). While free the ring is drawn in [ringStyle] and fades
 /// like the passive pointer does ([freeOpacity]); as soon as an element is snapped the box is drawn fully visible in the host's [boxStyle], whatever dims
 /// the free ring (the stream page's absolute opacity, the passive fade-out). Only the topmost library pointer view draws it
-/// ([GazeInteractiveState.isSnapHighlightOwner]). Place it in a [Stack]: it fills it.
+/// (`GazePointerRegistry.isSnapHighlightOwner`). Place it in a [Stack]: it fills it.
 class PointerSnapLayer extends StatelessWidget {
   /// Creates the layer of the pointer view identified by [ownerKey].
   const PointerSnapLayer({
@@ -56,7 +56,7 @@ class PointerSnapLayer extends StatelessWidget {
     return ValueListenableBuilder<GazeSnapViewState>(
       valueListenable: gazeState.snapView,
       builder: (context, view, _) {
-        final owner = gazeState.isSnapHighlightOwner(ownerKey);
+        final owner = gazeState.pointers.isSnapHighlightOwner(ownerKey);
         onOwner(owner);
         if (!owner) return const SizedBox.shrink();
         final target = view.targetRect;
@@ -73,7 +73,7 @@ class PointerSnapLayer extends StatelessWidget {
                 rawGaze: view.rawGaze,
                 progress: view.progress,
                 fireTick: view.fireTick,
-                showRingWhenFree: showRingWhenFree && !gazeState.currentPointerIsCustom,
+                showRingWhenFree: showRingWhenFree && !gazeState.pointers.currentIsCustom,
               ),
             ),
           ),

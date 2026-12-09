@@ -14,7 +14,6 @@ import 'package:logger/logger.dart';
 import 'core/gaze_click_sound_type.enum.dart';
 import 'core/gaze_click_sound_volume.enum.dart';
 import 'core/gaze_clock.dart';
-import 'core/gaze_dwell_group.enum.dart';
 import 'core/gaze_element_data.dart';
 import 'core/gaze_element_type.enum.dart';
 import 'core/gaze_pointer_style.dart';
@@ -67,8 +66,7 @@ class GazeInteractiveState {
     );
     _idle = GazeIdleTimer(onIdle: _hitTester.leaveAll, onGazeLost: _snap.gazeLost, gazeLossMs: () => _snap.engine.config.gazeLossMs);
     _boundsRefresher = GazeBoundsRefresher(_clock, _refreshBoundsGuarded, () => _refs.isBound);
-    _pointerStyle = ValueNotifier(_settingsController.value.pointerStyle);
-    _settingsController.addListener(() => _pointerStyle.value = _settingsController.value.pointerStyle);
+    _snap.activeListenable.addListener(_hitTester.forceNextSweep);
   }
 
   /// Logger for diagnostics when no [onDiagnostic] callback is set.
@@ -96,12 +94,6 @@ class GazeInteractiveState {
   late final GazeInAppSnap _snap;
   late final GazeIdleTimer _idle;
   late final GazeBoundsRefresher _boundsRefresher;
-  late final ValueNotifier<GazePointerStyle> _pointerStyle;
-  final ValueNotifier<bool> _snapActive = ValueNotifier(true);
-  final ValueNotifier<GazePointerStyle?> _freeRingStyle = ValueNotifier(null);
-
-  /// Whether the snap runtime already got the sample that [onGaze] is delivering (set by [onPointerMove]).
-  bool _snapFedByPointer = false;
 
   // -- Widget tree binding ---------------------------------------------------------------------------------------------------------------
 
@@ -119,19 +111,14 @@ class GazeInteractiveState {
 
   // -- Settings --------------------------------------------------------------------------------------------------------------------------
 
-  /// The current settings; usable before the first frame.
-  GazeSettings get currentSettings => _settingsController.value;
-
-  /// Notifies when the settings change.
-  ValueListenable<GazeSettings> get settingsListenable => _settingsController;
-
   /// Replaces the settings. With [persist] false only the in-memory value changes (see [GazeSettingsController.update]).
   Future<void> updateSettings(GazeSettings settings, {bool persist = true}) => _settingsController.update(settings, persist: persist);
 
   /// Applies [change] to the current settings (see [updateSettings]).
   Future<void> editSettings(GazeSettings Function(GazeSettings current) change, {bool persist = true}) => _settingsController.edit(change, persist: persist);
 
-  /// All settings as one watchable value; the per-setting providers below select from it. Change it with `notifier.update` / `notifier.edit`.
+  /// All settings as one watchable value, the one way to read them; the per-setting providers below select from it. Change it with [updateSettings]
+  /// / [editSettings] or `notifier.update` / `notifier.edit`.
   late final settings = NotifierProvider<GazeSettingsNotifier, GazeSettings>(() => GazeSettingsNotifier(_settingsController));
 
   /// A provider of one field of [settings].
@@ -140,14 +127,8 @@ class GazeInteractiveState {
   /// Default dwell time in ms.
   late final duration = _select((s) => s.duration);
 
-  /// Dwell time of the keyboard group ([GazeDwellGroup.keyboard]) in ms.
+  /// Dwell time of the keyboard group (`GazeDwellGroup.keyboard`) in ms.
   late final keyboardDuration = _select((s) => s.keyboardDuration);
-
-  /// Resolved dwell time in ms: [overrideMs] if set, else the group's setting ([keyboardDuration] or [duration]).
-  int dwellForGroup(GazeDwellGroup group, {int? overrideMs}) => currentSettings.dwellMsFor(group, overrideMs: overrideMs);
-
-  /// Resolved dwell time in ms of [element]: its own override, else its group's setting.
-  int dwellFor(GazeElementData element) => dwellForGroup(element.dwellGroup, overrideMs: element.dwellMs);
 
   /// Time in ms before a selectable fires again while it stays under the gaze.
   late final recoverTime = _select((s) => s.recoverTime);
@@ -164,10 +145,8 @@ class GazeInteractiveState {
   /// Maximum scroll speed of gaze scrolling.
   late final scrollFactor = _select((s) => s.scrollFactor);
 
-  /// Radius around a fixation point inside which the gaze counts as still.
-  late final fixationRadius = _select((s) => s.fixationRadius);
-
-  /// The pointer style setting (see [pointerStyle]).
+  /// The pointer style of the settings: the look of the snap pointer (ring and highlight box). Set it in memory only with `editSettings(..., persist:
+  /// false)`.
   late final pointerStyleSetting = _select((s) => s.pointerStyle);
 
   // -- Routing and active state ----------------------------------------------------------------------------------------------------------
@@ -187,7 +166,7 @@ class GazeInteractiveState {
   NotifierProvider<GazeSimpleNotifier<String>, String> get currentRouteStateProvider => _routing.currentRouteProvider;
 
   /// The rect of the gaze pointer, updated with every sample (drives gaze scrolling).
-  final currentRectStateProvider = NotifierProvider<GazeSimpleNotifier<Rect>, Rect>(() => GazeSimpleNotifier(Rect.zero));
+  NotifierProvider<GazeSimpleNotifier<Rect>, Rect> get currentRectStateProvider => _pointers.rectProvider;
 
   /// Route-only pre-filter that decides whether an element belongs to the current route, evaluated per element before any bounds work. Null = an
   /// element belongs when its route is null or equal to the current one.
@@ -212,25 +191,24 @@ class GazeInteractiveState {
   static bool get debugLogSnap => GazeSnapTargetBuilder.debugLogRejections;
   static set debugLogSnap(bool value) => GazeSnapTargetBuilder.debugLogRejections = value;
 
-  // -- Snap and pointer look -------------------------------------------------------------------------------------------------------------
+  // -- Snap and pointer ------------------------------------------------------------------------------------------------------------------
 
-  /// Whether the in-app snap runtime drives the gaze selectables (runtime flag, NOT persisted, default true).
-  ///
-  /// While true every gaze sample is resolved onto the selectable under / near the gaze by a `GazeSnapEngine`, the pointer view draws the snap
-  /// highlight and the element is activated through its `onActivate` once its dwell completed. Hosts whose gaze is snapped by an external driver
-  /// (e.g. an overlay window) set it to false: the engine is reset, no highlight is drawn, selectables are only activated through
+  /// The in-app snap runtime and its runtime switches; the library widgets use it directly, hosts use [snapActive], [snapRepeat], [snapView] and
+  /// [freeRingStyle].
+  GazeInAppSnap get snap => _snap;
+
+  /// The pointer part (registered pointer views, pointer rect, passive pointer look); for the library widgets, hosts use
+  /// [currentRectStateProvider] and [passivePointerBuilder].
+  GazePointerRegistry get pointers => _pointers;
+
+  /// Whether the in-app snap runtime drives the gaze selectables (runtime flag, NOT persisted, default true). Hosts whose gaze is snapped by an
+  /// external driver (e.g. an overlay window) set it to false: the runtime is reset, no highlight is drawn, selectables are only activated through
   /// `GazeElementData.onActivate` from outside and the pointer view draws the plain passive pointer again.
-  bool get snapActive => _snapActive.value;
+  bool get snapActive => _snap.active;
+  set snapActive(bool value) => _snap.active = value;
 
-  set snapActive(bool value) {
-    if (_snapActive.value == value) return;
-    _snapActive.value = value;
-    _snap.reset();
-    _hitTester.forceNextSweep();
-  }
-
-  /// Notifies when [snapActive] changes (the pointer view listens to it).
-  ValueListenable<bool> get snapActiveListenable => _snapActive;
+  /// Notifies when [snapActive] changes.
+  ValueListenable<bool> get snapActiveListenable => _snap.activeListenable;
 
   /// Whether a selectable that stays under the gaze fires again and again (after the recovery time) instead of once until the gaze left it.
   /// Reselectable elements (keyboard keys) repeat regardless. Runtime flag, NOT persisted, default false.
@@ -240,50 +218,16 @@ class GazeInteractiveState {
   /// What the pointer view draws of the snap: target rect, raw gaze (both global), dwell progress and fire counter.
   ValueListenable<GazeSnapViewState> get snapView => _snap.view;
 
-  /// The screen rect the snap runtime restricts its targets to (set by the pointer view); null = no restriction.
-  Rect? get snapViewport => _snap.targets.viewport;
-  set snapViewport(Rect? rect) => _snap.targets.viewport = rect;
-
-  /// Whether a gaze sample or a dragged pointer position has arrived yet (until then pointer views show the pointer at their center).
-  bool get hasGaze => _hasGaze;
-  bool _hasGaze = false;
-
-  /// Places the free snap ring at [position] (global) before the first gaze: no snap resolution, no dwell, nothing is activated. No effect once
-  /// [hasGaze] is true. Used by the pointer view for the initial pointer position.
-  void placeInitialGaze(Offset position) {
-    if (_hasGaze) return;
-    _snap.placeRawGaze(position);
-  }
-
-  /// Drops the snap state (held target, dwell, last fire). Called when the app becomes inactive or the route changes.
-  void resetSnap() => _snap.reset();
-
-  /// Notifies when the pointer style of the settings changes.
-  ValueListenable<GazePointerStyle> get pointerStyleListenable => _pointerStyle;
-
-  /// Look of the snap pointer (ring and highlight box): `currentSettings.pointerStyle`. Setting it changes the style in memory only (never saved);
-  /// change `settings` with persistence to save it.
-  GazePointerStyle get pointerStyle => _settingsController.value.pointerStyle;
-  set pointerStyle(GazePointerStyle style) => unawaited(_settingsController.edit((current) => current.copyWith(pointerStyle: style), persist: false));
-
-  /// Notifies when [freeRingStyle] changes.
-  ValueListenable<GazePointerStyle?> get freeRingStyleListenable => _freeRingStyle;
-
-  /// Optional separate look of the FREE ring (no element snapped), e.g. a paint brush; the snapped highlight box keeps [pointerStyle]. null = the
-  /// free ring uses [pointerStyle] too. Runtime only, NOT persisted.
-  GazePointerStyle? get freeRingStyle => _freeRingStyle.value;
-  set freeRingStyle(GazePointerStyle? style) => _freeRingStyle.value = style;
+  /// Optional separate look of the FREE ring (no element snapped), e.g. a paint brush; the snapped highlight box keeps the pointer style of the
+  /// settings. Null = the free ring uses the pointer style too. Runtime only, NOT persisted.
+  GazePointerStyle? get freeRingStyle => _snap.freeRingStyle.value;
+  set freeRingStyle(GazePointerStyle? style) => _snap.freeRingStyle.value = style;
 
   /// Optional look of the passive gaze pointer, called with its diameter and color; returning null keeps the built-in filled circle. The pointer
   /// opacity is applied around whatever it returns.
-  Widget? Function(BuildContext context, WidgetRef ref, double size, Color color)? passivePointerBuilder;
-
-  /// Whether the gaze currently goes to a custom pointer (a page with its own pointer, e.g. a game sprite). The library view then draws only the
-  /// snapped box. Used by the pointer view.
-  bool get currentPointerIsCustom => _pointers.currentIsCustom;
-
-  /// Whether the pointer view [key] draws the snap highlight (only one of several mounted views does). Used by the pointer view.
-  bool isSnapHighlightOwner(GlobalKey key) => _pointers.isSnapHighlightOwner(key);
+  Widget? Function(BuildContext context, WidgetRef ref, double size, Color color)? get passivePointerBuilder => _pointers.passivePointerBuilder;
+  set passivePointerBuilder(Widget? Function(BuildContext context, WidgetRef ref, double size, Color color)? builder) =>
+      _pointers.passivePointerBuilder = builder;
 
   // -- Elements --------------------------------------------------------------------------------------------------------------------------
 
@@ -354,18 +298,18 @@ class GazeInteractiveState {
   /// Entry point for the gaze position (global coordinates): the current pointer view handles it, the snap runtime and the entered elements follow.
   void onGaze(Offset position) {
     if (!_routing.active) return;
-    _hasGaze = true;
+    _pointers.markGaze();
     _idle.touch();
     _boundsRefresher.refreshWhileAnimating();
     final pointerView = _pointers.current;
     pointerView?.onPointerMove = onPointerMove;
-    _snapFedByPointer = false;
+    _snap.beginSample();
     // One throwing callback must not stop the others (nor the pointer).
     _errors.guard(pointerView, 'onGaze', () => pointerView?.onGaze?.call(position));
     // The snap runtime needs every sample. Normally the current pointer view feeds it through onPointerMove while handling the gaze (the library's
     // own view, or a page with its own pointer, such as a game, which feeds their game-adjusted point). When it did not (no pointer view, or a
     // custom one that never calls onPointerMove, or that threw), the raw gaze is fed here, so a button is never left without its snap.
-    if (!_snapFedByPointer && _snapActive.value) _errors.guard(null, 'snap', () => _snap.onGaze(position));
+    _snap.feedRawGaze(position);
     _notifyEnteredElements(position);
   }
 
@@ -381,13 +325,10 @@ class GazeInteractiveState {
   /// library's pointer view calls it for every sample; a custom pointer (a game sprite) calls it with its own adjusted point.
   void onPointerMove(Offset position, Size size) {
     if (!_routing.active) return;
-    _hasGaze = true;
     _boundsRefresher.refreshWhileAnimating();
-    // Keep this every frame - it drives gaze-scroll, which relies on the rect changing.
-    ref.read(currentRectStateProvider.notifier).set(Rect.fromCenter(center: position, width: size.width, height: size.height));
+    _pointers.report(ref, position, size);
     // The snap engine needs every sample (switch hysteresis, dwell clock), so it runs before the sweep's movement gate.
-    _snapFedByPointer = true;
-    if (_snapActive.value) _errors.guard(null, 'snap', () => _snap.onGaze(position));
+    _snap.feedPointer(position);
     if (_pointers.current != null) _hitTester.onPointerMove(position, size);
   }
 
@@ -402,7 +343,7 @@ class GazeInteractiveState {
 
   /// Plays the configured click sound; with [defaultVolume] the default volume instead of the configured one.
   Future<void> playClickSound({bool defaultVolume = false}) async {
-    final settings = currentSettings;
+    final settings = _settingsController.value;
     final volume = defaultVolume ? GazeClickSoundVolume.getDefault() : GazeClickSoundVolume.getByNumber(settings.clickSoundVolume);
     await soundPlayer.playClick(type: GazeClickSoundType.getByName(settings.clickSoundType), volume: volume);
   }

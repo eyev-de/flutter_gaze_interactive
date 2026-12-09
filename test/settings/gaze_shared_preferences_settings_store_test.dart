@@ -4,6 +4,7 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gaze_interactive/api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -157,19 +158,23 @@ void main() {
     test('settings are loaded at construction and changes are saved to the store', () async {
       final prefs = await _prefs({'gazeInteractiveDuration': 650, 'gazeInteractiveKeyboardDuration': 300});
       final state = GazeInteractiveState(settingsStore: GazeSharedPreferencesSettingsStore(prefs));
-      expect(state.currentSettings.duration, 650);
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      expect(container.read(state.settings).duration, 650);
       await state.editSettings((s) => s.copyWith(duration: 800));
       expect(prefs.getInt('gazeInteractiveDuration'), 800);
-      expect(state.currentSettings.duration, 800);
+      expect(container.read(state.settings).duration, 800);
     });
 
     test('a read-only state changes settings in memory only', () async {
       final prefs = await _prefs({'gazeInteractiveDuration': 650});
       final state = GazeInteractiveState(settingsStore: GazeSharedPreferencesSettingsStore(prefs, readOnly: true));
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
       await state.editSettings((s) => s.copyWith(duration: 800));
-      state.pointerStyle = const GazePointerStyle(size: 30);
-      expect(state.currentSettings.duration, 800);
-      expect(state.pointerStyle.size, 30);
+      await state.editSettings((s) => s.copyWith(pointerStyle: const GazePointerStyle(size: 30)), persist: false);
+      expect(container.read(state.settings).duration, 800);
+      expect(container.read(state.pointerStyleSetting).size, 30);
       expect(prefs.getKeys(), {'gazeInteractiveDuration'});
       expect(prefs.getInt('gazeInteractiveDuration'), 650);
     });

@@ -55,7 +55,7 @@ class _GazeContextState extends ConsumerState<_GazeContext> {
     ref
       ..listen(widget.state.activeStateProvider, (prev, next) {
         if (!next) {
-          widget.state.resetSnap();
+          widget.state.snap.reset();
           // When becoming inactive, call leave callbacks but don't clear the list -> allows views to be re-entered automatically when active again
           for (final view in widget.state.currentGazeViews) {
             view.onGazeLeave?.call();
@@ -68,7 +68,7 @@ class _GazeContextState extends ConsumerState<_GazeContext> {
         // Only clear if route really changes and is not empty
         if (prev != null && next.isNotEmpty && prev != next) {
           widget.state.leaveAllGazeViews();
-          widget.state.resetSnap();
+          widget.state.snap.reset();
           // The new page may still be sliding in, and its elements may have painted at a mid-transition offset: re-measure once the route change
           // frame is laid out (the settle of a running transition is re-measured by the state itself).
           WidgetsBinding.instance.addPostFrameCallback((_) => widget.state.refreshBounds());

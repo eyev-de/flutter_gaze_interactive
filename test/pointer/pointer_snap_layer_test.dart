@@ -61,7 +61,7 @@ Future<void> _snap(WidgetTester tester, GazeInteractiveState state) async {
   state.ref.read(state.reselectionAcceleration);
   await tester.pump(const Duration(milliseconds: 1));
   await _gaze(tester, state, const Duration(milliseconds: 600));
-  expect(state.snapView.value.targetRect, _targetRect);
+  expect(state.snap.view.value.targetRect, _targetRect);
 }
 
 Rect _boxRect(WidgetTester tester) => tester.getRect(find.byType(GazeSnapHighlightBox));

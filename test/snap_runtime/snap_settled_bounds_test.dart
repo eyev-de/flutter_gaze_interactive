@@ -52,7 +52,6 @@ Future<_Run> _mount(WidgetTester tester, Widget home) async {
   await tester.pump(const Duration(milliseconds: 1));
   state.currentRoute = _route;
   await tester.pump(const Duration(milliseconds: 1));
-  state.dwellForGroup(GazeDwellGroup.standard);
   state.ref.read(state.recoverTime);
   state.ref.read(state.reselectionAcceleration);
   await tester.pump(const Duration(milliseconds: 1));
@@ -125,7 +124,7 @@ void main() {
 
     await run.look(_a.center, 1000);
     expect(taps, 1);
-    expect(run.state.snapView.value.targetRect, _a);
+    expect(run.state.snap.view.value.targetRect, _a);
     await tester.pump(const Duration(seconds: 2));
   });
 
@@ -187,7 +186,7 @@ void main() {
 
     await run.look(_a.center, 1000);
     expect(taps, 1);
-    expect(run.state.snapView.value.targetRect, _a);
+    expect(run.state.snap.view.value.targetRect, _a);
     await tester.pump(const Duration(seconds: 2));
   });
 }

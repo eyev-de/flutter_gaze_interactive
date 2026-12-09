@@ -54,11 +54,11 @@ Future<GazeInteractiveState> _mount(WidgetTester tester, {Alignment alignment = 
 Future<bool> _looksAtButton(WidgetTester tester, GazeInteractiveState state, Offset gaze) async {
   state
     ..leaveAllGazeViews()
-    ..resetSnap()
+    ..snap.reset()
     ..onGaze(gaze + const Offset(10, 10))
     ..onGaze(gaze);
   await tester.pump(const Duration(milliseconds: 1));
-  return state.snapView.value.targetRect != null;
+  return state.snap.view.value.targetRect != null;
 }
 
 void main() {

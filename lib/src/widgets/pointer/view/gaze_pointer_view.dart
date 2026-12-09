@@ -82,7 +82,7 @@ class _PointerViewState extends ConsumerState<_PointerView> {
     // The drawn pointer is clamped so that it stays fully on screen, but the hit-test point only to the screen itself: otherwise it
     // could never get closer than size / 2 to an edge and targets in the corners (e.g. an exit button) were unreachable.
     final hitPoint = widget.state.canLeaveBounds ? gaze : context.clampGazePointToScreen(gaze);
-    if (!widget.state.canLeaveBounds) _gazeState.snapViewport = _screenRect();
+    if (!widget.state.canLeaveBounds) _gazeState.snap.targets.viewport = _screenRect();
     gazePointerData.onPointerMove?.call(hitPoint, Size(size, size));
   }
 
@@ -140,7 +140,7 @@ class _PointerViewState extends ConsumerState<_PointerView> {
   /// Before the first gaze sample (or drag) the pointer sits at [GazePointerView.initialPosition], ring and drag area alike. Runs after every
   /// layout until the first gaze, so a resize or rotation keeps it inside the view; afterwards the pointer is left alone.
   void _placeInitialPointer() {
-    if (!mounted || _gazeState.hasGaze) return;
+    if (!mounted || _gazeState.pointers.hasGaze) return;
     final box = context.findRenderObject();
     if (box is! RenderBox || !box.attached || !box.hasSize) return;
     final size = ref.read(pointerSizeProvider(type: widget.state.type));
@@ -149,14 +149,14 @@ class _PointerViewState extends ConsumerState<_PointerView> {
     final center = Offset(widget.initialPosition.dx.clamp(area.left, area.right), widget.initialPosition.dy.clamp(area.top, area.bottom));
     final topLeft = center - Offset(size / 2, size / 2);
     if (ref.read(pointerOffsetProvider) != topLeft) ref.read(pointerOffsetProvider.notifier).initialOffset = topLeft;
-    _gazeState.placeInitialGaze(center);
+    _gazeState.snap.placeRawGaze(center);
   }
 
   @override
   Widget build(BuildContext context) {
     // Depending on the media size re-runs the initial placement after a resize or rotation.
     MediaQuery.maybeSizeOf(context);
-    if (!_gazeState.hasGaze) SchedulerBinding.instance.addPostFrameCallback((_) => _placeInitialPointer());
+    if (!_gazeState.pointers.hasGaze) SchedulerBinding.instance.addPostFrameCallback((_) => _placeInitialPointer());
     final _size = ref.watch(pointerSizeProvider(type: widget.state.type));
     final _pointerOffset = ref.watch(pointerOffsetProvider);
     final _opacity = ref.watch(pointerOpacityProvider);
@@ -169,7 +169,7 @@ class _PointerViewState extends ConsumerState<_PointerView> {
     final absolute = widget.state.absoluteOpacityValue;
     final freeOpacity = absolute != null || isMoving ? 1.0 : (alwaysVisible ? 0.2 : 0.0);
     return ListenableBuilder(
-      listenable: Listenable.merge([_gazeState.snapActiveListenable, _gazeState.freeRingStyleListenable]),
+      listenable: Listenable.merge([_gazeState.snap.activeListenable, _gazeState.snap.freeRingStyle]),
       builder: (context, _) {
         // An absolute opacity of 0 builds an invisible view that only feeds the gaze (an overlay draws the box with its own layer).
         // App-level views (the app's own pointer above the navigator) always draw the snapped box, an absolute opacity of 0 only hides their ring.
@@ -178,7 +178,7 @@ class _PointerViewState extends ConsumerState<_PointerView> {
         final drawLayer = snap && !hidden;
         gazePointerData.drawsSnapHighlight = drawLayer;
         // The absolute opacity dims the free ring only, a snapped box always uses the full style (see PointerSnapLayer).
-        final ringBase = _gazeState.freeRingStyleListenable.value ?? baseStyle;
+        final ringBase = _gazeState.snap.freeRingStyle.value ?? baseStyle;
         final ringStyle = absolute != null ? ringBase.copyWith(opacity: absolute) : ringBase;
         final type = widget.state.type;
         return Stack(

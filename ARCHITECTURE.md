@@ -11,15 +11,15 @@
 | `registry/` | `GazeElementRegistry` (registered elements, cached bounds), `GazeBoundsRefresher` (re-measures while something animates) |
 | `routing/` | `GazeRouting`: current route, active flag, route filter |
 | `hit_test/` | `GazeHitTester` (sweep for non-selectable elements), `GazeSweepGate` (movement gate) |
-| `pointer/` | `GazePointerRegistry` (pointer views, who receives the gaze and draws the highlight), `GazeIdleTimer` |
-| `snap/` | `GazeSnapEngine` (pure snap logic), `GazeInAppSnap` (runtime), `GazeSnapTargetBuilder`, `GazeSnapViewState`, resolver, geometry, visibility check |
+| `pointer/` | `GazePointerRegistry` (pointer views, who receives the gaze and draws the highlight, `hasGaze`, the pointer rect provider, the passive pointer builder), `GazeIdleTimer` |
+| `snap/` | `GazeSnapEngine` (pure snap logic), `GazeInAppSnap` (runtime and its switches: `active`, `repeat`, `freeRingStyle`), `GazeSnapTargetBuilder`, `GazeSnapViewState`, resolver, geometry, visibility check |
 | `diagnostics/` | Rate-limited element errors, "no element reachable" episodes, diagnostic sink |
 | `services/` | `GazeSpeechInput` / `GazeSoundPlayer` interfaces with the plugin adapters, click sound provider |
 | `theme/` | `GazeTheme` (`ThemeExtension`): colors of the library widgets |
 | `l10n/` | `GazeStrings` (English defaults) and `GazeStringsScope`: every user-visible text |
 | `widgets/` | `GazeButton`, `GazeTarget`, `GazeSlider`, `GazeScrollable`, `GazeView`, toggles, text field, date picker, pointer view, snap visuals |
 | `keyboard/` | Self-contained keyboard layer: `GazeKeyboard.show`, `layouts/`, `keys/`, `sizes/`, `text/`, `utility_buttons/`, `speech/`, `hardware_keys/`, `page/` |
-| `gaze_interactive_state.dart` | `GazeInteractiveState`: thin facade for hosts and widgets that composes the parts above |
+| `gaze_interactive_state.dart` | `GazeInteractiveState`: thin facade for hosts and widgets that composes the parts above; it owns no snap, pointer or settings state of its own (`state.snap`, `state.pointers` give the library widgets the parts) |
 | `gaze_interactive_provider.dart`, `gaze_context.dart` | `gazeInteractiveProvider` and `GazeContext` (provides the state to the widget tree) |
 
 ## Data flow of a gaze sample
@@ -56,11 +56,11 @@ The dwell time of a target is resolved when the snap target is built:
 1. the element's own override (`GazeElementData.dwellMs`, set by `dwellMs` / `animationDuration` of the widgets), else
 2. the setting of the element's `GazeDwellGroup`: `GazeSettings.keyboardDuration` for the keyboard group, `GazeSettings.duration` otherwise.
 
-`GazeSettings.dwellMsFor` implements it, `GazeInteractiveState.dwellFor` exposes it. For a reselectable target that fired before, the engine multiplies the dwell with `reselectionAcceleration` (floored at `GazeSnapConfig.minDwellMs`); a non-reselectable one fires again only if `snapRepeat` is on, after `recoverTime`.
+`GazeSettings.dwellMsFor` implements it. For a reselectable target that fired before, the engine multiplies the dwell with `reselectionAcceleration` (floored at `GazeSnapConfig.minDwellMs`); a non-reselectable one fires again only if `snapRepeat` is on, after `recoverTime`.
 
 ## Settings flow
 
-`GazeSettingsStore.load()` -> `GazeSettingsController` (holds the current `GazeSettings`, usable before the first frame) -> `GazeSettingsNotifier` (the `state.settings` provider, follows the controller) -> per-setting providers (`state.duration`, ... select one field). Changes go the other way: `notifier.edit((s) => s.copyWith(...))` -> controller `update` -> `GazeSettingsStore.save()`. `persist: false` changes only the in-memory value. `GazeSharedPreferencesSettingsStore` is the only code that touches shared_preferences.
+`GazeSettingsStore.load()` -> `GazeSettingsController` (holds the current `GazeSettings`, internal) -> `GazeSettingsNotifier` (the `state.settings` provider, follows the controller) -> per-setting providers (`state.duration`, ... select one field). Settings are read through these providers only (`ref.watch(state.settings)`, `ref.read(state.duration)`); the facade has no second getter or listenable. Changes go the other way: `notifier.edit((s) => s.copyWith(...))` -> controller `update` -> `GazeSettingsStore.save()`. `persist: false` changes only the in-memory value. `GazeSharedPreferencesSettingsStore` is the only code that touches shared_preferences.
 
 ## Layer rules
 

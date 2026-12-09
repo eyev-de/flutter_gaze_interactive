@@ -105,7 +105,7 @@ Future<_Run> _mount(
   final run = _Run(tester, state, taps);
   state.diagnosticNowMs = () => run.now;
   state.routeFilter = _filter;
-  if (style != null) state.pointerStyle = style;
+  if (style != null) await state.editSettings((s) => s.copyWith(pointerStyle: style), persist: false);
   await tester.pumpWidget(
     GazeContext(
       state: state,
@@ -133,7 +133,6 @@ Future<_Run> _mount(
   await tester.pump(const Duration(milliseconds: 1));
   state.currentRoute = _route;
   await tester.pump(const Duration(milliseconds: 1));
-  state.dwellForGroup(GazeDwellGroup.standard);
   state.ref.read(state.recoverTime);
   state.ref.read(state.reselectionAcceleration);
   await tester.pump(const Duration(milliseconds: 1));
@@ -145,7 +144,7 @@ void main() {
     final run = await _mount(tester);
     await run.look(_a.center, 1000);
     expect(run.taps.value, 1);
-    expect(run.state.snapView.value.fireTick, 1);
+    expect(run.state.snap.view.value.fireTick, 1);
     await tester.pump(const Duration(seconds: 2));
   });
 
@@ -159,7 +158,7 @@ void main() {
   testWidgets('the snap box is drawn by the main pointer view while a custom pointer is the current one', (tester) async {
     final run = await _mount(tester);
     await run.look(_a.center, 200);
-    expect(run.state.snapView.value.targetRect, isNotNull);
+    expect(run.state.snap.view.value.targetRect, isNotNull);
     expect(find.byType(GazeSnapHighlight), findsOneWidget);
     expect(tester.widget<GazeSnapHighlight>(find.byType(GazeSnapHighlight)).targetRect, isNotNull);
     await tester.pump(const Duration(seconds: 2));

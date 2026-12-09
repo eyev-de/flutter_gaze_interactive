@@ -6,9 +6,9 @@
 
 /// Which persisted dwell time an element uses when it has no dwell time of its own.
 enum GazeDwellGroup {
-  /// The default dwell time (`GazeInteractiveState.duration`).
+  /// The default dwell time (`GazeSettings.duration`).
   standard,
 
-  /// The keyboard dwell time (`GazeInteractiveState.keyboardDuration`): keyboard keys and utility buttons.
+  /// The keyboard dwell time (`GazeSettings.keyboardDuration`): keyboard keys and utility buttons.
   keyboard,
 }

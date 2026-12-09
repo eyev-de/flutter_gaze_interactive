@@ -82,6 +82,6 @@ void main() {
     // The first slider is the standard dwell: the 600 ms step is the second one (400, 600, ...).
     await tester.tap(find.text('600').first);
     await tester.pump();
-    expect(state.currentSettings.duration, 600);
+    expect(state.ref.read(state.duration), 600);
   });
 }

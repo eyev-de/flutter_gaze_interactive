@@ -5,6 +5,7 @@
 //
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gaze_interactive/src/core/gaze_element_data.dart';
 import 'package:gaze_interactive/src/pointer/gaze_pointer_registry.dart';
@@ -72,5 +73,37 @@ void main() {
     expect(registry.currentIsCustom, isFalse);
     registry.register(custom);
     expect(registry.currentIsCustom, isTrue);
+  });
+
+  group('pointer state', () {
+    test('there is no gaze until one is marked', () {
+      final registry = GazePointerRegistry();
+      expect(registry.hasGaze, isFalse);
+      registry.markGaze();
+      expect(registry.hasGaze, isTrue);
+    });
+
+    testWidgets('report marks the gaze and publishes the pointer rect', (tester) async {
+      final registry = GazePointerRegistry();
+      late WidgetRef widgetRef;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: Consumer(
+            builder: (context, ref, _) {
+              widgetRef = ref;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(widgetRef.read(registry.rectProvider), Rect.zero);
+      registry.report(widgetRef, const Offset(100, 50), const Size(20, 10));
+      expect(registry.hasGaze, isTrue);
+      expect(widgetRef.read(registry.rectProvider), const Rect.fromLTWH(90, 45, 20, 10));
+    });
+
+    test('the passive pointer builder is unset by default', () {
+      expect(GazePointerRegistry().passivePointerBuilder, isNull);
+    });
   });
 }

@@ -239,18 +239,18 @@ void main() {
       state.onPointerMove(tester.getCenter(find.text('K')), const Size(10, 10));
       await tester.pump(const Duration(milliseconds: 1));
       // The snap runtime owns the button: it snaps onto it instead of the sweep entering it.
-      expect(state.snapView.value.targetRect, isNotNull);
+      expect(state.snap.view.value.targetRect, isNotNull);
       expect(state.currentGazeViews, isEmpty);
 
       await mount(left: false);
       state
         ..leaveAllGazeViews()
-        ..resetSnap()
+        ..snap.reset()
         ..onPointerMove(tester.getCenter(find.text('K')) + const Offset(1, 0), const Size(10, 10));
       await tester.pump(const Duration(milliseconds: 1));
       expect(state.registeredElements.where((e) => e.type == GazeElementType.selectable), hasLength(1));
-      expect(state.snapView.value.targetRect, isNotNull, reason: 'the reparented button must have registered again in activate()');
-      expect(state.snapView.value.targetRect!.center, tester.getCenter(find.text('K')));
+      expect(state.snap.view.value.targetRect, isNotNull, reason: 'the reparented button must have registered again in activate()');
+      expect(state.snap.view.value.targetRect!.center, tester.getCenter(find.text('K')));
       await tester.pump(const Duration(seconds: 1)); // lets the cursor idle timer run out
     });
   });
