@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-14
+
 ### Fixed
 
 - **Gaze pointer freeze (APPS-274).** Every gaze sample added a subscription to `gazePointerHistoryNumberProvider` (a `ref.watch` outside of `build`), so each update got slower until the app stopped responding. The history limit is now read instead of watched.
