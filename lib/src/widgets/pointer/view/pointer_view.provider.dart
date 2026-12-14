@@ -107,8 +107,11 @@ class PointerHistory extends _$PointerHistory {
   Queue<(GlobalKey key, Offset offset)> build() => Queue();
 
   /// Adds [offset] and drops the oldest positions beyond the limit.
+  ///
+  /// Called on every gaze sample: the limit is read, never watched, because each
+  /// `ref.watch` outside of `build` adds a subscription that is only dropped on rebuild.
   void addLimited({required Offset offset}) {
-    final limit = ref.watch(gazePointerHistoryNumberProvider);
+    final limit = ref.read(gazePointerHistoryNumberProvider);
     state.addWithLimit((GlobalKey(), offset), limit);
   }
 
