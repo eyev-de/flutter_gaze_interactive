@@ -203,6 +203,14 @@ class GazeInteractiveState {
   /// [currentRectStateProvider] and [passivePointerBuilder].
   GazePointerRegistry get pointers => _pointers;
 
+  /// Whether the pointer views draw the gaze pointer (runtime flag, NOT persisted, default true). Hosts operated with an OS pointer instead of the
+  /// gaze (iOS AssistiveTouch while the in-app gaze is off) set it to false: every `GazePointerView` is hidden but stays mounted.
+  bool get pointerVisible => _pointers.visible.value;
+  set pointerVisible(bool value) => _pointers.visible.value = value;
+
+  /// Notifies when [pointerVisible] changes.
+  ValueListenable<bool> get pointerVisibleListenable => _pointers.visible;
+
   /// Whether the in-app snap runtime drives the gaze selectables (runtime flag, NOT persisted, default true). Hosts whose gaze is snapped by an
   /// external driver (e.g. an overlay window) set it to false: the runtime is reset, no highlight is drawn, selectables are only activated through
   /// `GazeElementData.onActivate` from outside and the pointer view draws the plain passive pointer again.

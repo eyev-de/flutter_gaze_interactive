@@ -22,6 +22,10 @@ class GazePointerRegistry {
   /// opacity is applied around whatever it returns.
   Widget? Function(BuildContext context, WidgetRef ref, double size, Color color)? passivePointerBuilder;
 
+  /// Whether pointer views draw the pointer (runtime flag, NOT persisted, default true). False hides every pointer view (it stays mounted and
+  /// registered), e.g. while the host is operated with an OS pointer instead of the gaze.
+  final ValueNotifier<bool> visible = ValueNotifier<bool>(true);
+
   /// Whether a gaze sample or a dragged pointer position has arrived yet (until then pointer views show the pointer at their center).
   bool get hasGaze => _hasGaze;
   bool _hasGaze = false;
