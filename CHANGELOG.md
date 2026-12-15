@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - **`GazeInteractiveState.scrollSemantics` (APPS-265).** Runtime flag (not persisted, default true) with `scrollSemanticsListenable`. Set to false, the scroll views inside a `GazeScrollable` report no implicit scrolling, so iOS AssistiveTouch "Snap to Item" no longer snaps to the whole scroll area as one large element but to the elements inside it; scrolling then works by hovering the pointer over the scroll edge zones. A scroll view with its own explicit `physics` keeps its implicit scrolling.
+- **`GazeInteractiveState.pointerVisible` (APPS-265).** Runtime flag (not persisted, default true) with `pointerVisibleListenable`. Set to false, every `GazePointerView` is hidden (it stays mounted and registered), for hosts operated with an OS pointer such as iOS AssistiveTouch.
 
 ### Changed
 
