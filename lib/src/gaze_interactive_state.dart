@@ -215,6 +215,19 @@ class GazeInteractiveState {
   bool get snapRepeat => _snap.repeat;
   set snapRepeat(bool value) => _snap.repeat = value;
 
+  final ValueNotifier<bool> _scrollSemantics = ValueNotifier<bool>(true);
+
+  /// Whether the scroll views inside a `GazeScrollable` keep their platform scroll semantics, i.e. implicit scrolling (runtime flag, NOT persisted,
+  /// default true). Hosts that are operated through an OS pointer with snapping (iOS AssistiveTouch "Snap to Item") while the in-app gaze is off set
+  /// it to false: iOS then no longer reports the scroll area as one large element, the elements inside become snappable and scrolling works by
+  /// hovering the pointer over the scroll edge zones. Trade-off: VoiceOver / AssistiveTouch scroll gestures and the implicit scroll to off-screen
+  /// items are lost while false, and a scroll view with its own explicit `physics` keeps its implicit scrolling (the outermost physics decides).
+  bool get scrollSemantics => _scrollSemantics.value;
+  set scrollSemantics(bool value) => _scrollSemantics.value = value;
+
+  /// Notifies when [scrollSemantics] changes.
+  ValueListenable<bool> get scrollSemanticsListenable => _scrollSemantics;
+
   /// What the pointer view draws of the snap: target rect, raw gaze (both global), dwell progress and fire counter.
   ValueListenable<GazeSnapViewState> get snapView => _snap.view;
 

@@ -4,6 +4,7 @@
 //  Copyright © eyeV GmbH. All rights reserved.
 //
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -107,6 +108,12 @@ class _GazeScrollableImplState extends ConsumerState<GazeScrollableImpl> {
 
   static const double scrollArea = 0.2;
 
+  late final ValueListenable<bool> _scrollSemantics = ref.read(gazeInteractiveProvider).scrollSemanticsListenable;
+
+  // Cached: Scrollable recreates its ScrollPosition whenever the ScrollConfiguration notifies, and that compares the physics by identity, so a new
+  // behavior per build (the indicators rebuild constantly while scrolling by gaze) would break running scroll animations.
+  late ScrollBehavior _behavior;
+
   late final GazeScrollableData _data = GazeScrollableData(
     key: widget.wrappedKey,
     route: widget.route,
@@ -119,6 +126,7 @@ class _GazeScrollableImplState extends ConsumerState<GazeScrollableImpl> {
     super.initState();
     ref.read(gazeInteractiveProvider).register(_data);
     widget.controller.addListener(_scrollListener);
+    _scrollSemantics.addListener(_scrollSemanticsChanged);
     SchedulerBinding.instance.addPostFrameCallback((timeStamp) {
       try {
         if (mounted && widget.controller.hasClients && widget.controller.position.extentAfter > 0) {
@@ -129,6 +137,44 @@ class _GazeScrollableImplState extends ConsumerState<GazeScrollableImpl> {
         }
       } catch (_) {}
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateBehavior();
+  }
+
+  @override
+  void dispose() {
+    _scrollSemantics.removeListener(_scrollSemanticsChanged);
+    super.dispose();
+  }
+
+  void _scrollSemanticsChanged() {
+    if (!mounted) return;
+    setState(_updateBehavior);
+    // The Scrollable recreates its ScrollPosition for the new physics; the position only gets its dimensions in the next layout, which does not
+    // notify, so the scroll semantics (built without dimensions) would stay incomplete until the next scroll. Refresh them after that layout.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.findRenderObject()?.visitChildren(_markSemanticsDirty);
+    });
+  }
+
+  void _markSemanticsDirty(RenderObject object) {
+    object
+      ..markNeedsSemanticsUpdate()
+      ..visitChildren(_markSemanticsDirty);
+  }
+
+  // Only called when a dependency (the inherited behavior, the theme) or the flag changed, never per build, see [_behavior]. Both variants are
+  // copyWith wrappers on purpose: the base ScrollBehavior.shouldNotify is always false, so switching from the wrapper back to the plain inherited
+  // behavior would not notify the Scrollable, whereas wrapper against wrapper compares the physics.
+  void _updateBehavior() {
+    final inherited = ScrollConfiguration.of(context);
+    _behavior = _scrollSemantics.value
+        ? inherited.copyWith()
+        : inherited.copyWith(physics: _NoImplicitScrollPhysics(parent: inherited.getScrollPhysics(context)));
   }
 
   @override
@@ -254,7 +300,8 @@ class _GazeScrollableImplState extends ConsumerState<GazeScrollableImpl> {
       child: Stack(
         alignment: AlignmentDirectional.topCenter,
         children: [
-          widget.child,
+          // Always present, so toggling the flag never changes the tree structure (which would remount the child and lose the scroll position).
+          ScrollConfiguration(behavior: _behavior, child: widget.child),
           Align(
             alignment: widget.axis == Axis.vertical ? Alignment.bottomCenter : Alignment.centerRight,
             child: _ArrowButton(
@@ -279,6 +326,18 @@ class _GazeScrollableImplState extends ConsumerState<GazeScrollableImpl> {
       ),
     );
   }
+}
+
+/// Scroll physics that report no implicit scrolling, so the platform does not describe the scroll view as one scrollable element (see
+/// `GazeInteractiveState.scrollSemantics`). Everything else is delegated to the parent physics.
+class _NoImplicitScrollPhysics extends ScrollPhysics {
+  const _NoImplicitScrollPhysics({super.parent});
+
+  @override
+  _NoImplicitScrollPhysics applyTo(ScrollPhysics? ancestor) => _NoImplicitScrollPhysics(parent: buildParent(ancestor));
+
+  @override
+  bool get allowImplicitScrolling => false;
 }
 
 /// Position of a scroll arrow indicator; determines its icon and rounded corners.
