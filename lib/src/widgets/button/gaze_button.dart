@@ -264,11 +264,16 @@ class _ButtonState extends State<_Button> {
     );
     // Always a Listener (callbacks null when inactive), so enabling / disabling the button never changes the tree above the InkWell (no remount).
     final active = _activatesOnPointerDown;
-    return Listener(
-      onPointerDown: active ? _onPointerDown : null,
-      onPointerUp: active ? _onPointerEnd : null,
-      onPointerCancel: active ? _onPointerEnd : null,
-      child: ink,
+    // Its own semantics node: without it the tap merges into the nearest enclosing node (a list item, a row of buttons), and platform pointers that
+    // snap to accessibility elements (iOS AssistiveTouch Snap to Item) select that whole area instead of this button.
+    return Semantics(
+      container: true,
+      child: Listener(
+        onPointerDown: active ? _onPointerDown : null,
+        onPointerUp: active ? _onPointerEnd : null,
+        onPointerCancel: active ? _onPointerEnd : null,
+        child: ink,
+      ),
     );
   }
 

@@ -39,7 +39,12 @@ class GazePointerView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return _PointerView(state: _state, initialPosition: initialPosition);
+    // Offstage keeps the view mounted and registered while the host hides the pointer (GazeInteractiveState.pointerVisible).
+    return ValueListenableBuilder<bool>(
+      valueListenable: ref.read(gazeInteractiveProvider).pointerVisibleListenable,
+      builder: (context, visible, child) => Offstage(offstage: !visible, child: child),
+      child: _PointerView(state: _state, initialPosition: initialPosition),
+    );
   }
 }
 
