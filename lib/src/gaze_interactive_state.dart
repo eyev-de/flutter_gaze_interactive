@@ -16,6 +16,7 @@ import 'core/gaze_click_sound_volume.enum.dart';
 import 'core/gaze_clock.dart';
 import 'core/gaze_element_data.dart';
 import 'core/gaze_element_type.enum.dart';
+import 'core/gaze_keyboard_field_semantics.dart';
 import 'core/gaze_pointer_style.dart';
 import 'core/gaze_ref_holder.dart';
 import 'core/gaze_simple_notifiers.dart';
@@ -88,6 +89,7 @@ class GazeInteractiveState {
   final GazeElementRegistry _registry = GazeElementRegistry();
   final GazePointerRegistry _pointers = GazePointerRegistry();
   final GazeScrollSemantics _scrollSemantics = GazeScrollSemantics();
+  final GazeKeyboardFieldSemantics _keyboardFieldSemantics = GazeKeyboardFieldSemantics();
   final GazeSettingsController _settingsController;
   final GazeDiagnosticSink _diagnostics;
   late final GazeRouting _routing;
@@ -235,6 +237,15 @@ class GazeInteractiveState {
 
   /// Notifies when [scrollSemantics] changes.
   ValueListenable<bool> get scrollSemanticsListenable => _scrollSemantics.listenable;
+
+  /// Whether the keyboard's text field is reported to the platform accessibility (runtime flag, NOT persisted, default true). Hosts operated with an
+  /// OS pointer that snaps to accessibility elements (iOS AssistiveTouch "Snap to Item") set it to false: the read-only field is no snap target
+  /// then (nothing happens on it), while the keyboard's buttons inside it, e.g. the microphone, stay selectable.
+  bool get keyboardFieldSemantics => _keyboardFieldSemantics.enabled;
+  set keyboardFieldSemantics(bool value) => _keyboardFieldSemantics.enabled = value;
+
+  /// Notifies when [keyboardFieldSemantics] changes.
+  ValueListenable<bool> get keyboardFieldSemanticsListenable => _keyboardFieldSemantics.listenable;
 
   /// What the pointer view draws of the snap: target rect, raw gaze (both global), dwell progress and fire counter.
   ValueListenable<GazeSnapViewState> get snapView => _snap.view;

@@ -5,8 +5,10 @@
 //
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/extensions.dart';
+import '../../gaze_interactive_provider.dart';
 import '../../theme/gaze_color_contrast.dart';
 import '../../theme/gaze_theme.dart';
 import '../../widgets/button/gaze_button.dart';
@@ -119,36 +121,41 @@ class _GazeKeyboardTextWidgetState extends State<GazeKeyboardTextWidget> {
         child: Stack(
           alignment: Alignment.bottomRight,
           children: [
-            Container(
-              constraints: BoxConstraints(minHeight: widget.minHeight),
-              // readOnly below also blocks every hardware key; on desktop (and on mobile in debug builds) this wrapper feeds them
-              // into state.controller through the gaze keys' edit path while the field (or anything inside it) has the focus.
-              child: GazeKeyboardHardwareKeys(
-                state: widget.state,
-                child: CupertinoTextField(
-                  key: cupertinoTextFieldKey,
-                  // This is a fully custom on-screen / gaze keyboard: all edits go
-                  // through `state.controller`, which is the single source of truth.
-                  // readOnly stops the field from opening a platform text-input
-                  // connection that asynchronously echoes editing values back and
-                  // could clobber the controller's value/selection mid-typing.
-                  readOnly: true,
-                  showCursor: true,
-                  autofocus: true,
-                  minLines: 1,
-                  undoController: widget.state.undoHistoryController,
-                  maxLines: widget.maxLines,
-                  style: scrollCalculator.textStyle.copyWith(color: scrollCalculator.textStyle.color ?? fieldContent),
-                  padding: scrollCalculator.textFieldPadding,
-                  focusNode: widget.node,
-                  scrollController: widget.scrollController,
-                  controller: widget.state.controller,
-                  placeholder: widget.state.placeholder,
-                  cursorColor: fieldContent,
-                  keyboardType: TextInputType.none,
-                  suffix: widget.state.type != GazeKeyboardType.email ? SizedBox(height: widget.minHeight, width: 70) : null,
-                  decoration: BoxDecoration(color: theme.accent.disabled, borderRadius: const BorderRadius.all(Radius.circular(20))),
-                  inputFormatters: widget.state.inputFormatters,
+            // The read-only field leaves the semantics while the host switched keyboardFieldSemantics off (the microphone stays in).
+            ValueListenableBuilder<bool>(
+              valueListenable: ProviderScope.containerOf(context, listen: false).read(gazeInteractiveProvider).keyboardFieldSemanticsListenable,
+              builder: (context, enabled, child) => ExcludeSemantics(excluding: !enabled, child: child),
+              child: Container(
+                constraints: BoxConstraints(minHeight: widget.minHeight),
+                // readOnly below also blocks every hardware key; on desktop (and on mobile in debug builds) this wrapper feeds them
+                // into state.controller through the gaze keys' edit path while the field (or anything inside it) has the focus.
+                child: GazeKeyboardHardwareKeys(
+                  state: widget.state,
+                  child: CupertinoTextField(
+                    key: cupertinoTextFieldKey,
+                    // This is a fully custom on-screen / gaze keyboard: all edits go
+                    // through `state.controller`, which is the single source of truth.
+                    // readOnly stops the field from opening a platform text-input
+                    // connection that asynchronously echoes editing values back and
+                    // could clobber the controller's value/selection mid-typing.
+                    readOnly: true,
+                    showCursor: true,
+                    autofocus: true,
+                    minLines: 1,
+                    undoController: widget.state.undoHistoryController,
+                    maxLines: widget.maxLines,
+                    style: scrollCalculator.textStyle.copyWith(color: scrollCalculator.textStyle.color ?? fieldContent),
+                    padding: scrollCalculator.textFieldPadding,
+                    focusNode: widget.node,
+                    scrollController: widget.scrollController,
+                    controller: widget.state.controller,
+                    placeholder: widget.state.placeholder,
+                    cursorColor: fieldContent,
+                    keyboardType: TextInputType.none,
+                    suffix: widget.state.type != GazeKeyboardType.email ? SizedBox(height: widget.minHeight, width: 70) : null,
+                    decoration: BoxDecoration(color: theme.accent.disabled, borderRadius: const BorderRadius.all(Radius.circular(20))),
+                    inputFormatters: widget.state.inputFormatters,
+                  ),
                 ),
               ),
             ),
