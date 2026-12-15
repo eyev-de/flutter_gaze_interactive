@@ -113,6 +113,8 @@ class _GazeScrollableImplState extends ConsumerState<GazeScrollableImpl> {
   // Cached: Scrollable recreates its ScrollPosition whenever the ScrollConfiguration notifies, and that compares the physics by identity, so a new
   // behavior per build (the indicators rebuild constantly while scrolling by gaze) would break running scroll animations.
   late ScrollBehavior _behavior;
+  ScrollBehavior? _behaviorSource;
+  bool? _behaviorKeeps;
 
   late final GazeScrollableData _data = GazeScrollableData(
     key: widget.wrappedKey,
@@ -172,9 +174,13 @@ class _GazeScrollableImplState extends ConsumerState<GazeScrollableImpl> {
   // behavior would not notify the Scrollable, whereas wrapper against wrapper compares the physics.
   void _updateBehavior() {
     final inherited = ScrollConfiguration.of(context);
-    _behavior = _scrollSemantics.value
-        ? inherited.copyWith()
-        : inherited.copyWith(physics: _NoImplicitScrollPhysics(parent: inherited.getScrollPhysics(context)));
+    final keep = _scrollSemantics.value;
+    // Any dependency change (a theme update, e.g. a new pointer style) lands here: keep the cached behavior unless its inputs really changed, as a new
+    // one would make the Scrollable recreate its position (and its semantics) for nothing.
+    if (identical(inherited, _behaviorSource) && keep == _behaviorKeeps) return;
+    _behaviorSource = inherited;
+    _behaviorKeeps = keep;
+    _behavior = keep ? inherited.copyWith() : inherited.copyWith(physics: _NoImplicitScrollPhysics(parent: inherited.getScrollPhysics(context)));
   }
 
   @override
