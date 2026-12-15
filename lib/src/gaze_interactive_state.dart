@@ -41,6 +41,7 @@ import 'snap/gaze_in_app_snap.dart';
 import 'snap/gaze_snap_target_builder.dart';
 import 'snap/gaze_snap_view_state.dart';
 import 'snap/gaze_target_lookup.dart' as lookup;
+import 'widgets/scrollable/gaze_scroll_semantics.dart';
 
 /// The entry point of the gaze layer for host apps and widgets: a thin facade over the element registry, the hit tester, the pointer registry, the
 /// routing, the in-app snap runtime, the settings and the speech / sound services.
@@ -86,6 +87,7 @@ class GazeInteractiveState {
   final GazeSweepStats _stats = GazeSweepStats();
   final GazeElementRegistry _registry = GazeElementRegistry();
   final GazePointerRegistry _pointers = GazePointerRegistry();
+  final GazeScrollSemantics _scrollSemantics = GazeScrollSemantics();
   final GazeSettingsController _settingsController;
   final GazeDiagnosticSink _diagnostics;
   late final GazeRouting _routing;
@@ -215,18 +217,16 @@ class GazeInteractiveState {
   bool get snapRepeat => _snap.repeat;
   set snapRepeat(bool value) => _snap.repeat = value;
 
-  final ValueNotifier<bool> _scrollSemantics = ValueNotifier<bool>(true);
-
   /// Whether the scroll views inside a `GazeScrollable` keep their platform scroll semantics, i.e. implicit scrolling (runtime flag, NOT persisted,
   /// default true). Hosts that are operated through an OS pointer with snapping (iOS AssistiveTouch "Snap to Item") while the in-app gaze is off set
   /// it to false: iOS then no longer reports the scroll area as one large element, the elements inside become snappable and scrolling works by
   /// hovering the pointer over the scroll edge zones. Trade-off: VoiceOver / AssistiveTouch scroll gestures and the implicit scroll to off-screen
   /// items are lost while false, and a scroll view with its own explicit `physics` keeps its implicit scrolling (the outermost physics decides).
-  bool get scrollSemantics => _scrollSemantics.value;
-  set scrollSemantics(bool value) => _scrollSemantics.value = value;
+  bool get scrollSemantics => _scrollSemantics.enabled;
+  set scrollSemantics(bool value) => _scrollSemantics.enabled = value;
 
   /// Notifies when [scrollSemantics] changes.
-  ValueListenable<bool> get scrollSemanticsListenable => _scrollSemantics;
+  ValueListenable<bool> get scrollSemanticsListenable => _scrollSemantics.listenable;
 
   /// What the pointer view draws of the snap: target rect, raw gaze (both global), dwell progress and fire counter.
   ValueListenable<GazeSnapViewState> get snapView => _snap.view;

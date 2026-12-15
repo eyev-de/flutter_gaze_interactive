@@ -17,7 +17,7 @@
 | `services/` | `GazeSpeechInput` / `GazeSoundPlayer` interfaces with the plugin adapters, click sound provider |
 | `theme/` | `GazeTheme` (`ThemeExtension`): colors of the library widgets |
 | `l10n/` | `GazeStrings` (English defaults) and `GazeStringsScope`: every user-visible text |
-| `widgets/` | `GazeButton`, `GazeTarget`, `GazeSlider`, `GazeScrollable`, `GazeView`, toggles, text field, date picker, pointer view, snap visuals |
+| `widgets/` | `GazeButton`, `GazeTarget`, `GazeSlider`, `GazeScrollable` (+ `GazeScrollSemantics`, its runtime scroll-semantics switch), `GazeView`, toggles, text field, date picker, pointer view, snap visuals |
 | `keyboard/` | Self-contained keyboard layer: `GazeKeyboard.show`, `layouts/`, `keys/`, `sizes/`, `text/`, `utility_buttons/`, `speech/`, `hardware_keys/`, `page/` |
 | `gaze_interactive_state.dart` | `GazeInteractiveState`: thin facade for hosts and widgets that composes the parts above; it owns no snap, pointer or settings state of its own (`state.snap`, `state.pointers` give the library widgets the parts) |
 | `gaze_interactive_provider.dart`, `gaze_context.dart` | `gazeInteractiveProvider` and `GazeContext` (provides the state to the widget tree) |
