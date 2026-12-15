@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - **`GazeButton` is its own semantics node (APPS-265).** Its tap no longer merges into the enclosing node (a list item, a row of buttons), so iOS AssistiveTouch "Snap to Item" selects the single button instead of the whole area around it.
+- **`GazeTextField` is its own semantics node (APPS-265).** The field no longer merges into the enclosing node (e.g. a whole list item), so iOS AssistiveTouch "Snap to Item" selects only the field.
 
 ## [0.2.1] - 2026-12-14
 
