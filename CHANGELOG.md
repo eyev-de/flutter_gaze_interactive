@@ -7,6 +7,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **`GazeInteractiveState.scrollSemantics` (APPS-265).** Runtime flag (not persisted, default true) with `scrollSemanticsListenable`. Set to false, the scroll views inside a `GazeScrollable` report no implicit scrolling, so iOS AssistiveTouch "Snap to Item" no longer snaps to the whole scroll area as one large element but to the elements inside it; scrolling then works by hovering the pointer over the scroll edge zones. A scroll view with its own explicit `physics` keeps its implicit scrolling.
+- **`GazeInteractiveState.pointerVisible` (APPS-265).** Runtime flag (not persisted, default true) with `pointerVisibleListenable`. Set to false, every `GazePointerView` is hidden (it stays mounted and registered), for hosts operated with an OS pointer such as iOS AssistiveTouch.
+- **`GazeInteractiveState.keyboardFieldSemantics` (APPS-265).** Runtime flag (not persisted, default true) with `keyboardFieldSemanticsListenable`. Set to false, the keyboard's read-only text field leaves the semantics tree, so iOS AssistiveTouch "Snap to Item" no longer selects it as a large element; the microphone button inside stays selectable.
+
+### Changed
+
+- **`GazeButton` is its own semantics node (APPS-265).** Its tap no longer merges into the enclosing node (a list item, a row of buttons), so iOS AssistiveTouch "Snap to Item" selects the single button instead of the whole area around it.
+- **`GazeTextField` is its own semantics node (APPS-265).** The field no longer merges into the enclosing node (e.g. a whole list item), so iOS AssistiveTouch "Snap to Item" selects only the field.
+
 ## [0.2.1] - 2026-12-14
 
 ### Fixed

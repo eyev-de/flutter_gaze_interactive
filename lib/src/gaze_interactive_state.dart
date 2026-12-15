@@ -16,6 +16,7 @@ import 'core/gaze_click_sound_volume.enum.dart';
 import 'core/gaze_clock.dart';
 import 'core/gaze_element_data.dart';
 import 'core/gaze_element_type.enum.dart';
+import 'core/gaze_keyboard_field_semantics.dart';
 import 'core/gaze_pointer_style.dart';
 import 'core/gaze_ref_holder.dart';
 import 'core/gaze_simple_notifiers.dart';
@@ -41,6 +42,7 @@ import 'snap/gaze_in_app_snap.dart';
 import 'snap/gaze_snap_target_builder.dart';
 import 'snap/gaze_snap_view_state.dart';
 import 'snap/gaze_target_lookup.dart' as lookup;
+import 'widgets/scrollable/gaze_scroll_semantics.dart';
 
 /// The entry point of the gaze layer for host apps and widgets: a thin facade over the element registry, the hit tester, the pointer registry, the
 /// routing, the in-app snap runtime, the settings and the speech / sound services.
@@ -86,6 +88,8 @@ class GazeInteractiveState {
   final GazeSweepStats _stats = GazeSweepStats();
   final GazeElementRegistry _registry = GazeElementRegistry();
   final GazePointerRegistry _pointers = GazePointerRegistry();
+  final GazeScrollSemantics _scrollSemantics = GazeScrollSemantics();
+  final GazeKeyboardFieldSemantics _keyboardFieldSemantics = GazeKeyboardFieldSemantics();
   final GazeSettingsController _settingsController;
   final GazeDiagnosticSink _diagnostics;
   late final GazeRouting _routing;
@@ -201,6 +205,14 @@ class GazeInteractiveState {
   /// [currentRectStateProvider] and [passivePointerBuilder].
   GazePointerRegistry get pointers => _pointers;
 
+  /// Whether the pointer views draw the gaze pointer (runtime flag, NOT persisted, default true). Hosts operated with an OS pointer instead of the
+  /// gaze (iOS AssistiveTouch while the in-app gaze is off) set it to false: every `GazePointerView` is hidden but stays mounted.
+  bool get pointerVisible => _pointers.visible.value;
+  set pointerVisible(bool value) => _pointers.visible.value = value;
+
+  /// Notifies when [pointerVisible] changes.
+  ValueListenable<bool> get pointerVisibleListenable => _pointers.visible;
+
   /// Whether the in-app snap runtime drives the gaze selectables (runtime flag, NOT persisted, default true). Hosts whose gaze is snapped by an
   /// external driver (e.g. an overlay window) set it to false: the runtime is reset, no highlight is drawn, selectables are only activated through
   /// `GazeElementData.onActivate` from outside and the pointer view draws the plain passive pointer again.
@@ -214,6 +226,26 @@ class GazeInteractiveState {
   /// Reselectable elements (keyboard keys) repeat regardless. Runtime flag, NOT persisted, default false.
   bool get snapRepeat => _snap.repeat;
   set snapRepeat(bool value) => _snap.repeat = value;
+
+  /// Whether the scroll views inside a `GazeScrollable` keep their platform scroll semantics, i.e. implicit scrolling (runtime flag, NOT persisted,
+  /// default true). Hosts that are operated through an OS pointer with snapping (iOS AssistiveTouch "Snap to Item") while the in-app gaze is off set
+  /// it to false: iOS then no longer reports the scroll area as one large element, the elements inside become snappable and scrolling works by
+  /// hovering the pointer over the scroll edge zones. Trade-off: VoiceOver / AssistiveTouch scroll gestures and the implicit scroll to off-screen
+  /// items are lost while false, and a scroll view with its own explicit `physics` keeps its implicit scrolling (the outermost physics decides).
+  bool get scrollSemantics => _scrollSemantics.enabled;
+  set scrollSemantics(bool value) => _scrollSemantics.enabled = value;
+
+  /// Notifies when [scrollSemantics] changes.
+  ValueListenable<bool> get scrollSemanticsListenable => _scrollSemantics.listenable;
+
+  /// Whether the keyboard's text field is reported to the platform accessibility (runtime flag, NOT persisted, default true). Hosts operated with an
+  /// OS pointer that snaps to accessibility elements (iOS AssistiveTouch "Snap to Item") set it to false: the read-only field is no snap target
+  /// then (nothing happens on it), while the keyboard's buttons inside it, e.g. the microphone, stay selectable.
+  bool get keyboardFieldSemantics => _keyboardFieldSemantics.enabled;
+  set keyboardFieldSemantics(bool value) => _keyboardFieldSemantics.enabled = value;
+
+  /// Notifies when [keyboardFieldSemantics] changes.
+  ValueListenable<bool> get keyboardFieldSemanticsListenable => _keyboardFieldSemantics.listenable;
 
   /// What the pointer view draws of the snap: target rect, raw gaze (both global), dwell progress and fire counter.
   ValueListenable<GazeSnapViewState> get snapView => _snap.view;
