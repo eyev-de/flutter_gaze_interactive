@@ -103,5 +103,18 @@ void main() {
       expect(locales.systemLocale?.name, 'System');
       expect(const <GazeSpeechLocale>[].systemLocale, isNull);
     });
+
+    test('matchesId ignores the _ or - separator', () {
+      const locale = GazeSpeechLocale(localeId: 'de_DE', name: 'German (Germany)');
+      expect(locale.matchesId('de-DE'), isTrue);
+      expect(locale.matchesId('de_DE'), isTrue);
+      expect(locale.matchesId('de-AT'), isFalse);
+    });
+
+    test('systemLocale finds an underscore id of the operating system', () {
+      final underscore = systemLocaleId().replaceAll('-', '_');
+      final locales = [const GazeSpeechLocale(localeId: 'zz_ZZ', name: 'Other'), GazeSpeechLocale(localeId: underscore, name: 'System')];
+      expect(locales.systemLocale?.name, 'System');
+    });
   });
 }

@@ -17,8 +17,11 @@ class GazeSpeechLocale {
   /// Human readable name, starting with the language.
   final String name;
 
+  /// Whether this locale is [id], regardless of the separator: Android reports `de_DE`, while BCP-47 ids use `de-DE`.
+  bool matchesId(String id) => localeId.replaceAll('_', '-') == id.replaceAll('_', '-');
+
   /// Whether this is the locale of the operating system.
-  bool get equalsSystemLocale => localeId == systemLocaleId();
+  bool get equalsSystemLocale => matchesId(systemLocaleId());
 
   /// The language part of [name] (its first word).
   String get language => RegExp(r'^\S+').firstMatch(name)?.group(0) ?? '';
