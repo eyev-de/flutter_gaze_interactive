@@ -20,7 +20,7 @@ class SpeechToTextGazeSpeechInput implements GazeSpeechInput {
   @override
   Future<bool> initialize({required String localeId}) async {
     final initialized = await _speech.initialize(onStatus: (value) => debugPrint('onStatus: $value'), onError: (value) => debugPrint('onError: $value'));
-    final available = (await locales()).any((locale) => locale.localeId == localeId);
+    final available = (await locales()).any((locale) => locale.matchesId(localeId));
     return initialized && available;
   }
 
