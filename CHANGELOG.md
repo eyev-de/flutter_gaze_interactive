@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-18
+
 ### Fixed
 
 - **Keyboard dictation on Android (APPS-297).** Android reports the speech locales with an underscore (`de_DE`), while the keyboard asks for the BCP-47 id (`de-DE`), so the dictation locale was never found and the microphone stayed crossed out. Locale ids now match regardless of the `_` or `-` separator (`GazeSpeechLocale.matchesId`); the id passed to the recognizer is unchanged.
